@@ -99,6 +99,17 @@ class VerdictTest(unittest.TestCase):
         self.assertEqual(sweep.classify(r, 0x0052, False, sweep.baselines(ROWS, "m0q255", CFG), CFG)[0],
                          "phantom_quantum(permanent)")
 
+    def test_summary_counts_come_from_the_rows(self):
+        lines = list(csv.reader((REPO / "tests/fixtures/sweep-rows.csv").open()))
+        rows = {v[0]: v for v in lines[1:]}
+        words = [int(k.split("-")[1], 16) for k in rows]
+        cases = sweep.classified(CFG, "m0q255", words, lines[0], rows)
+        self.assertEqual(len(cases), len(rows))
+        counts = sweep.tally(cases)
+        self.assertEqual(sum(counts.values()), len(rows))
+        self.assertEqual(counts["mismatch_unexplained"], 1)
+        self.assertEqual([c[0] for c in cases if c[2] == "mismatch_unexplained"], [0x08d4])
+
     def test_check_list_uses_known_classes(self):
         self.assertTrue(all(c["class"] in CLASSES and c["ctx"] in CFG["contexts"] for c in CFG["check"]))
 

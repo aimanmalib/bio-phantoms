@@ -17,6 +17,7 @@ Usage:
     tools/sweep.py check                       the known cases must give their class
     tools/sweep.py run SPACE CTX [--limit N]   sweep a space in one context;
                                                resumes from build/sweep/<space>-<ctx>.csv
+    tools/sweep.py summary SPACE CTX           class counts of the cases done so far
 """
 from __future__ import annotations
 
@@ -354,26 +355,67 @@ def run(cfg: dict, space: str, ctx: str, limit: int | None) -> int:
             rows[v[0]] = v
         t0 = time.monotonic()
         n = simulate(cfg, todo, sink, budget=cfg["chunk_seconds"]) if todo else 0
+    wall = time.monotonic() - t0 if todo else 0.0
     left = sum(1 for w in words if case_id(w, ctx) not in rows)
-    print(f"sweep: {space}/{ctx}: ran {n} cases in {time.monotonic() - t0 if todo else 0:.1f} s; "
-          f"{len(rows)} done, {left} left")
+    rate = f" ({n / wall:.1f} cases/s)" if n and wall else ""
+    print(f"sweep: {space}/{ctx}: ran {n} cases in {wall:.1f} s{rate}; {len(rows)} done, {left} left")
+    if rows:
+        report(classified(cfg, ctx, words, header, rows))
     if left == 0:
         finish(cfg, space, ctx, words, header, rows)
     return 0
 
 
-def finish(cfg: dict, space: str, ctx: str, words: list[int], header: list[str], rows: dict) -> None:
-    """Write results/sweep-<space>-<ctx>.csv.gz with the class of every case (deterministic)."""
+def classified(cfg: dict, ctx: str, words: list[int], header: list[str], rows: dict) -> list[tuple]:
+    """(word, raw row, class, detail) for every word that has a row, in sweep order."""
     named = {k: dict(zip(header, v)) for k, v in rows.items()}
     base = baselines(named, ctx, cfg)
     mask = cfg["contexts"][ctx]["mask"]
+    out = []
+    for w in words:
+        cid = case_id(w, ctx)
+        if cid in rows:
+            out.append((w, rows[cid], *classify(named[cid], w, mask, base, cfg)))
+    return out
+
+
+def tally(cases: list[tuple]) -> dict[str, int]:
+    """Count cases per class name set (parameters in parentheses dropped)."""
+    counts: dict[str, int] = {}
+    for _w, _row, cls, _detail in cases:
+        key = "+".join(sorted(base_names(cls)))
+        counts[key] = counts.get(key, 0) + 1
+    return dict(sorted(counts.items(), key=lambda kv: (-kv[1], kv[0])))
+
+
+def report(cases: list[tuple]) -> None:
+    print(f"sweep: classes over {len(cases)} cases")
+    for name, k in tally(cases).items():
+        print(f"  {k:7d} {name}")
+    odd = [w for w, _row, cls, _d in cases if base_names(cls) == {"mismatch_unexplained"}]
+    if odd:
+        print("  mismatch_unexplained: " + " ".join(f"{w:#x}" for w in odd))
+
+
+def summary(cfg: dict, space: str, ctx: str) -> int:
+    part = ROOT / cfg["work_dir"] / f"{space}-{ctx}.csv"
+    if not part.exists():
+        raise SystemExit(f"sweep: no {part.relative_to(ROOT)}; run `tools/sweep.py run {space} {ctx}` first")
+    lines = list(csv.reader(part.open()))
+    header = lines[0]
+    rows = {v[0]: v for v in lines[1:] if len(v) == len(header)}
+    words = controls(cfg) + [w for w in space_words(space, cfg) if w not in controls(cfg)]
+    report(classified(cfg, ctx, words, header, rows))
+    return 0
+
+
+def finish(cfg: dict, space: str, ctx: str, words: list[int], header: list[str], rows: dict) -> None:
+    """Write results/sweep-<space>-<ctx>.csv.gz with the class of every case (deterministic)."""
     buf = io.StringIO()
     out = csv.writer(buf, lineterminator="\n")
     out.writerow(list(header) + list(EXTRA))
-    for w in words:
-        cid = case_id(w, ctx)
-        cls, detail = classify(named[cid], w, mask, base, cfg)
-        out.writerow(rows[cid] + [f"{w:#x}", length(w), ctx, cls, detail])
+    for w, row, cls, detail in classified(cfg, ctx, words, header, rows):
+        out.writerow(row + [f"{w:#x}", length(w), ctx, cls, detail])
     dest = ROOT / cfg["results_dir"] / f"sweep-{space}-{ctx}.csv.gz"
     dest.parent.mkdir(parents=True, exist_ok=True)
     with dest.open("wb") as raw, gzip.GzipFile(fileobj=raw, mode="wb", mtime=0, filename="") as gz:
@@ -389,12 +431,17 @@ def main(argv: list[str] | None = None) -> int:
     r.add_argument("space")
     r.add_argument("ctx")
     r.add_argument("--limit", type=int)
+    sm = sub.add_parser("summary")
+    sm.add_argument("space")
+    sm.add_argument("ctx")
     args = ap.parse_args(argv)
     cfg = load_cfg()
     if args.cmd == "check":
         return check(cfg)
     if args.space not in cfg["space"] or args.ctx not in cfg["contexts"]:
         ap.error(f"space in {sorted(cfg['space'])}, context in {sorted(cfg['contexts'])}")
+    if args.cmd == "summary":
+        return summary(cfg, args.space, args.ctx)
     return run(cfg, args.space, args.ctx, args.limit)
 
 
