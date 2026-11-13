@@ -7,6 +7,9 @@
 #                     simulate it and rewrite demo/stuck/RESULTS.md (needs make fetch)
 #   make issue-draft  fill the upstream issue draft (build/issue-draft.md) from the
 #                     replay cases, the demo results and the fetched sources (needs make fetch)
+#   make spec-sv      cross-check the SystemVerilog mirror formal/bio_spec.sv against
+#                     spec/bio_spec.py on random words (Verilator in the bio-sim image)
+#   make spec-sv-gen  regenerate formal/bio_spec_pkg.sv after spec/ changes
 #   make params       re-read the core parameters from the fetched RTL into
 #                     spec/bio_params.json (needs make fetch)
 #   make fetch        fetch the pinned upstream sources into build/upstream and check
@@ -20,9 +23,9 @@ PYTHON      ?= python3
 IMAGE_BUILD ?= docker build
 BUILD_DIR   ?= build
 
-.PHONY: check test lint repro repro-quick demo issue-draft params fetch
+.PHONY: check test lint repro repro-quick spec-sv spec-sv-gen demo issue-draft params fetch
 
-check: test lint repro-quick
+check: test lint spec-sv repro-quick
 
 test:
 	$(PYTHON) -m unittest discover -s tests -q
@@ -35,6 +38,12 @@ repro:
 
 repro-quick:
 	$(PYTHON) tools/repro.py --quick
+
+spec-sv:
+	$(PYTHON) tools/spec_sv.py crosscheck
+
+spec-sv-gen:
+	$(PYTHON) tools/spec_sv.py gen
 
 demo:
 	IMAGE_BUILD='$(IMAGE_BUILD)' $(PYTHON) tools/demo_stuck.py

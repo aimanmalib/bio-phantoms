@@ -10,3 +10,65 @@ core_module = "picorv32"
 params = "spec/bio_params.json"
 # Documentation page with the BIO register table (from `make fetch`).
 errata_doc = "build/upstream/baochip_1x/docs/src/ch02-00-bio-overview.md"
+
+# Settings for tools/spec_sv.py (`make spec-sv`): the SystemVerilog mirror
+# formal/bio_spec.sv and its cross-check against spec/bio_spec.py.
+[sv]
+# Generated package with the core configuration and register table (tracked).
+package = "formal/bio_spec_pkg.sv"
+sources = ["formal/bio_spec_pkg.sv", "formal/bio_spec.sv"]
+top = "bio_spec"
+testbench = "tests/sv/bio_spec_tb.cpp"
+work_dir = "build/spec-sv"
+docker = "docker"
+cpus = "1"
+container_timeout_s = 900
+# Core configurations checked. "bio" uses the generated package unchanged; the
+# others override module parameters so that code paths the BIO configuration
+# never reaches (16 registers, no C, DIV, counters) are compared as well.
+configs = ["bio", "rv32e_div_counters", "full_counters32"]
+
+# Random words: the seed and count are recorded in docs/MEASURED.md.
+seed = 20261113
+count = 100000
+# Relative weights of the word kinds drawn (see tools/spec_sv.py).
+#   uniform32: any 32-bit word with low bits 11
+#   opcode32:  a 32-bit word whose opcode is one of `opcodes`, funct7 often 0x00, 0x20 or 0x01
+#   csr32:     a SYSTEM word with a counter CSR number, or exactly ECALL/EBREAK
+#   word16:    any 16-bit word (low bits 00, 01 or 10)
+[sv.weights]
+uniform32 = 2
+opcode32 = 4
+csr32 = 1
+word16 = 3
+[sv.draw]
+opcodes = [0x03, 0x0F, 0x13, 0x17, 0x23, 0x33, 0x37, 0x63, 0x67, 0x6F, 0x73]
+funct7 = [0x00, 0x20, 0x01]
+# Chance that funct7 is taken from the list above instead of random bits.
+funct7_listed = 0.75
+# csr32 words: chance of exactly ECALL or EBREAK, else chance that rs1 is 0.
+system_exact = 0.5
+csr_rs1_zero = 0.5
+csrs = [0xC00, 0xC01, 0xC02, 0xC80, 0xC81, 0xC82, 0x300, 0xB00]
+# Chance that the event mask and the events share no set bit (an x30 read may wait).
+events_disjoint = 0.5
+
+# Module parameter overrides per entry of `configs` (names as in formal/bio_spec.sv;
+# booleans for `bit` parameters, integers for `int` parameters).
+[sv.overrides.bio]
+
+[sv.overrides.rv32e_div_counters]
+REGS = 16
+COMPRESSED = false
+MUL = false
+DIV = true
+COUNTERS = true
+COUNTERS64 = true
+
+[sv.overrides.full_counters32]
+REGS = 32
+COMPRESSED = true
+MUL = true
+DIV = true
+COUNTERS = true
+COUNTERS64 = false
