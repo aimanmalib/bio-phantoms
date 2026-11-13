@@ -9,6 +9,8 @@
 #                     replay cases, the demo results and the fetched sources (needs make fetch)
 #   make spec-sv      cross-check the SystemVerilog mirror formal/bio_spec.sv against
 #                     spec/bio_spec.py on random words (Verilator in the bio-sim image)
+#   make sweep-check  build the sweep driver (sweep/) and check that the known cases
+#                     get their class from it (Verilator in the bio-sim image)
 #   make spec-sv-gen  regenerate formal/bio_spec_pkg.sv after spec/ changes
 #   make params       re-read the core parameters from the fetched RTL into
 #                     spec/bio_params.json (needs make fetch)
@@ -23,9 +25,9 @@ PYTHON      ?= python3
 IMAGE_BUILD ?= docker build
 BUILD_DIR   ?= build
 
-.PHONY: check test lint repro repro-quick spec-sv spec-sv-gen demo issue-draft params fetch
+.PHONY: check test lint repro repro-quick sweep-check spec-sv spec-sv-gen demo issue-draft params fetch
 
-check: test lint spec-sv repro-quick
+check: test lint spec-sv sweep-check repro-quick
 
 test:
 	$(PYTHON) -m unittest discover -s tests -q
@@ -41,6 +43,9 @@ repro-quick:
 
 spec-sv:
 	$(PYTHON) tools/spec_sv.py crosscheck
+
+sweep-check:
+	$(PYTHON) tools/sweep.py check
 
 spec-sv-gen:
 	$(PYTHON) tools/spec_sv.py gen

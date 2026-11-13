@@ -1,0 +1,174 @@
+# Settings for tools/sweep.py and sweep/sweep_main.cpp (`make sweep-check`,
+# `tools/sweep.py run`). Nothing here is copied into the RTL; the probes are
+# selected by sweep/sweep.vlt.
+
+# Scratch directory (inside the repository, ignored by git) and tracked output.
+work_dir = "build/sweep"
+results_dir = "results"
+
+# Container settings. One container runs many cases; a run stops starting new
+# cases after `chunk_seconds` so that every container stays under the limit,
+# and `--resume` continues from the partial file.
+docker = "docker"
+cpus = "1"
+chunk_seconds = 2400
+container_timeout_s = 2700
+build_timeout_s = 1800
+
+[build]
+top = "bio_bdma_wrapper"
+# Verilator flags: those of bio-sim's Makefile without tracing.
+flags = [
+  "--cc", "--exe", "--build", "-j", "1", "--assert",
+  "--timescale-override", "1ps/1ps", "+define+SIM", "+define+USE_OSS_BRIDGE",
+  "-Wno-fatal", "-Wno-BLKANDNBLK", "-Wno-WIDTH", "-Wno-COMBDLY",
+  "-Wno-CASEINCOMPLETE", "--no-timing", "-Wno-UNOPTFLAT", "-Wno-TIMESCALEMOD",
+  "-Wno-STMTDLY",
+]
+cflags = "-std=c++17 -O2"
+sources = ["sweep/sweep_main.cpp", "sweep/sweep.vlt"]
+
+# Simulator settings passed to sweep_main for every case.
+[sim]
+fclk_mhz = 700
+core = 0
+# pclk cycles with reset low, then high, before each case (bio-sim uses 16).
+reset_pclk = 16
+# fclk cycles allowed before the event release, and after it.
+run_cycles = 3000
+release_cycles = 3000
+# The case is finished when the core PC stays on `spin_pc` for this many cycles.
+settle_cycles = 4
+# Value written to sfr_event_set when a case has not finished in run_cycles.
+event_release = 0xFFFFFF
+sfr_config = 0x000
+# Write the core restart bit of sfr_ctrl at the start (as bio-sim does). It is
+# needed: the core clock is gated while the core is disabled, so the block reset
+# alone does not reset the core. In bio_bdma.sv the restart of core k also
+# resets FIFO k, so the program fills its own FIFO (`fill_own` below) and the
+# host fills only the others.
+restart = true
+# Sentinel words put into each FIFO before W, in order (one list per FIFO, all
+# lists of the same length). Distinct words per slot let the host tell a pop
+# followed by a push of the same value from no access at all. The core's own
+# FIFO is filled by the program with `program.fill_own` (the sentinel goes in
+# its 12-bit immediate), so its sentinels must fit in 11 bits.
+sentinels = [[0x5A0, 0x5A1], [0xA5A50010, 0xA5A50011], [0xA5A50020, 0xA5A50021],
+             [0xA5A50030, 0xA5A50031]]
+
+# The program run for every case (32-bit words, little-endian in memory):
+#   setup ++ [mask_on | mask_off] ++ [fill_own + sentinel << 20 ...] ++ [stamp] ++ W ++ [stamp] ++ [spin]
+# A 16-bit W is followed by `pad16`, so both lengths end on a word boundary.
+[program]
+setup = 0x00100293     # addi x5,x0,1
+mask_on = 0x00028d93   # addi x27,x5,0   event mask x27 = 1
+mask_off = 0x00000013  # addi x0,x0,0    same length, no effect
+fill_own = 0x00000813  # addi x16,x0,<sentinel>  into FIFO0 (core 0's own)
+stamp = 0x000f8813     # addi x16,x31,0  push the cycle count to FIFO0
+pad16 = 0x0001         # c.nop
+spin = 0x0000006f      # jal x0,0
+# Control words that give the baseline T1 - T0 per length class.
+control32 = 0x00008337 # lui x6,0x8
+control16 = 0x044e     # c.slli x8,19
+
+[verdict]
+# A case is late when T1 - T0 exceeds the control baseline by more than this
+# (cycles). The slowest legal BIO instruction is far below it.
+late_threshold = 64
+
+# Context matrix. Every context: event mask on or off, quantum divider (qdiv0).
+[contexts.m0q255]
+mask = false
+qdiv = 0x00FF0000
+[contexts.m0q256]
+mask = false
+qdiv = 0x01000000
+[contexts.m1q255]
+mask = true
+qdiv = 0x00FF0000
+[contexts.m1q256]
+mask = true
+qdiv = 0x01000000
+
+# Instruction spaces (PRD sweep plan).
+[space.a]   # every 16-bit word: low bits 00, 01, 10
+kind = "all16"
+[space.b]   # structured 32-bit words with rd = 5
+kind = "struct32"
+funct7 = [0x00, 0x01, 0x20, 0x7f]
+rd = 5
+[space.c]   # rd 0-31 for the write side, other fields fixed
+kind = "rd32"
+# addi rd,x0,0 / lui rd,0 / add rd,x0,x0 / c.li-free 32-bit forms
+bases = [0x00000013, 0x00000037, 0x00000033]
+
+# Known cases (repro/cases.toml words) run through the sweep driver by
+# `make sweep-check`; each must give the class listed. `ctx` names a context.
+[[check]]
+word = 0x00008337
+ctx = "m0q255"
+class = "ok"
+[[check]]
+word = 0x00000a13
+ctx = "m0q255"
+class = "ok"
+[[check]]
+word = 0x01400337
+ctx = "m0q255"
+class = "phantom_quantum"
+[[check]]
+word = 0x000a0337
+ctx = "m0q255"
+class = "phantom_quantum"
+[[check]]
+word = 0x000a0337
+ctx = "m0q256"
+class = "phantom_quantum"
+[[check]]
+word = 0x000a0317
+ctx = "m0q255"
+class = "phantom_quantum"
+[[check]]
+word = 0x00008317
+ctx = "m0q256"
+class = "ok"
+[[check]]
+word = 0x00080337
+ctx = "m0q255"
+class = "phantom_fifo"
+[[check]]
+word = 0x044e
+ctx = "m0q256"
+class = "ok"
+[[check]]
+word = 0x0452
+ctx = "m0q255"
+class = "phantom_quantum"
+[[check]]
+word = 0x0452
+ctx = "m0q256"
+class = "phantom_quantum"
+[[check]]
+word = 0x00008337
+ctx = "m1q255"
+class = "ok"
+[[check]]
+word = 0x000f0337
+ctx = "m1q255"
+class = "phantom_event"
+[[check]]
+word = 0x000f0337
+ctx = "m0q255"
+class = "ok"
+[[check]]
+word = 0x000f0293      # addi x5,x30,0: a real x30 read waits for the event
+ctx = "m1q255"
+class = "ok"
+[[check]]
+word = 0x00000813      # addi x16,x0,0: a real push to FIFO0
+ctx = "m0q255"
+class = "ok"
+[[check]]
+word = 0x0881          # c.addi x17,0: pops FIFO1 and pushes the same word back
+ctx = "m0q255"
+class = "ok"

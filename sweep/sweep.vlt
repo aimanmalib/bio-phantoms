@@ -1,0 +1,14 @@
+`verilator_config
+// Read-only probes for sweep/sweep_main.cpp. They explain a verdict; the
+// verdict itself comes from what the host can read over APB. The RTL is not
+// modified (no /*verilator public*/ comments in it).
+public_flat_rd -module "bio_bdma" -var "mach_regfifo_rd"
+public_flat_rd -module "bio_bdma" -var "mach_regfifo_wr"
+public_flat_rd -module "bio_bdma" -var "quanta_halt"
+public_flat_rd -module "bio_bdma" -var "stalling_for_event"
+public_flat_rd -module "bio_bdma" -var "stall"
+public_flat_rd -module "bio_bdma" -var "dbg_pc"
+public_flat_rd -module "bio_bdma" -var "trap"
+public_flat_rd -module "bio_bdma" -var "ram_wr_en"
+public_flat_rd -module "bio_bdma" -var "ram_addr"
+public_flat_rd -module "bio_bdma" -var "aggregated_events"

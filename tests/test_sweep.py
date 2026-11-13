@@ -1,0 +1,107 @@
+"""Tests for tools/sweep.py that need no container. Run: python3 -m unittest discover -s tests
+
+The driver itself runs in `make sweep-check`, part of `make check`. The rows in
+tests/fixtures/sweep-rows.csv were produced by `tools/sweep.py run a m0q255`.
+"""
+from __future__ import annotations
+
+import csv
+import sys
+import unittest
+from pathlib import Path
+
+REPO = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(REPO / "tools"))
+import sweep  # noqa: E402
+
+CFG = sweep.load_cfg()
+ROWS = {r["id"]: r for r in csv.DictReader((REPO / "tests/fixtures/sweep-rows.csv").open())}
+CLASSES = {"ok", "phantom_fifo", "phantom_quantum", "phantom_event", "trap", "wander",
+           "mismatch_unexplained"}
+
+
+def classify(word: int) -> tuple[str, str]:
+    base = sweep.baselines(ROWS, "m0q255", CFG)
+    return sweep.classify(ROWS[sweep.case_id(word, "m0q255")], word, False, base, CFG)
+
+
+class ProgramTest(unittest.TestCase):
+    def test_layout(self):
+        p = CFG["program"]
+        words = sweep.program(0x00008337, False, CFG)
+        self.assertEqual(words[sweep.w_pc(CFG) // 4], 0x00008337)
+        self.assertEqual(words[sweep.spin_pc(CFG) // 4], p["spin"])
+        self.assertEqual(words[sweep.w_pc(CFG) // 4 - 1], p["stamp"])
+        self.assertEqual(words[sweep.w_pc(CFG) // 4 + 1], p["stamp"])
+        self.assertIn(p["mask_off"], words)
+        self.assertIn(p["mask_on"], sweep.program(0x00008337, True, CFG))
+
+    def test_16bit_word_is_padded(self):
+        words = sweep.program(0x0452, False, CFG)
+        self.assertEqual(words[sweep.w_pc(CFG) // 4], (CFG["program"]["pad16"] << 16) | 0x0452)
+        self.assertEqual(len(words), len(sweep.program(0x00008337, False, CFG)))
+
+    def test_own_fifo_fill_carries_the_sentinels(self):
+        own = CFG["sim"]["sentinels"][CFG["sim"]["core"]]
+        fills = [w for w in sweep.layout(False, CFG) if w & 0xFFFFF == CFG["program"]["fill_own"]]
+        self.assertEqual([w >> 20 for w in fills], own)
+
+    def test_params_restart_and_sentinels(self):
+        lines = sweep.params(CFG)
+        self.assertIn(f"param restart {int(CFG['sim']['restart'])}", lines)
+        self.assertIn(f"param spin_pc {sweep.spin_pc(CFG)}", lines)
+        self.assertEqual(sum(ln.startswith("param sentinel") for ln in lines),
+                         sum(len(v) for v in CFG["sim"]["sentinels"]))
+
+
+class SpaceTest(unittest.TestCase):
+    def test_sizes(self):
+        self.assertEqual(sum(1 for _ in sweep.space_words("a", CFG)), 49152)
+        self.assertEqual(sum(1 for _ in sweep.space_words("c", CFG)), 32 * len(CFG["space"]["c"]["bases"]))
+
+    def test_struct32_shape(self):
+        sp = CFG["space"]["b"]
+        words = list(sweep.space_words("b", CFG))
+        self.assertEqual(len(words), 32 * 8 * len(sp["funct7"]) * 32 * 32)
+        self.assertEqual(len(set(words)), len(words))
+        self.assertTrue(all(w & 3 == 3 and (w >> 7) & 31 == sp["rd"] for w in words[::997]))
+
+    def test_case_ids_unique_per_context(self):
+        ids = [sweep.case_id(w, "m0q255") for w in sweep.space_words("a", CFG)]
+        self.assertEqual(len(set(ids)), len(ids))
+
+
+class VerdictTest(unittest.TestCase):
+    def test_control_is_ok(self):
+        self.assertEqual(classify(0x00008337), ("ok", ""))
+
+    def test_compressed_shift_amount_20_is_late(self):
+        cls, _ = classify(0x0052)
+        self.assertEqual(sweep.base_names(cls), {"phantom_quantum"})
+        self.assertIn("late", cls)
+
+    def test_illegal_word_traps(self):
+        self.assertEqual(classify(0x0000)[0], "trap")
+
+    def test_pop_then_push_of_the_same_word_is_seen(self):
+        # c.addi x17,0 reads one sentinel and writes it back to FIFO1
+        self.assertEqual(sweep.observe(ROWS["m0q255-0881"], CFG).pops[1], 1)
+        self.assertEqual(classify(0x0881), ("ok", ""))
+
+    def test_probe_disagreement_is_unexplained(self):
+        cls, detail = classify(0x08d4)
+        self.assertEqual(cls, "mismatch_unexplained")
+        self.assertIn("probe", detail)
+
+    def test_unfinished_late_row_is_permanent(self):
+        r = dict(ROWS["m0q255-0052"], done="0", released="0", pc=str(sweep.w_pc(CFG)),
+                 fifo0=ROWS["m0q255-0052"]["fifo0"].rsplit(":", 1)[0])
+        self.assertEqual(sweep.classify(r, 0x0052, False, sweep.baselines(ROWS, "m0q255", CFG), CFG)[0],
+                         "phantom_quantum(permanent)")
+
+    def test_check_list_uses_known_classes(self):
+        self.assertTrue(all(c["class"] in CLASSES and c["ctx"] in CFG["contexts"] for c in CFG["check"]))
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -40,3 +40,11 @@ cell by cell; any difference makes `make repro` exit 1.
 | 2026-11-13 | `make spec-sv` | 100,000 random words (seed 20261113, `config/spec.toml`; 30,039 of them 16-bit) give the same legality, length, register sets and permitted effects in `formal/bio_spec.sv` (Verilator 5.020, bio-sim image) and in `spec/bio_spec.py`, under three core configurations: the BIO one (49,023 legal), 16 registers without C but with divider and 64-bit counters (15,662 legal), and 32 registers with C, multiplier, divider and counters (49,965 legal); 0 differences; 32.1 s container wall time including three Verilator builds |
 | 2026-11-13 | `make spec-sv` with a changed mirror | three deliberate changes to `formal/bio_spec.sv` (x20 read policy inverted, `c.lui` with a zero immediate accepted, branch funct3 3 accepted) each make the check report differences and exit 1 |
 | 2026-11-13 | `make spec-sv` (first run with 64-bit counters) | found that `spec/bio_spec.py` raised `TypeError` when `counters64` was set; fixed, with a regression test in `tests/test_spec.py` |
+
+## Sweep driver (`make sweep-check`, `tools/sweep.py`)
+
+| Date (UTC) | Command | Result |
+|---|---|---|
+| 2026-11-13 | `make sweep-check` | 17 known words in 3 contexts (`config/sweep.toml` `[[check]]`) get the expected class from the sweep driver (Verilator 5.020, bio-sim image): rs1 field 20 on `lui`/`auipc` and rs2 field 20 on `lui` late by 738-741 cycles at divider 255 and never finishing at divider 256; `c.slli x8,20` late by 739-742; rs1 field 16 on `lui` pops FIFO0; rs1 field 30 on `lui` waits for an event with the mask set; controls `ok`. Driver build 50-57 s; the cases 1.6 s with the build present |
+| 2026-11-13 | `tools/sweep.py run a m0q255 --limit 2400` | 2,400 cases in 59.1 s in one container (about 40 cases per second); 13 of them `mismatch_unexplained` (compressed words that name x16-x19, left for the error map) |
+| 2026-11-13 | `make sweep-check` (inside the run) | a write of `sfr_event_set` (0xFFFFFF) does not end the event wait of a real `x30` read with mask 1: the event register stays 0 for 3,000 more cycles |

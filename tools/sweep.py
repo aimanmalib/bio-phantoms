@@ -1,0 +1,402 @@
+#!/usr/bin/env python3
+"""Run instruction words through the BIO RTL and classify what each one does.
+
+The driver sweep/sweep_main.cpp is built once (Verilator, inside the pinned
+bio-sim image, against the RTL in that image) and then runs many cases in one
+process. For every case the program is
+
+    setup ; mask_on|mask_off ; fill_own per own sentinel ; stamp ; W ; stamp ; spin
+
+where `stamp` pushes the core's cycle count (x31) to FIFO0. The verdict uses
+only what a host reads over APB: the two stamps, the sentinels left in each
+FIFO, the trap bit and whether a write to sfr_event_set releases a stuck
+core. The probe columns (`wb_*`) must agree with that verdict, otherwise the
+case is `mismatch_unexplained`. Settings: config/sweep.toml.
+
+Usage:
+    tools/sweep.py check                       the known cases must give their class
+    tools/sweep.py run SPACE CTX [--limit N]   sweep a space in one context;
+                                               resumes from build/sweep/<space>-<ctx>.csv
+"""
+from __future__ import annotations
+
+import argparse
+import csv
+import gzip
+import hashlib
+import io
+import os
+import subprocess
+import sys
+import time
+import tomllib
+from dataclasses import dataclass
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "spec"))
+sys.path.insert(0, str(ROOT / "tools"))
+from bio_spec import Ctx, decode, effects  # noqa: E402
+from repro import ensure_image  # noqa: E402
+
+FIFOS = 4
+EXTRA = ("word", "length", "ctx", "class", "detail")
+
+
+def load_cfg() -> dict:
+    return tomllib.loads((ROOT / "config/sweep.toml").read_text())
+
+
+def image() -> str:
+    return tomllib.loads((ROOT / "config/upstream.toml").read_text())["bio_sim"]["image"]
+
+
+def length(word: int) -> int:
+    return 4 if word & 3 == 3 else 2
+
+
+def layout(mask: bool, cfg: dict) -> list[int]:
+    """The words before W: setup, the mask word, the own-FIFO sentinels, the first stamp."""
+    p = cfg["program"]
+    return [p["setup"], p["mask_on"] if mask else p["mask_off"],
+            *[p["fill_own"] | v << 20 for v in own_sentinels(cfg)], p["stamp"]]
+
+
+def own_sentinels(cfg: dict) -> list[int]:
+    own = cfg["sim"]["sentinels"][cfg["sim"]["core"]]
+    if any(not 0 <= v < 0x800 for v in own):
+        raise ValueError("config/sweep.toml: the own FIFO sentinels must fit an addi immediate")
+    return own
+
+
+def prefill(cfg: dict) -> int:
+    n = {len(v) for v in cfg["sim"]["sentinels"]}
+    if len(n) != 1 or len(cfg["sim"]["sentinels"]) != FIFOS:
+        raise ValueError("config/sweep.toml: one sentinel list per FIFO, all the same length")
+    return n.pop()
+
+
+def w_pc(cfg: dict) -> int:
+    """Byte address of W."""
+    return 4 * len(layout(False, cfg))
+
+
+def spin_pc(cfg: dict) -> int:
+    """Byte address of the final jump: W (one word with its pad) and the second stamp follow."""
+    return w_pc(cfg) + 8
+
+
+def program(word: int, mask: bool, cfg: dict) -> list[int]:
+    """The 32-bit memory words of one case (see the module docstring)."""
+    p = cfg["program"]
+    w = word if length(word) == 4 else (p["pad16"] << 16) | word
+    return layout(mask, cfg) + [w, p["stamp"], p["spin"]]
+
+
+def space_words(name: str, cfg: dict):
+    """Instruction words of a sweep space, in a fixed order."""
+    sp = cfg["space"][name]
+    if sp["kind"] == "all16":
+        yield from (h for h in range(1 << 16) if h & 3 != 3)
+    elif sp["kind"] == "struct32":
+        for op in range(32):
+            for f3 in range(8):
+                for f7 in sp["funct7"]:
+                    for rs1 in range(32):
+                        for rs2 in range(32):
+                            yield (f7 << 25) | (rs2 << 20) | (rs1 << 15) | (f3 << 12) | (sp["rd"] << 7) | (op << 2) | 3
+    elif sp["kind"] == "rd32":
+        for base in sp["bases"]:
+            yield from (base | (rd << 7) for rd in range(32))
+    else:
+        raise ValueError(f"unknown space kind {sp['kind']}")
+
+
+def case_id(word: int, ctx: str) -> str:
+    return f"{ctx}-{word:0{2 * length(word)}x}"
+
+
+def controls(cfg: dict) -> list[int]:
+    return [cfg["program"]["control32"], cfg["program"]["control16"]]
+
+
+# ---------------------------------------------------------------- building
+
+def build(cfg: dict) -> Path:
+    """Build the driver (cached in work_dir by a hash of everything it depends on)."""
+    b = cfg["build"]
+    h = hashlib.sha256(image().encode())
+    for part in (b["flags"], b["cflags"], b["top"]):
+        h.update(repr(part).encode())
+    for src in b["sources"]:
+        h.update((ROOT / src).read_bytes())
+    work = ROOT / cfg["work_dir"]
+    obj = work / f"obj-{h.hexdigest()[:12]}"
+    exe = obj / "sweep_sim"
+    if exe.exists():
+        return exe
+    obj.mkdir(parents=True, exist_ok=True)
+    srcs = " ".join(f"/src/{s}" for s in b["sources"])
+    script = (f"verilator {' '.join(b['flags'])} --top-module {b['top']} -f rtl.f {srcs} "
+              f"--CFLAGS '{b['cflags']}' -Mdir /obj -o sweep_sim > /obj/build.log 2>&1")
+    ensure_image(cfg["docker"], image())
+    t0 = time.monotonic()
+    r = subprocess.run(docker(cfg, obj) + ["-w", up_rtl_dir(), "--entrypoint", "sh", image(), "-c", script],
+                       timeout=cfg["build_timeout_s"])
+    if r.returncode != 0 or not exe.exists():
+        print("\n".join((obj / "build.log").read_text().splitlines()[-20:]), file=sys.stderr)
+        raise SystemExit(f"sweep: driver build failed (exit {r.returncode})")
+    print(f"sweep: driver built in {time.monotonic() - t0:.1f} s ({obj.name})")
+    return exe
+
+
+def up_rtl_dir() -> str:
+    return tomllib.loads((ROOT / "config/upstream.toml").read_text())["bio_sim"]["image_rtl_dir"]
+
+
+def docker(cfg: dict, obj: Path) -> list[str]:
+    return [cfg["docker"], "run", "--rm", "-i", f"--cpus={cfg['cpus']}", "--network", "none",
+            "--user", f"{os.getuid()}:{os.getgid()}", "-v", f"{ROOT}:/src:ro", "-v", f"{obj}:/obj"]
+
+
+def params(cfg: dict) -> list[str]:
+    s = cfg["sim"]
+    keys = ("fclk_mhz", "core", "reset_pclk", "run_cycles", "release_cycles", "settle_cycles",
+            "event_release")
+    out = [f"param {k} {int(s[k]) if isinstance(s[k], bool) else s[k]}" for k in keys]
+    out += [f"param restart {int(s['restart'])}", f"param spin_pc {spin_pc(cfg)}"]
+    out.append(f"param prefill {prefill(cfg)}")
+    out += [f"param sentinel{k}_{i} {v:#x}" for k, lst in enumerate(s["sentinels"]) for i, v in enumerate(lst)]
+    return out
+
+
+def simulate(cfg: dict, cases: list[tuple[str, int, str]], sink, budget: float | None = None) -> int:
+    """Run (id, word, ctx) cases in one container; `sink(header, row)` gets each raw row.
+
+    Stops feeding new cases after `budget` seconds. Returns the number run."""
+    exe = build(cfg)
+    proc = subprocess.Popen(docker(cfg, exe.parent) + ["--entrypoint", "/obj/sweep_sim", image()],
+                            stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True, bufsize=1)
+    proc.stdin.write("\n".join(params(cfg)) + "\n")
+    header = proc.stdout.readline().rstrip("\n").split(",")
+    t0, done = time.monotonic(), 0
+    try:
+        for cid, word, ctx in cases:
+            if budget is not None and time.monotonic() - t0 > budget:
+                break
+            c = cfg["contexts"][ctx]
+            words = program(word, c["mask"], cfg)
+            proc.stdin.write(f"case {cid} {cfg['sim']['sfr_config']:#x} {c['qdiv']:#x} {len(words)} "
+                             + " ".join(f"{w:#x}" for w in words) + "\n")
+            proc.stdin.flush()
+            while True:  # skip anything the RTL prints ($display) before the row
+                line = proc.stdout.readline()
+                if not line:
+                    raise SystemExit(f"sweep: driver stopped at case {cid}")
+                if line.startswith(cid + ","):
+                    break
+            sink(header, line.rstrip("\n").split(","))
+            done += 1
+    finally:
+        proc.stdin.close()
+        proc.wait(timeout=60)
+    return done
+
+
+# ---------------------------------------------------------------- verdict
+
+@dataclass
+class Obs:
+    pops: list[int]
+    pushes: list[int]
+    delta: int | None      # T1 - T0 in cycles, when both stamps arrived
+    done: bool
+    released: int          # -1 not needed, 0 still stuck, 1 freed by sfr_event_set
+    trap: bool
+    pc: int
+
+
+def observe(r: dict, cfg: dict) -> Obs:
+    s = cfg["sim"]
+    pops, pushes, delta = [], [], None
+    for k in range(FIFOS):
+        items = [int(x, 16) for x in r[f"fifo{k}"].split(":") if x]
+        sent, lead = s["sentinels"][k], len(s["sentinels"][k])
+        while lead and items[:lead] != sent[-lead:]:  # the unpopped tail of the sentinels
+            lead -= 1
+        pops.append(len(sent) - lead)
+        rest = items[lead:]
+        if k == 0:  # T0 first, T1 last when the program finished
+            stamps = (1 if rest else 0) + (1 if r["done"] == "1" and len(rest) > 1 else 0)
+            if stamps == 2:
+                delta = (rest[-1] - rest[0]) & 0x3FFFFFFF
+            pushes.append(len(rest) - stamps)
+        else:
+            pushes.append(len(rest))
+    return Obs(pops, pushes, delta, r["done"] == "1", int(r["released"]), r["trap"] == "1", int(r["pc"]))
+
+
+def classify(r: dict, word: int, mask: bool, baseline: dict[int, int], cfg: dict) -> tuple[str, str]:
+    """(class, detail) of one raw row against the specification."""
+    o = observe(r, cfg)
+    eff = effects(decode(word), Ctx(event_mask=1 if mask else 0, events=0))
+    wb = {k: int(v) for k, v in r.items() if k.startswith("wb_")}
+    bad: list[str] = []      # disagreements: the case is unexplained
+    found: list[str] = []    # effects beyond the specification
+    notes: list[str] = []
+    for k in range(FIFOS):
+        want_pop, want_push = int(k in eff.pops), int(k in eff.pushes)
+        if o.pops[k] > want_pop:
+            found.append(f"phantom_fifo({k})")
+        elif o.pops[k] < want_pop:
+            bad.append(f"fifo{k}: {o.pops[k]} pops, spec {want_pop}")
+        if o.pushes[k] != want_push:
+            bad.append(f"fifo{k}: {o.pushes[k]} pushes, spec {want_push}")
+        if wb[f"wb_rd{k}"] != o.pops[k]:
+            bad.append(f"fifo{k}: probe saw {wb[f'wb_rd{k}']} reads, host {o.pops[k]} pops")
+    if o.trap != eff.trap:
+        bad.append("trap observed" if o.trap else "no trap")
+    if o.trap:  # effects before the trap still count (fifo above)
+        found.insert(0, "trap")
+        return ("mismatch_unexplained", "; ".join(bad)) if bad else ("+".join(found), "")
+    late = None if o.delta is None else o.delta - baseline[length(word)]
+    if o.done and o.released == -1 and late is not None and late > cfg["verdict"]["late_threshold"]:
+        if wb["wb_qhalt"] == 0:
+            bad.append(f"late {late} without a quantum halt")
+        elif not eff.quantum_halt:
+            found.append(f"phantom_quantum(late {late})")
+    elif o.released == 1:
+        if wb["wb_evwait"] == 0:
+            bad.append("released by an event without an event wait")
+        elif not eff.event_wait:
+            found.append("phantom_event")
+    elif not o.done:
+        if wb["wb_evwait"] > 0:  # in this RTL model sfr_event_set does not end the wait
+            notes.append("event wait not released by sfr_event_set")
+            if not eff.event_wait:
+                found.append("phantom_event")
+        elif wb["wb_qhalt"] > 0:
+            if not eff.quantum_halt:
+                found.append("phantom_quantum(permanent)")
+        elif o.pc != w_pc(cfg):
+            found.append("wander")
+        else:
+            bad.append(f"stuck at pc {o.pc}")
+    if bad:
+        return "mismatch_unexplained", "; ".join(bad)
+    return ("+".join(found) if found else "ok"), "; ".join(notes)
+
+
+def base_names(cls: str) -> set[str]:
+    return {part.split("(")[0] for part in cls.split("+")}
+
+
+def baselines(rows: dict[str, dict], ctx: str, cfg: dict) -> dict[int, int]:
+    out = {}
+    for w in controls(cfg):
+        o = observe(rows[case_id(w, ctx)], cfg)
+        if o.delta is None:
+            raise SystemExit(f"sweep: control {w:#x} did not finish in {ctx}")
+        out[length(w)] = o.delta
+    return out
+
+
+# ---------------------------------------------------------------- commands
+
+def check(cfg: dict) -> int:
+    ctxs = sorted({c["ctx"] for c in cfg["check"]})
+    cases = [(case_id(w, x), w, x) for x in ctxs for w in controls(cfg)]
+    cases += [(case_id(c["word"], c["ctx"]), c["word"], c["ctx"]) for c in cfg["check"]]
+    rows: dict[str, dict] = {}
+    t0 = time.monotonic()
+    n = simulate(cfg, cases, lambda h, v: rows.__setitem__(v[0], dict(zip(h, v))))
+    wall = time.monotonic() - t0
+    fails = 0
+    for c in cfg["check"]:
+        ctx = c["ctx"]
+        cls, detail = classify(rows[case_id(c["word"], ctx)], c["word"], cfg["contexts"][ctx]["mask"],
+                               baselines(rows, ctx, cfg), cfg)
+        ok = base_names(cls) == {c["class"]}
+        fails += not ok
+        print(f"  {'ok  ' if ok else 'FAIL'} {c['word']:#010x} {ctx}: {cls} {detail}".rstrip())
+    print(f"sweep-check: {n} cases, {len(cfg['check']) - fails}/{len(cfg['check'])} classes as expected; "
+          f"{wall:.1f} s including the container")
+    return 1 if fails else 0
+
+
+def run(cfg: dict, space: str, ctx: str, limit: int | None) -> int:
+    work = ROOT / cfg["work_dir"]
+    work.mkdir(parents=True, exist_ok=True)
+    part = work / f"{space}-{ctx}.csv"
+    words = controls(cfg) + [w for w in space_words(space, cfg) if w not in controls(cfg)]
+    rows: dict[str, list[str]] = {}
+    header = None
+    if part.exists():  # --resume: keep complete rows only
+        lines = list(csv.reader(part.open()))
+        header = lines[0] if lines else None
+        rows = {v[0]: v for v in lines[1:] if header and len(v) == len(header)}
+    todo = [(case_id(w, ctx), w, ctx) for w in words if case_id(w, ctx) not in rows]
+    if limit is not None:
+        todo = todo[:limit]
+    with part.open("w", newline="") as f:
+        out = csv.writer(f)
+        if header:
+            out.writerow(header)
+            out.writerows(rows.values())
+
+        def sink(h, v):
+            nonlocal header
+            if header is None:
+                header = h
+                out.writerow(h)
+            out.writerow(v)
+            f.flush()
+            rows[v[0]] = v
+        t0 = time.monotonic()
+        n = simulate(cfg, todo, sink, budget=cfg["chunk_seconds"]) if todo else 0
+    left = sum(1 for w in words if case_id(w, ctx) not in rows)
+    print(f"sweep: {space}/{ctx}: ran {n} cases in {time.monotonic() - t0 if todo else 0:.1f} s; "
+          f"{len(rows)} done, {left} left")
+    if left == 0:
+        finish(cfg, space, ctx, words, header, rows)
+    return 0
+
+
+def finish(cfg: dict, space: str, ctx: str, words: list[int], header: list[str], rows: dict) -> None:
+    """Write results/sweep-<space>-<ctx>.csv.gz with the class of every case (deterministic)."""
+    named = {k: dict(zip(header, v)) for k, v in rows.items()}
+    base = baselines(named, ctx, cfg)
+    mask = cfg["contexts"][ctx]["mask"]
+    buf = io.StringIO()
+    out = csv.writer(buf, lineterminator="\n")
+    out.writerow(list(header) + list(EXTRA))
+    for w in words:
+        cid = case_id(w, ctx)
+        cls, detail = classify(named[cid], w, mask, base, cfg)
+        out.writerow(rows[cid] + [f"{w:#x}", length(w), ctx, cls, detail])
+    dest = ROOT / cfg["results_dir"] / f"sweep-{space}-{ctx}.csv.gz"
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    with dest.open("wb") as raw, gzip.GzipFile(fileobj=raw, mode="wb", mtime=0, filename="") as gz:
+        gz.write(buf.getvalue().encode())
+    print(f"sweep: wrote {dest.relative_to(ROOT)}")
+
+
+def main(argv: list[str] | None = None) -> int:
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    sub = ap.add_subparsers(dest="cmd", required=True)
+    sub.add_parser("check")
+    r = sub.add_parser("run")
+    r.add_argument("space")
+    r.add_argument("ctx")
+    r.add_argument("--limit", type=int)
+    args = ap.parse_args(argv)
+    cfg = load_cfg()
+    if args.cmd == "check":
+        return check(cfg)
+    if args.space not in cfg["space"] or args.ctx not in cfg["contexts"]:
+        ap.error(f"space in {sorted(cfg['space'])}, context in {sorted(cfg['contexts'])}")
+    return run(cfg, args.space, args.ctx, args.limit)
+
+
+if __name__ == "__main__":
+    sys.exit(main())
