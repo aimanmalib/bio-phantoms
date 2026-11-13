@@ -1,0 +1,44 @@
+# bio-phantoms
+
+Every phantom register access in the Baochip BIO: derived from the published RTL, checked two independent ways,
+replayed on a stock Dabao.
+
+**Status: work in progress.** Nothing below is a result yet. Each claim this repository makes will have a row in
+`docs/MEASURED.md` with the command that produced it.
+
+## What this is
+
+The BIO block of the Baochip-1x has small RISC-V cores whose upper registers are FIFOs, a quantum timer, GPIO and
+event lines. The upstream documentation lists two "phantom register" errata (BUG 1, BUG 2): instruction bit fields
+that are not register numbers still reach the register file and trigger FIFO reads or waits. This repository will:
+
+- state the expected register-file side effects as an executable specification (`spec/`);
+- sweep the published RTL in Verilator against that specification (`sweep/`);
+- check the same property with bounded model checking (`formal/`);
+- patch the upstream BIO tools so they catch every pattern found (`upstream/`);
+- give a small replay kit for a stock Dabao board, with no firmware change (`silicon/`).
+
+## Layout
+
+| Path | Contents |
+|---|---|
+| `config/` | pinned upstream commits and hashes, tool settings |
+| `tools/` | helper scripts |
+| `tests/` | unit tests (`make check`) |
+| `docs/decisions/` | design decisions |
+
+Upstream RTL is not copied here. It is fetched at build time from the commits in `config/upstream.toml` and checked
+against the SHA-256 hashes there. To test a newer upstream, change `commit` in that file, run `make repro`, and update
+the hashes only if the new RTL is the one you mean to test.
+
+## AI disclosure
+
+I directed an AI coding agent (Claude Code, Anthropic) to build this. I am not a chip designer. The agent read the RTL and
+wrote the harness, the properties, the checker patch and this text. I chose what to build and what to claim(TBD-board-clause).
+Nothing here depends on trusting me or the agent: each result comes from the published RTL, Verilator and SymbiYosys, and
+each one has a command that reproduces it.
+
+## License
+
+Built for the Dabao Open Hardware Hackathon (CrossBar × Baochip, Devcon 8). Apache-2.0 (`LICENSE`); upstream
+credits in `NOTICE`.

@@ -1,0 +1,9 @@
+# Words that must not appear in tracked files (one per line, case-insensitive,
+# whole word). They belong to private working notes, not to this repository.
+pemilik
+gerbang
+hantar
+sahkan
+autopilot
+legasi
+gilap

@@ -1,0 +1,27 @@
+# Settings for tools/lint_docs.py (`make lint`).
+
+# Root README checks.
+readme = "README.md"
+measured = "docs/MEASURED.md"
+event_name = "Dabao Open Hardware Hackathon"
+ai_heading = "## AI disclosure"
+
+# Placeholder slots like "(TBD-name)" are allowed until the feature freeze.
+tbd_marker = "(TBD-"
+tbd_forbidden_after = "2026-12-10T22:00:00+08:00"
+
+# Numbers in the README that need no row in MEASURED.md (years, versions).
+allowed_numbers = []
+# Names that contain a number but are not a measurement (exact phrases).
+allowed_phrases = ["BUG 1", "BUG 2", "Devcon 8"]
+
+# Regular expressions that must not match any tracked text file
+# (host paths, private working-note names). Written as patterns so that
+# this file does not match itself.
+forbidden_patterns = ["/home/[a-z]", "PASTE[-]"]
+internal_words_file = "config/lint-internal.txt"
+
+# Tracked paths skipped by the text checks (prefix match).
+skip_prefixes = [".pagar/"]
+# Files skipped by the text checks (exact path); the word list names itself.
+skip_files = ["config/lint-internal.txt", "config/lint.toml"]
