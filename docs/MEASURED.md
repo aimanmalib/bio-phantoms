@@ -30,3 +30,10 @@ cell by cell; any difference makes `make repro` exit 1.
 |---|---|---|
 | 2026-11-13 | `make fetch && make issue-draft` | at bio-sim `7e9c961`: `rtl/bio_bdma.sv` line 2128 (`stalling_for_event`), line 2199 (`quanta_rd = 1` for `raddr1` 20); `rtl/picorv32.v` line 1461 (`ren1`); `sw/bio_errata_check.py` line 44 (rs1 field 16-19 only), line 27 (16-bit words skipped) |
 | 2026-11-13 | same | the rule `BUG1_BAD_REGS = {16, 17, 18, 19}` is in bio-sim `sw/clang2rustasm.py` and, at xous-core `99bbfcc`, in `libs/bio-lib/erratum_check.py` and `services/dc34-console/src/bio/clang2rustasm.py` |
+
+## Specification (`spec/`, `make params`)
+
+| Date (UTC) | Command | Result |
+|---|---|---|
+| 2026-11-13 | `make fetch && make params` | at bio-sim `7e9c961`: the `picorv32` instance in `rtl/bio_bdma.sv` spans lines 1870-1902; with `` `define ENABLE_MUL `` active it sets `ENABLE_REGS_16_31 = 1`, `COMPRESSED_ISA = 1`, `ENABLE_FAST_MUL = 1`, `ENABLE_DIV = 0`, `ENABLE_COUNTERS = 0`, `CATCH_ILLINSN = 1` (`spec/bio_params.json`) |
+| 2026-11-13 | `python3 -m unittest tests.test_spec` | 51 instruction words (42 legal, 9 illegal) decode as `riscv64-linux-gnu-objdump -m riscv:rv32 -M no-aliases,numeric` lists them; the 16 rows of the BIO register table in the documentation match `spec/bio_spec.py` |

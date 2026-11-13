@@ -23,6 +23,7 @@ that are not register numbers still reach the register file and trigger FIFO rea
 | Path | Contents |
 |---|---|
 | `config/` | pinned upstream commits and hashes, tool settings |
+| `spec/` | executable specification: instruction decoding and the side effects the BIO register table permits (`bio_spec.py`); core parameters read from the RTL (`make params`) |
 | `repro/` | replay vectors for the known cases and the generated result table (`make repro`) |
 | `demo/stuck/` | a plain C program that the official toolchain accepts and that stops the core (`make demo`) |
 | `tools/` | helper scripts (`fetch-upstream.sh`, `repro.py`, `demo_stuck.py`, `issue_draft.py` for the upstream issue text, documentation lint) |

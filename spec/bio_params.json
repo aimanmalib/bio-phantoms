@@ -1,0 +1,45 @@
+{
+  "source": "rtl/bio_bdma.sv",
+  "sha256": "40c0e91f5d55050c6f029da52b155959560bb1b4268b9bd7f7a63bb85b8d2ecd",
+  "module": "picorv32",
+  "instance": "core",
+  "lines": [
+    1870,
+    1902
+  ],
+  "defines": [
+    "ENABLE_MUL",
+    "PIPELINE_AXI_RD",
+    "REGISTER_RAM",
+    "USE_OSS_BRIDGE"
+  ],
+  "params": {
+    "ENABLE_COUNTERS": 0,
+    "ENABLE_COUNTERS64": 0,
+    "ENABLE_REGS_16_31": 1,
+    "ENABLE_REGS_DUALPORT": 1,
+    "LATCHED_MEM_RDATA": 0,
+    "TWO_STAGE_SHIFT": 1,
+    "BARREL_SHIFTER": 1,
+    "TWO_CYCLE_COMPARE": 0,
+    "TWO_CYCLE_ALU": 0,
+    "COMPRESSED_ISA": 1,
+    "CATCH_MISALIGN": 0,
+    "CATCH_ILLINSN": 1,
+    "ENABLE_PCPI": 0,
+    "ENABLE_MUL": 0,
+    "ENABLE_FAST_MUL": 1,
+    "ENABLE_DIV": 0,
+    "ENABLE_IRQ": 0,
+    "ENABLE_IRQ_QREGS": 0,
+    "ENABLE_IRQ_TIMER": 0,
+    "ENABLE_TRACE": 0,
+    "REGS_INIT_ZERO": 0,
+    "MASKED_IRQ": 0,
+    "LATCHED_IRQ": 4294967295,
+    "PROGADDR_RESET": 0,
+    "PROGADDR_IRQ": 16,
+    "PC_SIZE_BITS": "PC_SIZE_BITS",
+    "STACKADDR": "MEM_SIZE_BYTES - 1"
+  }
+}

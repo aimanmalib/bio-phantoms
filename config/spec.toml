@@ -1,0 +1,12 @@
+# Settings for spec/read_params.py (`make params`) and the spec tests.
+
+# RTL file holding the PicoRV32 instance of the BIO cores (from `make fetch`).
+rtl = "build/upstream/bio_sim/rtl/bio_bdma.sv"
+# Key of that file in config/upstream.toml [rtl_sha256]; the reader refuses other content.
+rtl_key = "rtl/bio_bdma.sv"
+# Module name of the core instance whose parameters are read.
+core_module = "picorv32"
+# Generated output (tracked; the spec reads it at run time).
+params = "spec/bio_params.json"
+# Documentation page with the BIO register table (from `make fetch`).
+errata_doc = "build/upstream/baochip_1x/docs/src/ch02-00-bio-overview.md"
