@@ -1,6 +1,6 @@
-**Title:** BIO phantom-register erratum also triggers on rs1 field = x20 and x30 (LUI/AUIPC); not covered by the docs or by `bio_errata_check.py`
+**Title:** BIO phantom-register erratum also triggers on rs1 field = x20 and x30 (`lui`/`auipc`); not covered by the docs or by `bio_errata_check.py`
 
-The ERRATUM section of the BIO chapter lists a phantom rs1 read for x16-x19 and a phantom rs2 read for x20.
+The erratum section of the BIO chapter lists a phantom rs1 read for x16-x19 and a phantom rs2 read for x20.
 In bio-sim at `$bio_sim_short` I see three more cases. `bio_errata_check.py` and `clang2rustasm.py` let the first two
 through, and the post-link check skips the third because it is a 16-bit instruction.
 
