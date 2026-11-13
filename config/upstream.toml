@@ -6,12 +6,18 @@
 [bio_sim]
 repo = "https://github.com/baochip/bio-sim"
 commit = "7e9c9615e1c900c7ddae1c4645a87078b217abc3"
+image_rtl_dir = "/opt/bio-sim"
+rtl_prefix = ""
 image = "ghcr.io/baochip/bio-sim@sha256:05dc63ee0b8fd1371363474871d46b238c415b60f2efb6b07f1444b6ab35af68"
 
 [baochip_1x]
 repo = "https://github.com/baochip/baochip-1x"
 commit = "750f0e844bfd0a1bb238aa40c99ee1949e3f7ed5"
 errata_doc = "docs/src/ch02-00-bio-overview.md"
+# Large repository: fetch only the errata page and the RTL files.
+sparse = true
+# The RTL files sit under this prefix here (bio-sim has them at the root).
+rtl_prefix = "rtl/modules/bio_bdma/"
 
 [xous_core]
 repo = "https://github.com/betrusted-io/xous-core"
@@ -25,10 +31,12 @@ paths = [
 
 [bio_loader]
 repo = "https://github.com/baochip/bio-loader"
+commit = "a827a3c944c44c1b507e4eab55c76fc67871a8ca"
+# Head of `main` on 2026-11-13 (UTC). Re-pin with: git ls-remote <repo> refs/heads/main
 branch = "main"
-# commit is pinned by the fetch step when it is added.
 
-# SHA-256 of the RTL files (identical in bio-sim and baochip-1x).
+# SHA-256 of the RTL files (identical in bio-sim and baochip-1x, and inside
+# the bio-sim image under `image_rtl_dir`).
 [rtl_sha256]
 "rtl/picorv32.v" = "e6429e05c7e4e0914d6c577d38c67cdc04b393f5bc6fddb535ab651234f80b6a"
 "rtl/bio_bdma.sv" = "40c0e91f5d55050c6f029da52b155959560bb1b4268b9bd7f7a63bb85b8d2ecd"
