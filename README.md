@@ -23,9 +23,11 @@ that are not register numbers still reach the register file and trigger FIFO rea
 | Path | Contents |
 |---|---|
 | `config/` | pinned upstream commits and hashes, tool settings |
-| `tools/` | helper scripts |
+| `repro/` | replay vectors for the known cases and the generated result table (`make repro`) |
+| `tools/` | helper scripts (`fetch-upstream.sh`, `repro.py`, documentation lint) |
 | `tests/` | unit tests (`make check`) |
 | `docs/decisions/` | design decisions |
+| `docs/MEASURED.md` | every measured number, with the command that produced it |
 
 Upstream RTL is not copied here. It is fetched at build time from the commits in `config/upstream.toml` and checked
 against the SHA-256 hashes there. To test a newer upstream, change `commit` in that file, run `make repro`, and update
