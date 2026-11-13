@@ -197,7 +197,7 @@ def _decode32(w: int, cfg: IsaConfig):
         if w == EBREAK_WORD:
             return "ebreak", (), ()
         csr = _bits(w, 31, 20)
-        names = dict(COUNTER_CSRS, **COUNTER_CSRS_H) if cfg.counters64 else COUNTER_CSRS
+        names = {**COUNTER_CSRS, **COUNTER_CSRS_H} if cfg.counters64 else COUNTER_CSRS
         if cfg.counters and f3 in CSR_READ_FUNCT3 and rs1 == 0 and csr in names:
             return names[csr], (), (rd,)
     return None

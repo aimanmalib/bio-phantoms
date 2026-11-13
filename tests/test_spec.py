@@ -149,6 +149,14 @@ class DecodeTest(unittest.TestCase):
         self.assertFalse(decode(0xC8002573, cfg).legal)     # rdcycleh needs counters64
         self.assertFalse(decode(0x0452, IsaConfig(32, False, True, False, False, False)).legal)
 
+    def test_counters64_adds_high_halves(self):
+        # Regression: merging the two CSR tables raised TypeError when counters64 was set.
+        cfg = IsaConfig(regs=32, compressed=True, mul=True, div=False,
+                        counters=True, counters64=True)
+        self.assertEqual(decode(0xC8002573, cfg).name, "rdcycleh")  # csrrs x10,cycleh,x0
+        self.assertEqual(decode(0xC0002573, cfg).name, "rdcycle")
+        self.assertEqual(decode(0xC8002573, cfg).writes, {10})
+
 
 class EffectsTest(unittest.TestCase):
     def test_register_table_rows(self):
