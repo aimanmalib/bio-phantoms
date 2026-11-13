@@ -14,3 +14,12 @@ Host for all rows unless stated: shared x86-64 Linux server, Docker, one CPU per
 
 Cases: `repro/cases.toml`. Expected cycles were first measured with the same image on 2026-11-13 and are compared
 cell by cell; any difference makes `make repro` exit 1.
+
+## C demo (`make demo`)
+
+| Date (UTC) | Command | Result |
+|---|---|---|
+| 2026-11-13 | `make demo` | `demo/stuck/main.c` (`LED_PINS = 0x00FF0000`) built with bio-sim's unchanged `zig build` flow (zig 0.15.2): the official post-link errata check reports PASS; the listing has `lui x11,0xff0` at `0x000a` (bits [19:15] = 30), after the event mask is set |
+| 2026-11-13 | `make demo` (simulation) | demo build: `gpio_out[16]` never rises in 120,000 cycles; control build (`LED_PINS = 0x00F00000`, otherwise identical, no U-type word with field 20 or 30): `gpio_out[20]` rises at cycle 80 (`demo/stuck/RESULTS.md`) |
+| 2026-11-13 | `time make demo` | 59.9 s wall time on the host including a fresh toolchain image build; 34.8 s when the image is already present |
+
