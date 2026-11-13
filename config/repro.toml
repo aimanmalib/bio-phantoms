@@ -1,0 +1,23 @@
+# Settings for tools/repro.py (`make repro`, `make repro-quick`).
+# The case vectors themselves live in repro/cases.toml.
+
+# Scratch directory (inside the repository, ignored by git).
+work_dir = "build/repro"
+# Generated result table (tracked).
+results = "repro/RESULTS.md"
+
+# Simulator configuration passed to the bio-sim harness for every case.
+fclk_mhz = 700
+core = 0
+default_max_cycles = 120000
+monitor_signal = "gpio_out"
+monitor_bit = 0
+# Registers poked before start; the per-case quantum divider is appended.
+base_registers = [{ name = "sfr_config", value = "0x000" }]
+quantum_register = "sfr_qdiv0"
+
+# Container settings (one container runs every case).
+docker = "docker"
+cpus = "1"
+# Seconds allowed for the whole container run before it is stopped.
+container_timeout_s = 900
