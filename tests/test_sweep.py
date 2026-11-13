@@ -110,6 +110,16 @@ class VerdictTest(unittest.TestCase):
         self.assertEqual(counts["mismatch_unexplained"], 1)
         self.assertEqual([c[0] for c in cases if c[2] == "mismatch_unexplained"], [0x08d4])
 
+    def test_report_caps_the_unexplained_list(self):
+        import contextlib
+        import io
+        cases = [(w, [], "mismatch_unexplained", "") for w in range(5)] + [(9, [], "ok", "")]
+        buf = io.StringIO()
+        with contextlib.redirect_stdout(buf):
+            sweep.report(cases, 2)
+        line = buf.getvalue().splitlines()[-1]
+        self.assertEqual(line, "  mismatch_unexplained: 0x0 0x1 ... and 3 more")
+
     def test_check_list_uses_known_classes(self):
         self.assertTrue(all(c["class"] in CLASSES and c["ctx"] in CFG["contexts"] for c in CFG["check"]))
 

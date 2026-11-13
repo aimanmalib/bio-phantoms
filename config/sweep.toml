@@ -14,6 +14,8 @@ cpus = "1"
 chunk_seconds = 2400
 container_timeout_s = 2700
 build_timeout_s = 1800
+# `run` and `summary` print at most this many mismatch_unexplained words.
+report_list_max = 20
 
 [build]
 top = "bio_bdma_wrapper"

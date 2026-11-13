@@ -360,7 +360,7 @@ def run(cfg: dict, space: str, ctx: str, limit: int | None) -> int:
     rate = f" ({n / wall:.1f} cases/s)" if n and wall else ""
     print(f"sweep: {space}/{ctx}: ran {n} cases in {wall:.1f} s{rate}; {len(rows)} done, {left} left")
     if rows:
-        report(classified(cfg, ctx, words, header, rows))
+        report(classified(cfg, ctx, words, header, rows), cfg["report_list_max"])
     if left == 0:
         finish(cfg, space, ctx, words, header, rows)
     return 0
@@ -388,13 +388,15 @@ def tally(cases: list[tuple]) -> dict[str, int]:
     return dict(sorted(counts.items(), key=lambda kv: (-kv[1], kv[0])))
 
 
-def report(cases: list[tuple]) -> None:
+def report(cases: list[tuple], list_max: int) -> None:
+    """Print class counts and the first `list_max` unexplained words (all are in the CSV)."""
     print(f"sweep: classes over {len(cases)} cases")
     for name, k in tally(cases).items():
         print(f"  {k:7d} {name}")
     odd = [w for w, _row, cls, _d in cases if base_names(cls) == {"mismatch_unexplained"}]
     if odd:
-        print("  mismatch_unexplained: " + " ".join(f"{w:#x}" for w in odd))
+        more = f" ... and {len(odd) - list_max} more" if len(odd) > list_max else ""
+        print("  mismatch_unexplained: " + " ".join(f"{w:#x}" for w in odd[:list_max]) + more)
 
 
 def summary(cfg: dict, space: str, ctx: str) -> int:
@@ -405,7 +407,7 @@ def summary(cfg: dict, space: str, ctx: str) -> int:
     header = lines[0]
     rows = {v[0]: v for v in lines[1:] if len(v) == len(header)}
     words = controls(cfg) + [w for w in space_words(space, cfg) if w not in controls(cfg)]
-    report(classified(cfg, ctx, words, header, rows))
+    report(classified(cfg, ctx, words, header, rows), cfg["report_list_max"])
     return 0
 
 
