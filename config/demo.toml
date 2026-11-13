@@ -1,0 +1,40 @@
+# Settings for tools/demo_stuck.py (`make demo`): the C demo in demo/stuck/.
+
+work_dir = "build/demo"
+# Upstream bio-sim checkout (from `make fetch`); its sw/ tree is copied, not changed.
+upstream_dir = "build/upstream/bio_sim"
+module = "stuck"
+# Control build: same source, LEDs moved to pins whose constant does not hit.
+control_module = "control"
+control_define = "LED_PINS 0x00F00000u"
+# Generated evidence (tracked).
+results = "demo/stuck/RESULTS.md"
+# Container settings (one container for the builds, one for both simulations).
+docker = "docker"
+cpus = "1"
+
+# Instruction-field classes reported in the listing: U-type (LUI/AUIPC)
+# with bits [19:15] equal to one of these register numbers.
+u_type_opcodes = [0x37, 0x17]
+phantom_rs1 = { 20 = "quantum (H1)", 30 = "event (H2)" }
+
+# Firmware toolchain image (built locally from demo/stuck/Dockerfile).
+[toolchain]
+image_tag = "bio-phantoms-fw"
+base_image = "ubuntu@sha256:2198e4c65076e9cb0b3d695219df667c0e3b0072da64ca3c2648aca17dcecaf5"
+ziglang_version = "0.15.2"
+# sha256 of ziglang-0.15.2-py3-none-manylinux_2_12_x86_64...whl on PyPI.
+ziglang_sha256 = "806316453d1ede7174ed3fefb8e5348154629089c3bb5fe812dfd0e172fac130"
+build_args = ["-Demit-listing=true"]
+
+# Simulation of the built firmware (same harness as `make repro`).
+[sim]
+fclk_mhz = 700
+core = 0
+max_cycles = 120000
+registers = [
+  { name = "sfr_config", value = "0x000" },
+  { name = "sfr_qdiv0", value = "0x00FF0000" },
+]
+monitor_signal = "gpio_out"
+container_timeout_s = 900

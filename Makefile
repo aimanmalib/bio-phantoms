@@ -3,6 +3,8 @@
 #   make repro        replay every known phantom-register case in the pinned bio-sim
 #                     image and rewrite repro/RESULTS.md (fails on any difference)
 #   make repro-quick  the quick subset of those cases (part of `make check`)
+#   make demo         build demo/stuck/main.c with the unchanged upstream toolchain,
+#                     simulate it and rewrite demo/stuck/RESULTS.md (needs make fetch)
 #   make fetch        fetch the pinned upstream sources into build/upstream and check
 #                     the RTL hashes (needs network)
 #
@@ -14,7 +16,7 @@ PYTHON      ?= python3
 IMAGE_BUILD ?= docker build
 BUILD_DIR   ?= build
 
-.PHONY: check test lint repro repro-quick fetch
+.PHONY: check test lint repro repro-quick demo fetch
 
 check: test lint repro-quick
 
@@ -29,6 +31,9 @@ repro:
 
 repro-quick:
 	$(PYTHON) tools/repro.py --quick
+
+demo:
+	IMAGE_BUILD='$(IMAGE_BUILD)' $(PYTHON) tools/demo_stuck.py
 
 fetch:
 	bash tools/fetch-upstream.sh
