@@ -1,0 +1,34 @@
+# Upstream sources. RTL is fetched at build time from these commits and
+# checked against the hashes below; it is never copied into this repository.
+# To move to a newer upstream: change `commit`, run `make repro`, and update
+# the hashes only if the new RTL is the one you intend to test.
+
+[bio_sim]
+repo = "https://github.com/baochip/bio-sim"
+commit = "7e9c9615e1c900c7ddae1c4645a87078b217abc3"
+image = "ghcr.io/baochip/bio-sim@sha256:05dc63ee0b8fd1371363474871d46b238c415b60f2efb6b07f1444b6ab35af68"
+
+[baochip_1x]
+repo = "https://github.com/baochip/baochip-1x"
+commit = "750f0e844bfd0a1bb238aa40c99ee1949e3f7ed5"
+errata_doc = "docs/src/ch02-00-bio-overview.md"
+
+[xous_core]
+repo = "https://github.com/betrusted-io/xous-core"
+branch = "dev"
+commit = "99bbfcc15320561f09a97e9ebb5e05a673ca3379"
+paths = [
+  "libs/bio-lib",
+  "services/dc34-console/src/bio",
+  "apps-dabao/dabao-console/src/cmds/bio.rs",
+]
+
+[bio_loader]
+repo = "https://github.com/baochip/bio-loader"
+branch = "main"
+# commit is pinned by the fetch step when it is added.
+
+# SHA-256 of the RTL files (identical in bio-sim and baochip-1x).
+[rtl_sha256]
+"rtl/picorv32.v" = "e6429e05c7e4e0914d6c577d38c67cdc04b393f5bc6fddb535ab651234f80b6a"
+"rtl/bio_bdma.sv" = "40c0e91f5d55050c6f029da52b155959560bb1b4268b9bd7f7a63bb85b8d2ecd"

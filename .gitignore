@@ -1,0 +1,6 @@
+/NEXT.md
+/CLAUDE.md
+/build/
+config.local.mk
+__pycache__/
+*.pyc

@@ -1,0 +1,20 @@
+bio-phantoms
+Copyright 2026 Muhammad Aiman
+
+This product is licensed under the Apache License, Version 2.0 (see LICENSE).
+
+It works with the following upstream projects. None of their hardware
+description (RTL) files are copied into this repository; they are fetched
+at build time from pinned commits and checked against pinned SHA-256
+hashes (see config/upstream.toml).
+
+- baochip/bio-sim (https://github.com/baochip/bio-sim)
+  Code: Apache License 2.0. RTL: CERN-OHL-W-2.0.
+- baochip/baochip-1x (https://github.com/baochip/baochip-1x)
+  BIO documentation and errata text.
+- betrusted-io/xous-core (https://github.com/betrusted-io/xous-core)
+  BIO tool copies used for comparison.
+- baochip/bio-loader (https://github.com/baochip/bio-loader)
+  Upload protocol reference.
+
+Files that adapt code from bio-sim or bio-loader say so in their header.

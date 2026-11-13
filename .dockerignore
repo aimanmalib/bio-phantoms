@@ -1,0 +1,6 @@
+.git
+build/
+config.local.mk
+NEXT.md
+CLAUDE.md
+**/__pycache__
