@@ -5,6 +5,8 @@
 #   make repro-quick  the quick subset of those cases (part of `make check`)
 #   make demo         build demo/stuck/main.c with the unchanged upstream toolchain,
 #                     simulate it and rewrite demo/stuck/RESULTS.md (needs make fetch)
+#   make issue-draft  fill the upstream issue draft (build/issue-draft.md) from the
+#                     replay cases, the demo results and the fetched sources (needs make fetch)
 #   make fetch        fetch the pinned upstream sources into build/upstream and check
 #                     the RTL hashes (needs network)
 #
@@ -16,7 +18,7 @@ PYTHON      ?= python3
 IMAGE_BUILD ?= docker build
 BUILD_DIR   ?= build
 
-.PHONY: check test lint repro repro-quick demo fetch
+.PHONY: check test lint repro repro-quick demo issue-draft fetch
 
 check: test lint repro-quick
 
@@ -34,6 +36,9 @@ repro-quick:
 
 demo:
 	IMAGE_BUILD='$(IMAGE_BUILD)' $(PYTHON) tools/demo_stuck.py
+
+issue-draft:
+	$(PYTHON) tools/issue_draft.py
 
 fetch:
 	bash tools/fetch-upstream.sh

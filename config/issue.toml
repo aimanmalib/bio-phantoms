@@ -1,0 +1,84 @@
+# Settings for tools/issue_draft.py (`make issue-draft`).
+# The draft text lives in tools/templates/upstream-issue.md; every number in
+# it is filled from repro/cases.toml, demo/stuck/RESULTS.md, config/upstream.toml
+# or from the fetched upstream sources (line references).
+
+out = "build/issue-draft.md"
+upstream_dir = "build/upstream"
+repo_url = "https://github.com/aimanmalib/bio-phantoms"
+repro_path = "repro"
+
+# Statement about hardware. Change only when a board transcript exists
+# under silicon/results/.
+silicon_sentence = "I have not run these on silicon yet; every result above is from the RTL simulator."
+
+# C constants quoted in the draft; the tool checks that each one gives the
+# stated rs1 field in `lui` after the usual lo12 rounding.
+constants = [
+  { value = 0x55AA55AA, field = 20 },
+  { value = 0x00FF0000, field = 30 },
+]
+
+# Documented BUG 2, quoted for comparison.
+bug2_cases = ["bug2-rs2-q00ff", "bug2-rs2-q0100"]
+
+# Table rows: cases from repro/cases.toml that show the effect, and the
+# control cases that show the expected timing for the same context.
+[[row]]
+instruction = "lui x6, 0xA0"
+field = "[19:15] = 20"
+cases = ["h1-lui-q00ff", "h1-lui-q0010", "h1-lui-q0100", "h1-lui-q1000"]
+controls = ["ctrl-lui-q00ff"]
+
+[[row]]
+instruction = "auipc x6, 0xA0"
+field = "[19:15] = 20"
+cases = ["h1-auipc-q00ff", "h1-auipc-q0100"]
+controls = ["ctrl-auipc-q00ff"]
+
+[[row]]
+instruction = "lui x6, 0xF0"
+field = "[19:15] = 30, event mask x27 = 1"
+cases = ["h2-lui-mask-q4000"]
+controls = ["ctrl-mask-lui-q4000", "h2-lui-nomask-q4000"]
+
+[[row]]
+instruction = "c.slli x8, 20"
+field = "shift amount = 20"
+cases = ["h3-cslli20-q00ff", "h3-cslli20-q0100"]
+controls = ["ctrl-cslli19-q00ff"]
+
+# Line references, located in the fetched sources at the pinned commits.
+# `anchor` (optional) is searched first; `pattern` is the first line after it.
+[refs.stall_event]
+file = "bio_sim/rtl/bio_bdma.sv"
+pattern = "stalling_for_event = "
+
+[refs.quanta_rd]
+file = "bio_sim/rtl/bio_bdma.sv"
+anchor = "6'b010100: begin // 20"
+pattern = "quanta_rd = 1;"
+
+[refs.ren1]
+file = "bio_sim/rtl/picorv32.v"
+pattern = ".ren1("
+
+[refs.check_rs1]
+file = "bio_sim/sw/bio_errata_check.py"
+pattern = "in range(16, 20)"
+
+[refs.check_compressed]
+file = "bio_sim/sw/bio_errata_check.py"
+pattern = "if (halfword & 0x3) != 0x3:"
+
+[refs.patcher_rs1]
+file = "bio_sim/sw/clang2rustasm.py"
+pattern = "BUG1_BAD_REGS = {16, 17, 18, 19}"
+
+[refs.xous_bio_lib]
+file = "xous_core/libs/bio-lib/erratum_check.py"
+pattern = "BUG1_BAD_REGS = {16, 17, 18, 19}"
+
+[refs.xous_console]
+file = "xous_core/services/dc34-console/src/bio/clang2rustasm.py"
+pattern = "BUG1_BAD_REGS = {16, 17, 18, 19}"

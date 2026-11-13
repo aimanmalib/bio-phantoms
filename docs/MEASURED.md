@@ -23,3 +23,10 @@ cell by cell; any difference makes `make repro` exit 1.
 | 2026-11-13 | `make demo` (simulation) | demo build: `gpio_out[16]` never rises in 120,000 cycles; control build (`LED_PINS = 0x00F00000`, otherwise identical, no U-type word with field 20 or 30): `gpio_out[20]` rises at cycle 80 (`demo/stuck/RESULTS.md`) |
 | 2026-11-13 | `time make demo` | 59.9 s wall time on the host including a fresh toolchain image build; 34.8 s when the image is already present |
 
+
+## Upstream line references (`make issue-draft`)
+
+| Date (UTC) | Command | Result |
+|---|---|---|
+| 2026-11-13 | `make fetch && make issue-draft` | at bio-sim `7e9c961`: `rtl/bio_bdma.sv` line 2128 (`stalling_for_event`), line 2199 (`quanta_rd = 1` for `raddr1` 20); `rtl/picorv32.v` line 1461 (`ren1`); `sw/bio_errata_check.py` line 44 (rs1 field 16-19 only), line 27 (16-bit words skipped) |
+| 2026-11-13 | same | the rule `BUG1_BAD_REGS = {16, 17, 18, 19}` is in bio-sim `sw/clang2rustasm.py` and, at xous-core `99bbfcc`, in `libs/bio-lib/erratum_check.py` and `services/dc34-console/src/bio/clang2rustasm.py` |

@@ -25,7 +25,7 @@ that are not register numbers still reach the register file and trigger FIFO rea
 | `config/` | pinned upstream commits and hashes, tool settings |
 | `repro/` | replay vectors for the known cases and the generated result table (`make repro`) |
 | `demo/stuck/` | a plain C program that the official toolchain accepts and that stops the core (`make demo`) |
-| `tools/` | helper scripts (`fetch-upstream.sh`, `repro.py`, `demo_stuck.py`, documentation lint) |
+| `tools/` | helper scripts (`fetch-upstream.sh`, `repro.py`, `demo_stuck.py`, `issue_draft.py` for the upstream issue text, documentation lint) |
 | `tests/` | unit tests (`make check`) |
 | `docs/decisions/` | design decisions |
 | `docs/MEASURED.md` | every measured number, with the command that produced it |
