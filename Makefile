@@ -11,6 +11,9 @@
 #                     spec/bio_spec.py on random words (Verilator in the bio-sim image)
 #   make sweep-check  build the sweep driver (sweep/) and check that the known cases
 #                     get their class from it (Verilator in the bio-sim image)
+#   make errata-map   explain the sweep mismatches (tools/explain.py) and regenerate
+#                     results/classes.json and docs/ERRATA-MAP.md from results/
+#   make errata-map-check  exit 1 when those two files differ from a fresh run
 #   make spec-sv-gen  regenerate formal/bio_spec_pkg.sv after spec/ changes
 #   make params       re-read the core parameters from the fetched RTL into
 #                     spec/bio_params.json (needs make fetch)
@@ -25,7 +28,7 @@ PYTHON      ?= python3
 IMAGE_BUILD ?= docker build
 BUILD_DIR   ?= build
 
-.PHONY: check test lint repro repro-quick sweep-check spec-sv spec-sv-gen demo issue-draft params fetch
+.PHONY: check test lint repro repro-quick sweep-check errata-map errata-map-check spec-sv spec-sv-gen demo issue-draft params fetch
 
 check: test lint spec-sv sweep-check repro-quick
 
@@ -46,6 +49,12 @@ spec-sv:
 
 sweep-check:
 	$(PYTHON) tools/sweep.py check
+
+errata-map:
+	$(PYTHON) tools/errata_map.py
+
+errata-map-check:
+	$(PYTHON) tools/errata_map.py --check
 
 spec-sv-gen:
 	$(PYTHON) tools/spec_sv.py gen
