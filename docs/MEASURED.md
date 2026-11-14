@@ -71,4 +71,14 @@ cell by cell; any difference makes `make repro` exit 1.
 | b30 (the x30 words of b) | m0q255 | 64,514 | 9,568 | `results/sweep-b30-m0q255.csv.gz` |
 | c (rd 0-31, write side) | m0q255, m0q256, m1q255, m1q256 | 98 | 0 | `results/sweep-c-*.csv.gz` |
 
-1,310,096 cases in all. The 325,486 `mismatch_unexplained` cases are not yet sorted into classes; the M2 target is 0.
+1,310,096 cases in all. The sweep classifier leaves 325,486 of them `mismatch_unexplained`; `make errata-map`
+explains all of them (next section), so the M2 target of 0 is met.
+
+## Errata map (`make errata-map`, `tools/explain.py`, `docs/ERRATA-MAP.md`)
+
+| Date (UTC) | Command | Result |
+|---|---|---|
+| 2026-11-14 | `make errata-map` | 1,310,096 cases from the 10 sweep files above; the 325,486 sweep `mismatch_unexplained` cases are explained by the rules of `tools/explain.py` (`config/errata.toml`), 0 left; writes `results/classes.json` and `docs/ERRATA-MAP.md` (20 class rows); 1 min 53 s wall time on the host |
+| 2026-11-14 | `make errata-map-check` | a second run gives the same bytes for both files |
+| 2026-11-14 | `make errata-map` (mechanism counts in `results/classes.json`) | FIFO drained during a quantum halt or event wait: 14,412 cases; repeated pop until the FIFO is empty: 190,568 (928 of them `mul`, `mulh`, `mulhsu`, `mulhu`, the rest illegal words); illegal word that never traps: 247,653; pop lost when [19:15] and [24:20] name the same FIFO: 220; harness limits: control transfer 74,541, store into the case program 764, permitted event wait not released 7,911 |
+| 2026-11-14 | same (hypotheses) | H5: of 365,453 cases of illegal words with a field of 16-19, 20 or 30, 247,653 stall before the trap and never trap, 117,800 trap; H6: 4,224 JAL words with [19:15] in 16-19, none removes a FIFO entry (the official check reports all of them); H7: space c, 392 cases, all `ok` |

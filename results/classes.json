@@ -1,0 +1,1455 @@
+{
+ "cases": 1310096,
+ "classes": [
+  {
+   "bio_fields": [
+    16,
+    17,
+    18,
+    19,
+    20,
+    30
+   ],
+   "cases": 728268,
+   "cases_per_input": {
+    "a-m0q255": 20330,
+    "a-m0q256": 20330,
+    "a-m1q255": 20330,
+    "a-m1q256": 20330,
+    "b-m1q255": 601635,
+    "b30-m0q255": 45313
+   },
+   "class": "trap",
+   "examples": [
+    {
+     "class": "trap",
+     "detail": "",
+     "input": "a-m0q255",
+     "name": "illegal",
+     "word": "0x0"
+    },
+    {
+     "class": "trap",
+     "detail": "",
+     "input": "a-m0q255",
+     "name": "illegal",
+     "word": "0x4"
+    },
+    {
+     "class": "trap",
+     "detail": "",
+     "input": "a-m0q255",
+     "name": "illegal",
+     "word": "0x8"
+    }
+   ],
+   "mechanisms": [],
+   "names": {
+    "c.ebreak": 4,
+    "illegal": 728264
+   },
+   "official_check_flags_words": 2940,
+   "words": 666954
+  },
+  {
+   "bio_fields": [
+    16,
+    17,
+    18,
+    19,
+    20,
+    30
+   ],
+   "cases": 234442,
+   "cases_per_input": {
+    "a-m0q255": 22406,
+    "a-m0q256": 22408,
+    "a-m1q255": 22155,
+    "a-m1q256": 22157,
+    "b-m1q255": 135763,
+    "b30-m0q255": 9161,
+    "c-m0q255": 98,
+    "c-m0q256": 98,
+    "c-m1q255": 98,
+    "c-m1q256": 98
+   },
+   "class": "ok",
+   "examples": [
+    {
+     "class": "ok",
+     "detail": "",
+     "input": "a-m0q255",
+     "name": "lui",
+     "word": "0x8337"
+    },
+    {
+     "class": "ok",
+     "detail": "",
+     "input": "a-m0q255",
+     "name": "c.slli",
+     "word": "0x44e"
+    },
+    {
+     "class": "ok",
+     "detail": "",
+     "input": "a-m0q255",
+     "name": "c.nop",
+     "word": "0x1"
+    }
+   ],
+   "mechanisms": [],
+   "names": {
+    "add": 1144,
+    "addi": 4208,
+    "and": 1016,
+    "andi": 4080,
+    "auipc": 27744,
+    "beq": 1896,
+    "bge": 948,
+    "bgeu": 948,
+    "blt": 3116,
+    "bltu": 3116,
+    "bne": 2168,
+    "c.add": 3812,
+    "c.addi": 7808,
+    "c.addi16sp": 252,
+    "c.addi4spn": 8160,
+    "c.and": 256,
+    "c.andi": 2048,
+    "c.beqz": 128,
+    "c.bnez": 8192,
+    "c.j": 16,
+    "c.jal": 16,
+    "c.jalr": 2,
+    "c.jr": 2,
+    "c.li": 8192,
+    "c.lui": 7812,
+    "c.lw": 8192,
+    "c.lwsp": 7936,
+    "c.mv": 3904,
+    "c.nop": 256,
+    "c.or": 256,
+    "c.slli": 3900,
+    "c.srai": 992,
+    "c.srli": 992,
+    "c.sub": 256,
+    "c.sw": 7680,
+    "c.swsp": 7812,
+    "c.xor": 256,
+    "fence": 2916,
+    "jal": 704,
+    "jalr": 192,
+    "lb": 4080,
+    "lbu": 4080,
+    "lh": 4080,
+    "lhu": 4080,
+    "lui": 27882,
+    "lw": 4080,
+    "mul": 784,
+    "mulh": 784,
+    "mulhsu": 784,
+    "mulhu": 784,
+    "or": 1016,
+    "ori": 4080,
+    "sb": 4064,
+    "sh": 4064,
+    "sll": 1016,
+    "slli": 1020,
+    "slt": 1016,
+    "slti": 4080,
+    "sltiu": 4080,
+    "sltu": 1016,
+    "sra": 1016,
+    "srai": 1020,
+    "srl": 1016,
+    "srli": 1020,
+    "sub": 1016,
+    "sw": 4064,
+    "xor": 1016,
+    "xori": 4080
+   },
+   "official_check_flags_words": 400,
+   "words": 164281
+  },
+  {
+   "bio_fields": [
+    16,
+    17,
+    18,
+    19,
+    30
+   ],
+   "cases": 189640,
+   "cases_per_input": {
+    "b-m1q255": 183104,
+    "b30-m0q255": 6536
+   },
+   "class": "phantom_fifo+trap_masked",
+   "examples": [
+    {
+     "class": "phantom_fifo(0)+trap_masked",
+     "detail": "fifo0: probe saw 3 reads, host 2 pops; no trap; stuck at pc 20",
+     "input": "b-m1q255",
+     "name": "illegal",
+     "word": "0x83283"
+    },
+    {
+     "class": "phantom_fifo(0)+trap_masked",
+     "detail": "fifo0: probe saw 3 reads, host 2 pops; no trap; stuck at pc 20",
+     "input": "b-m1q255",
+     "name": "illegal",
+     "word": "0x183283"
+    },
+    {
+     "class": "phantom_fifo(0)+trap_masked",
+     "detail": "fifo0: probe saw 3 reads, host 2 pops; no trap; stuck at pc 20",
+     "input": "b-m1q255",
+     "name": "illegal",
+     "word": "0x283283"
+    }
+   ],
+   "mechanisms": [
+    "repeated_pop",
+    "trap_masked"
+   ],
+   "names": {
+    "illegal": 189640
+   },
+   "official_check_flags_words": 0,
+   "words": 189592
+  },
+  {
+   "bio_fields": [
+    16,
+    17,
+    18,
+    19,
+    20,
+    30
+   ],
+   "cases": 74525,
+   "cases_per_input": {
+    "a-m0q255": 6166,
+    "a-m0q256": 6164,
+    "a-m1q255": 6154,
+    "a-m1q256": 6152,
+    "b-m1q255": 46889,
+    "b30-m0q255": 3000
+   },
+   "class": "wander",
+   "examples": [
+    {
+     "class": "wander",
+     "detail": "stuck at pc 20",
+     "input": "a-m0q255",
+     "name": "c.jal",
+     "word": "0x2001"
+    },
+    {
+     "class": "wander",
+     "detail": "trap observed",
+     "input": "a-m0q255",
+     "name": "c.jal",
+     "word": "0x2005"
+    },
+    {
+     "class": "wander",
+     "detail": "trap observed",
+     "input": "a-m0q255",
+     "name": "c.jal",
+     "word": "0x200d"
+    }
+   ],
+   "mechanisms": [
+    "control_transfer"
+   ],
+   "names": {
+    "beq": 2168,
+    "bge": 3116,
+    "bgeu": 3116,
+    "blt": 948,
+    "bltu": 948,
+    "bne": 1896,
+    "c.beqz": 8048,
+    "c.j": 8174,
+    "c.jal": 8174,
+    "c.jalr": 120,
+    "c.jr": 120,
+    "jal": 33783,
+    "jalr": 3914
+   },
+   "official_check_flags_words": 4950,
+   "words": 53942
+  },
+  {
+   "bio_fields": [
+    16,
+    17,
+    18,
+    19,
+    30
+   ],
+   "cases": 43355,
+   "cases_per_input": {
+    "b-m1q255": 43355
+   },
+   "class": "phantom_event+trap_masked",
+   "examples": [
+    {
+     "class": "phantom_event+trap_masked",
+     "detail": "no trap",
+     "input": "b-m1q255",
+     "name": "illegal",
+     "word": "0xf3283"
+    },
+    {
+     "class": "phantom_event+trap_masked",
+     "detail": "no trap",
+     "input": "b-m1q255",
+     "name": "illegal",
+     "word": "0x1f3283"
+    },
+    {
+     "class": "phantom_event+trap_masked",
+     "detail": "no trap",
+     "input": "b-m1q255",
+     "name": "illegal",
+     "word": "0x2f3283"
+    }
+   ],
+   "mechanisms": [
+    "event_field",
+    "trap_masked"
+   ],
+   "names": {
+    "illegal": 43355
+   },
+   "official_check_flags_words": 0,
+   "words": 43355
+  },
+  {
+   "bio_fields": [
+    16,
+    17,
+    18,
+    19,
+    30
+   ],
+   "cases": 8864,
+   "cases_per_input": {
+    "b-m1q255": 8576,
+    "b30-m0q255": 288
+   },
+   "class": "phantom_fifo",
+   "examples": [
+    {
+     "class": "phantom_fifo(0)",
+     "detail": "",
+     "input": "b-m1q255",
+     "name": "fence",
+     "word": "0x100028f"
+    },
+    {
+     "class": "phantom_fifo(1)",
+     "detail": "",
+     "input": "b-m1q255",
+     "name": "fence",
+     "word": "0x110028f"
+    },
+    {
+     "class": "phantom_fifo(2)",
+     "detail": "",
+     "input": "b-m1q255",
+     "name": "fence",
+     "word": "0x120028f"
+    }
+   ],
+   "mechanisms": [
+    "fifo_field"
+   ],
+   "names": {
+    "auipc": 3968,
+    "fence": 928,
+    "lui": 3968
+   },
+   "official_check_flags_words": 7680,
+   "words": 8608
+  },
+  {
+   "bio_fields": [
+    16,
+    17,
+    18,
+    19,
+    20
+   ],
+   "cases": 6536,
+   "cases_per_input": {
+    "b-m1q255": 6536
+   },
+   "class": "phantom_fifo+phantom_quantum+trap_masked",
+   "examples": [
+    {
+     "class": "phantom_fifo(0)+phantom_quantum(permanent)+trap_masked",
+     "detail": "fifo0: probe saw 0 reads, host 2 pops; no trap",
+     "input": "b-m1q255",
+     "name": "illegal",
+     "word": "0x1483283"
+    },
+    {
+     "class": "phantom_fifo(1)+phantom_quantum(permanent)+trap_masked",
+     "detail": "fifo1: probe saw 0 reads, host 2 pops; no trap",
+     "input": "b-m1q255",
+     "name": "illegal",
+     "word": "0x148b283"
+    },
+    {
+     "class": "phantom_fifo(2)+phantom_quantum(permanent)+trap_masked",
+     "detail": "fifo2: probe saw 0 reads, host 2 pops; no trap",
+     "input": "b-m1q255",
+     "name": "illegal",
+     "word": "0x1493283"
+    }
+   ],
+   "mechanisms": [
+    "pop_while_stalled",
+    "quantum_field",
+    "trap_masked"
+   ],
+   "names": {
+    "illegal": 6536
+   },
+   "official_check_flags_words": 420,
+   "words": 6536
+  },
+  {
+   "bio_fields": [
+    16,
+    17,
+    18,
+    19,
+    30
+   ],
+   "cases": 6488,
+   "cases_per_input": {
+    "b-m1q255": 6488
+   },
+   "class": "phantom_event+phantom_fifo+trap_masked",
+   "examples": [
+    {
+     "class": "phantom_fifo(0)+phantom_event+trap_masked",
+     "detail": "fifo0: probe saw 0 reads, host 2 pops; no trap",
+     "input": "b-m1q255",
+     "name": "illegal",
+     "word": "0x1e80287"
+    },
+    {
+     "class": "phantom_fifo(1)+phantom_event+trap_masked",
+     "detail": "fifo1: probe saw 0 reads, host 2 pops; no trap",
+     "input": "b-m1q255",
+     "name": "illegal",
+     "word": "0x1e88287"
+    },
+    {
+     "class": "phantom_fifo(2)+phantom_event+trap_masked",
+     "detail": "fifo2: probe saw 0 reads, host 2 pops; no trap",
+     "input": "b-m1q255",
+     "name": "illegal",
+     "word": "0x1e90287"
+    }
+   ],
+   "mechanisms": [
+    "pop_while_stalled",
+    "event_field",
+    "trap_masked"
+   ],
+   "names": {
+    "illegal": 6488
+   },
+   "official_check_flags_words": 0,
+   "words": 6488
+  },
+  {
+   "bio_fields": [
+    16,
+    17,
+    18,
+    19,
+    20,
+    30
+   ],
+   "cases": 5549,
+   "cases_per_input": {
+    "a-m0q255": 43,
+    "a-m0q256": 43,
+    "a-m1q255": 42,
+    "a-m1q256": 42,
+    "b-m1q255": 5195,
+    "b30-m0q255": 184
+   },
+   "class": "phantom_quantum",
+   "examples": [
+    {
+     "class": "phantom_quantum(late 739)",
+     "detail": "",
+     "input": "a-m0q255",
+     "name": "c.slli",
+     "word": "0x52"
+    },
+    {
+     "class": "phantom_quantum(late 739)",
+     "detail": "",
+     "input": "a-m0q255",
+     "name": "c.slli",
+     "word": "0xd2"
+    },
+    {
+     "class": "phantom_quantum(late 739)",
+     "detail": "",
+     "input": "a-m0q255",
+     "name": "c.slli",
+     "word": "0x152"
+    }
+   ],
+   "mechanisms": [
+    "quantum_field"
+   ],
+   "names": {
+    "addi": 108,
+    "andi": 108,
+    "auipc": 1920,
+    "c.slli": 106,
+    "c.srai": 32,
+    "c.srli": 32,
+    "fence": 220,
+    "jal": 24,
+    "jalr": 26,
+    "lb": 108,
+    "lbu": 108,
+    "lh": 108,
+    "lhu": 108,
+    "lui": 1920,
+    "lw": 108,
+    "ori": 108,
+    "slli": 27,
+    "slti": 108,
+    "sltiu": 108,
+    "srai": 27,
+    "srli": 27,
+    "xori": 108
+   },
+   "official_check_flags_words": 3198,
+   "words": 5358
+  },
+  {
+   "bio_fields": [
+    16,
+    17,
+    18,
+    19,
+    20,
+    30
+   ],
+   "cases": 4878,
+   "cases_per_input": {
+    "a-m1q255": 248,
+    "a-m1q256": 248,
+    "b-m1q255": 4382
+   },
+   "class": "ok",
+   "examples": [
+    {
+     "class": "ok",
+     "detail": "event wait not released by sfr_event_set",
+     "input": "a-m1q255",
+     "name": "c.addi",
+     "word": "0xf01"
+    },
+    {
+     "class": "ok",
+     "detail": "event wait not released by sfr_event_set",
+     "input": "a-m1q255",
+     "name": "c.slli",
+     "word": "0xf02"
+    },
+    {
+     "class": "ok",
+     "detail": "event wait not released by sfr_event_set",
+     "input": "a-m1q255",
+     "name": "c.addi",
+     "word": "0xf05"
+    }
+   ],
+   "mechanisms": [
+    "event_not_released"
+   ],
+   "names": {
+    "add": 55,
+    "addi": 128,
+    "and": 55,
+    "andi": 128,
+    "beq": 220,
+    "bge": 220,
+    "bgeu": 220,
+    "blt": 220,
+    "bltu": 220,
+    "bne": 220,
+    "c.add": 108,
+    "c.addi": 128,
+    "c.jalr": 2,
+    "c.jr": 2,
+    "c.mv": 64,
+    "c.slli": 64,
+    "c.swsp": 128,
+    "jalr": 128,
+    "lb": 128,
+    "lbu": 128,
+    "lh": 128,
+    "lhu": 128,
+    "lw": 128,
+    "mul": 55,
+    "mulh": 55,
+    "mulhsu": 55,
+    "mulhu": 55,
+    "or": 55,
+    "ori": 128,
+    "sb": 220,
+    "sh": 220,
+    "sll": 55,
+    "slli": 32,
+    "slt": 55,
+    "slti": 128,
+    "sltiu": 128,
+    "sltu": 55,
+    "sra": 55,
+    "srai": 32,
+    "srl": 55,
+    "srli": 32,
+    "sub": 55,
+    "sw": 220,
+    "xor": 55,
+    "xori": 128
+   },
+   "official_check_flags_words": 51,
+   "words": 4630
+  },
+  {
+   "bio_fields": [
+    16,
+    17,
+    18,
+    19,
+    20,
+    30
+   ],
+   "cases": 2617,
+   "cases_per_input": {
+    "a-m1q255": 10,
+    "a-m1q256": 10,
+    "b-m1q255": 2597
+   },
+   "class": "phantom_event",
+   "examples": [
+    {
+     "class": "phantom_event",
+     "detail": "event wait not released by sfr_event_set",
+     "input": "a-m1q255",
+     "name": "c.jal",
+     "word": "0x2019"
+    },
+    {
+     "class": "phantom_event",
+     "detail": "event wait not released by sfr_event_set",
+     "input": "a-m1q255",
+     "name": "c.j",
+     "word": "0xa019"
+    },
+    {
+     "class": "phantom_event",
+     "detail": "event wait not released by sfr_event_set",
+     "input": "a-m1q255",
+     "name": "c.beqz",
+     "word": "0xc019"
+    }
+   ],
+   "mechanisms": [
+    "event_field",
+    "event_not_released"
+   ],
+   "names": {
+    "auipc": 1024,
+    "c.beqz": 16,
+    "c.j": 2,
+    "c.jal": 2,
+    "fence": 220,
+    "jal": 273,
+    "jalr": 56,
+    "lui": 1024
+   },
+   "official_check_flags_words": 100,
+   "words": 2607
+  },
+  {
+   "bio_fields": [
+    20,
+    30
+   ],
+   "cases": 1634,
+   "cases_per_input": {
+    "b-m1q255": 1634
+   },
+   "class": "phantom_event+phantom_quantum+trap_masked",
+   "examples": [
+    {
+     "class": "phantom_quantum(permanent)+phantom_event+trap_masked",
+     "detail": "no trap",
+     "input": "b-m1q255",
+     "name": "illegal",
+     "word": "0x14f3283"
+    },
+    {
+     "class": "phantom_quantum(permanent)+phantom_event+trap_masked",
+     "detail": "no trap",
+     "input": "b-m1q255",
+     "name": "illegal",
+     "word": "0x34f3283"
+    },
+    {
+     "class": "phantom_quantum(permanent)+phantom_event+trap_masked",
+     "detail": "no trap",
+     "input": "b-m1q255",
+     "name": "illegal",
+     "word": "0x414f3283"
+    }
+   ],
+   "mechanisms": [
+    "quantum_field",
+    "event_field",
+    "trap_masked"
+   ],
+   "names": {
+    "illegal": 1634
+   },
+   "official_check_flags_words": 105,
+   "words": 1634
+  },
+  {
+   "bio_fields": [
+    16,
+    17,
+    18,
+    19,
+    30
+   ],
+   "cases": 928,
+   "cases_per_input": {
+    "b-m1q255": 896,
+    "b30-m0q255": 32
+   },
+   "class": "phantom_fifo",
+   "examples": [
+    {
+     "class": "phantom_fifo(0)",
+     "detail": "fifo0: probe saw 3 reads, host 2 pops; stuck at pc 20",
+     "input": "b-m1q255",
+     "name": "mul",
+     "word": "0x30002b3"
+    },
+    {
+     "class": "phantom_fifo(1)",
+     "detail": "stuck at pc 20",
+     "input": "b-m1q255",
+     "name": "mul",
+     "word": "0x31002b3"
+    },
+    {
+     "class": "phantom_fifo(2)",
+     "detail": "stuck at pc 20",
+     "input": "b-m1q255",
+     "name": "mul",
+     "word": "0x32002b3"
+    }
+   ],
+   "mechanisms": [
+    "repeated_pop"
+   ],
+   "names": {
+    "mul": 232,
+    "mulh": 232,
+    "mulhsu": 232,
+    "mulhu": 232
+   },
+   "official_check_flags_words": 0,
+   "words": 928
+  },
+  {
+   "bio_fields": [
+    16,
+    17,
+    18,
+    19,
+    20,
+    30
+   ],
+   "cases": 764,
+   "cases_per_input": {
+    "a-m0q255": 192,
+    "a-m0q256": 192,
+    "a-m1q255": 190,
+    "a-m1q256": 190
+   },
+   "class": "wander",
+   "examples": [
+    {
+     "class": "wander",
+     "detail": "trap observed",
+     "input": "a-m0q255",
+     "name": "c.sw",
+     "word": "0xcc00"
+    },
+    {
+     "class": "wander",
+     "detail": "trap observed",
+     "input": "a-m0q255",
+     "name": "c.sw",
+     "word": "0xcc04"
+    },
+    {
+     "class": "wander",
+     "detail": "trap observed",
+     "input": "a-m0q255",
+     "name": "c.sw",
+     "word": "0xcc08"
+    }
+   ],
+   "mechanisms": [
+    "store_into_program"
+   ],
+   "names": {
+    "c.sw": 512,
+    "c.swsp": 252
+   },
+   "official_check_flags_words": 0,
+   "words": 192
+  },
+  {
+   "bio_fields": [
+    16,
+    17,
+    18,
+    19,
+    20
+   ],
+   "cases": 508,
+   "cases_per_input": {
+    "a-m0q255": 4,
+    "a-m0q256": 4,
+    "a-m1q255": 4,
+    "a-m1q256": 4,
+    "b-m1q255": 492
+   },
+   "class": "phantom_fifo+phantom_quantum",
+   "examples": [
+    {
+     "class": "phantom_fifo(0)+phantom_quantum(permanent)",
+     "detail": "fifo0: 0 pushes, spec 1; fifo0: probe saw 0 reads, host 2 pops",
+     "input": "a-m0q255",
+     "name": "c.slli",
+     "word": "0x852"
+    },
+    {
+     "class": "phantom_fifo(1)+phantom_quantum(permanent)",
+     "detail": "fifo1: 0 pushes, spec 1; fifo1: probe saw 0 reads, host 2 pops",
+     "input": "a-m0q255",
+     "name": "c.slli",
+     "word": "0x8d2"
+    },
+    {
+     "class": "phantom_fifo(2)+phantom_quantum(permanent)",
+     "detail": "fifo2: 0 pushes, spec 1; fifo2: probe saw 0 reads, host 2 pops",
+     "input": "a-m0q255",
+     "name": "c.slli",
+     "word": "0x952"
+    }
+   ],
+   "mechanisms": [
+    "pop_while_stalled",
+    "quantum_field"
+   ],
+   "names": {
+    "addi": 16,
+    "andi": 16,
+    "auipc": 128,
+    "c.slli": 16,
+    "fence": 32,
+    "jalr": 16,
+    "lb": 16,
+    "lbu": 16,
+    "lh": 16,
+    "lhu": 16,
+    "lui": 128,
+    "lw": 16,
+    "ori": 16,
+    "slli": 4,
+    "slti": 16,
+    "sltiu": 16,
+    "srai": 4,
+    "srli": 4,
+    "xori": 16
+   },
+   "official_check_flags_words": 476,
+   "words": 496
+  },
+  {
+   "bio_fields": [
+    16,
+    17,
+    18,
+    19,
+    20
+   ],
+   "cases": 432,
+   "cases_per_input": {
+    "a-m0q255": 8,
+    "a-m0q256": 8,
+    "a-m1q255": 8,
+    "a-m1q256": 8,
+    "b-m1q255": 400
+   },
+   "class": "phantom_fifo",
+   "examples": [
+    {
+     "class": "phantom_fifo(0)",
+     "detail": "fifo0: 0 pushes, spec 1; fifo0: probe saw 0 reads, host 2 pops",
+     "input": "a-m0q255",
+     "name": "c.add",
+     "word": "0x9852"
+    },
+    {
+     "class": "phantom_fifo(1)",
+     "detail": "fifo1: 0 pushes, spec 1; fifo1: probe saw 0 reads, host 2 pops",
+     "input": "a-m0q255",
+     "name": "c.add",
+     "word": "0x98d2"
+    },
+    {
+     "class": "phantom_fifo(2)",
+     "detail": "fifo2: 0 pushes, spec 1; fifo2: probe saw 0 reads, host 2 pops",
+     "input": "a-m0q255",
+     "name": "c.add",
+     "word": "0x9952"
+    }
+   ],
+   "mechanisms": [
+    "pop_while_stalled"
+   ],
+   "names": {
+    "add": 8,
+    "and": 8,
+    "beq": 32,
+    "bge": 32,
+    "bgeu": 32,
+    "blt": 32,
+    "bltu": 32,
+    "bne": 32,
+    "c.add": 32,
+    "mul": 8,
+    "mulh": 8,
+    "mulhsu": 8,
+    "mulhu": 8,
+    "or": 8,
+    "sb": 32,
+    "sh": 32,
+    "sll": 8,
+    "slt": 8,
+    "sltu": 8,
+    "sra": 8,
+    "srl": 8,
+    "sub": 8,
+    "sw": 32,
+    "xor": 8
+   },
+   "official_check_flags_words": 0,
+   "words": 408
+  },
+  {
+   "bio_fields": [
+    16,
+    17,
+    18,
+    19,
+    30
+   ],
+   "cases": 416,
+   "cases_per_input": {
+    "a-m1q255": 8,
+    "a-m1q256": 8,
+    "b-m1q255": 400
+   },
+   "class": "phantom_fifo",
+   "examples": [
+    {
+     "class": "phantom_fifo(0)",
+     "detail": "fifo0: 0 pushes, spec 1; fifo0: probe saw 0 reads, host 2 pops",
+     "input": "a-m1q255",
+     "name": "c.add",
+     "word": "0x987a"
+    },
+    {
+     "class": "phantom_fifo(1)",
+     "detail": "fifo1: 0 pushes, spec 1; fifo1: probe saw 0 reads, host 2 pops",
+     "input": "a-m1q255",
+     "name": "c.add",
+     "word": "0x98fa"
+    },
+    {
+     "class": "phantom_fifo(2)",
+     "detail": "fifo2: 0 pushes, spec 1; fifo2: probe saw 0 reads, host 2 pops",
+     "input": "a-m1q255",
+     "name": "c.add",
+     "word": "0x997a"
+    }
+   ],
+   "mechanisms": [
+    "pop_while_stalled",
+    "event_not_released"
+   ],
+   "names": {
+    "add": 8,
+    "and": 8,
+    "beq": 32,
+    "bge": 32,
+    "bgeu": 32,
+    "blt": 32,
+    "bltu": 32,
+    "bne": 32,
+    "c.add": 16,
+    "mul": 8,
+    "mulh": 8,
+    "mulhsu": 8,
+    "mulhu": 8,
+    "or": 8,
+    "sb": 32,
+    "sh": 32,
+    "sll": 8,
+    "slt": 8,
+    "sltu": 8,
+    "sra": 8,
+    "srl": 8,
+    "sub": 8,
+    "sw": 32,
+    "xor": 8
+   },
+   "official_check_flags_words": 0,
+   "words": 408
+  },
+  {
+   "bio_fields": [
+    16,
+    17,
+    18,
+    19
+   ],
+   "cases": 204,
+   "cases_per_input": {
+    "a-m0q255": 4,
+    "a-m0q256": 4,
+    "a-m1q255": 4,
+    "a-m1q256": 4,
+    "b-m1q255": 188
+   },
+   "class": "missing_pop",
+   "examples": [
+    {
+     "class": "missing_pop(0)",
+     "detail": "fifo0: 0 pops, spec 1",
+     "input": "a-m0q255",
+     "name": "c.slli",
+     "word": "0x842"
+    },
+    {
+     "class": "missing_pop(1)",
+     "detail": "fifo1: 0 pops, spec 1",
+     "input": "a-m0q255",
+     "name": "c.slli",
+     "word": "0x8c6"
+    },
+    {
+     "class": "missing_pop(2)",
+     "detail": "fifo2: 0 pops, spec 1",
+     "input": "a-m0q255",
+     "name": "c.slli",
+     "word": "0x94a"
+    }
+   ],
+   "mechanisms": [
+    "missing_pop"
+   ],
+   "names": {
+    "addi": 16,
+    "andi": 16,
+    "c.slli": 16,
+    "lb": 16,
+    "lbu": 16,
+    "lh": 16,
+    "lhu": 16,
+    "lw": 16,
+    "ori": 16,
+    "slli": 4,
+    "slti": 16,
+    "sltiu": 16,
+    "srai": 4,
+    "srli": 4,
+    "xori": 16
+   },
+   "official_check_flags_words": 0,
+   "words": 192
+  },
+  {
+   "bio_fields": [
+    16,
+    17,
+    18,
+    19,
+    30
+   ],
+   "cases": 32,
+   "cases_per_input": {
+    "b-m1q255": 32
+   },
+   "class": "phantom_event+phantom_fifo",
+   "examples": [
+    {
+     "class": "phantom_fifo(0)+phantom_event",
+     "detail": "fifo0: probe saw 0 reads, host 2 pops",
+     "input": "b-m1q255",
+     "name": "fence",
+     "word": "0x1e8028f"
+    },
+    {
+     "class": "phantom_fifo(1)+phantom_event",
+     "detail": "fifo1: probe saw 0 reads, host 2 pops",
+     "input": "b-m1q255",
+     "name": "fence",
+     "word": "0x1e8828f"
+    },
+    {
+     "class": "phantom_fifo(2)+phantom_event",
+     "detail": "fifo2: probe saw 0 reads, host 2 pops",
+     "input": "b-m1q255",
+     "name": "fence",
+     "word": "0x1e9028f"
+    }
+   ],
+   "mechanisms": [
+    "pop_while_stalled",
+    "event_field"
+   ],
+   "names": {
+    "fence": 32
+   },
+   "official_check_flags_words": 0,
+   "words": 32
+  },
+  {
+   "bio_fields": [
+    16,
+    17,
+    18,
+    19
+   ],
+   "cases": 16,
+   "cases_per_input": {
+    "b-m1q255": 16
+   },
+   "class": "missing_pop+wander",
+   "examples": [
+    {
+     "class": "missing_pop(0)+wander",
+     "detail": "fifo0: 0 pops, spec 1; trap observed",
+     "input": "b-m1q255",
+     "name": "jalr",
+     "word": "0x10802e7"
+    },
+    {
+     "class": "missing_pop(1)+wander",
+     "detail": "fifo1: 0 pops, spec 1; trap observed",
+     "input": "b-m1q255",
+     "name": "jalr",
+     "word": "0x11882e7"
+    },
+    {
+     "class": "missing_pop(2)+wander",
+     "detail": "fifo2: 0 pops, spec 1; trap observed",
+     "input": "b-m1q255",
+     "name": "jalr",
+     "word": "0x12902e7"
+    }
+   ],
+   "mechanisms": [
+    "missing_pop",
+    "control_transfer"
+   ],
+   "names": {
+    "jalr": 16
+   },
+   "official_check_flags_words": 0,
+   "words": 16
+  }
+ ],
+ "generated_by": "tools/errata_map.py (do not edit)",
+ "hypotheses": {
+  "H5": {
+   "phantom_event+phantom_fifo+trap_masked": 6488,
+   "phantom_event+phantom_quantum+trap_masked": 1634,
+   "phantom_event+trap_masked": 43355,
+   "phantom_fifo+phantom_quantum+trap_masked": 6536,
+   "phantom_fifo+trap_masked": 189640,
+   "trap": 117800
+  },
+  "H6": {
+   "no FIFO entry left": 4224
+  },
+  "H7": {
+   "ok": 392
+  }
+ },
+ "inputs": [
+  {
+   "cases": 49153,
+   "file": "results/sweep-a-m0q255.csv.gz",
+   "input": "a-m0q255",
+   "sha256": "c6b27cb2bd5b81eae7aa2f3119f41cfe17819fc0ab37c11260971359cb27c213"
+  },
+  {
+   "cases": 49153,
+   "file": "results/sweep-a-m0q256.csv.gz",
+   "input": "a-m0q256",
+   "sha256": "cf75943ee743ee5331684b36a8c7c697ab88f455c1ce313abb8b6cfce4486b38"
+  },
+  {
+   "cases": 49153,
+   "file": "results/sweep-a-m1q255.csv.gz",
+   "input": "a-m1q255",
+   "sha256": "2c37bbe984c1474e56713d1dfa9c9536811ceee5d78d85cbcca5f83e1f94d7ad"
+  },
+  {
+   "cases": 49153,
+   "file": "results/sweep-a-m1q256.csv.gz",
+   "input": "a-m1q256",
+   "sha256": "040ba489c682572b9a5947d5f7745eebd6d7832cd18ef1e0fe2c03413758d2fe"
+  },
+  {
+   "cases": 1048578,
+   "file": "results/sweep-b-m1q255.csv.gz",
+   "input": "b-m1q255",
+   "sha256": "4c8053df774234713499d91500f4bd76ba0c11c0f849e955966617db0dc1ec65"
+  },
+  {
+   "cases": 64514,
+   "file": "results/sweep-b30-m0q255.csv.gz",
+   "input": "b30-m0q255",
+   "sha256": "11d65c6578f5a1127eabfb05fe559bd349af11d304bcd8b216f9b6a4f9926cef"
+  },
+  {
+   "cases": 98,
+   "file": "results/sweep-c-m0q255.csv.gz",
+   "input": "c-m0q255",
+   "sha256": "6006b4462a8163907ad8dc30736292f3a21d580258af505715fa36e9c1273df7"
+  },
+  {
+   "cases": 98,
+   "file": "results/sweep-c-m0q256.csv.gz",
+   "input": "c-m0q256",
+   "sha256": "0ad2cbcd29265640152b2c3c54a278584580a273a9ad2fb121a9aeed1a5ed1cd"
+  },
+  {
+   "cases": 98,
+   "file": "results/sweep-c-m1q255.csv.gz",
+   "input": "c-m1q255",
+   "sha256": "831b3c0c2c6c740aaa4df558c57a455ca32920dbb647cd1805cc52de2d263868"
+  },
+  {
+   "cases": 98,
+   "file": "results/sweep-c-m1q256.csv.gz",
+   "input": "c-m1q256",
+   "sha256": "efc10af730e1f09019b02675ce355882b6a2dc62138354be361a54d2ae263bbb"
+  }
+ ],
+ "mechanisms": {
+  "control_transfer": {
+   "documented": "not applicable (harness)",
+   "effect": "a jump or taken branch continues at a target outside the case program (trap on the empty memory there, a loop on itself, or the stamps run again); not an erratum",
+   "rtl": "none (harness limit)",
+   "title": "Control transfer leaves the case"
+  },
+  "event_field": {
+   "documented": "no",
+   "effect": "a register field equal to 30 that the instruction does not read waits for an event when the mask is not 0",
+   "rtl": "bio_bdma.sv: stalling_for_event on raddr == 30",
+   "title": "Field 30 waits for an event"
+  },
+  "event_not_released": {
+   "documented": "not applicable (harness)",
+   "effect": "a read of x30 with mask 1 waits as permitted; the sfr_event_set write does not end it in this RTL model, so the instruction never completes (no write-back)",
+   "rtl": "sweep driver: event register stays 0 after sfr_event_set (docs/MEASURED.md)",
+   "title": "Permitted event wait not released in the model"
+  },
+  "fifo_field": {
+   "documented": "partly (BUG 1 names [19:15] on LUI, AUIPC, JAL only)",
+   "effect": "a register field equal to 16-19 that the instruction does not read pops that FIFO",
+   "rtl": "bio_bdma.sv: regfifo_rd[k] = ren1/ren2 in the read path of picorv32_regs_bio",
+   "title": "Field 16-19 pops a FIFO"
+  },
+  "missing_pop": {
+   "documented": "no",
+   "effect": "when [19:15] and [24:20] both hold 16+k and the instruction reads only rs1, the rs2 branch overwrites regfifo_rd[k] with ren2 = 0: the value is read but not popped",
+   "rtl": "bio_bdma.sv: casez (raddr2) assigns regfifo_rd[k] = ren2 after casez (raddr1) assigned ren1",
+   "title": "Pop lost when both fields name the same FIFO"
+  },
+  "pop_while_stalled": {
+   "documented": "no",
+   "effect": "while the core is held by a quantum halt or an event wait, a read strobe on x16-x19 pops the FIFO on every cycle until it is empty; the host loses every entry, the probe (which counts unstalled reads) sees none",
+   "rtl": "bio_bdma.sv mach_to_fifo: select_rd strobe = mach_regfifo_rd & en_sync, not gated by stall",
+   "title": "FIFO drained during a halt"
+  },
+  "quantum_field": {
+   "documented": "partly (BUG 2 names [24:20] = 20 only)",
+   "effect": "a register field equal to 20 that the instruction does not read still asserts the quantum halt",
+   "rtl": "bio_bdma.sv: quanta_rd set on raddr1/raddr2 == 20 without ren",
+   "title": "Field 20 halts for a quantum"
+  },
+  "repeated_pop": {
+   "documented": "no",
+   "effect": "a multi-cycle instruction (mul family) or an illegal word holds the read strobe of x16-x19 for several cycles; each cycle pops, then the empty FIFO stalls the core for good",
+   "rtl": "bio_bdma.sv: stall on mach_regfifo_rd & ~regfifo_readable; regfifo_rd follows ren every cycle",
+   "title": "Repeated pop until empty"
+  },
+  "store_into_program": {
+   "documented": "not applicable (harness)",
+   "effect": "a store whose address falls inside the case program replaces a later word of it, which then traps; not an erratum",
+   "rtl": "none (harness limit)",
+   "title": "Store overwrites the case program"
+  },
+  "trap_masked": {
+   "documented": "no",
+   "effect": "an illegal word with a field of 16-19, 20 or 30 stalls (FIFO, quantum or event) before the illegal-instruction trap, so the trap never comes",
+   "rtl": "bio_bdma.sv stall gates the core clock before picorv32 raises trap",
+   "title": "Illegal word never traps"
+  }
+ },
+ "mismatch_unexplained": {
+  "a-m0q255": 0,
+  "a-m0q256": 0,
+  "a-m1q255": 0,
+  "a-m1q256": 0,
+  "b-m1q255": 0,
+  "b30-m0q255": 0,
+  "c-m0q255": 0,
+  "c-m0q256": 0,
+  "c-m1q255": 0,
+  "c-m1q256": 0
+ },
+ "official_check": {
+  "bug1_opcodes": [
+   23,
+   55,
+   111
+  ],
+  "bug1_rs1": [
+   16,
+   17,
+   18,
+   19
+  ],
+  "bug2_opcodes": [
+   3,
+   15,
+   19,
+   23,
+   55,
+   103,
+   111,
+   115
+  ],
+  "bug2_rs2": 20,
+  "source": "bio-sim sw/bio_errata_check.py"
+ },
+ "totals": {
+  "a-m0q255": {
+   "missing_pop": 4,
+   "ok": 22406,
+   "phantom_fifo": 8,
+   "phantom_fifo+phantom_quantum": 4,
+   "phantom_quantum": 43,
+   "trap": 20330,
+   "wander": 6358
+  },
+  "a-m0q256": {
+   "missing_pop": 4,
+   "ok": 22408,
+   "phantom_fifo": 8,
+   "phantom_fifo+phantom_quantum": 4,
+   "phantom_quantum": 43,
+   "trap": 20330,
+   "wander": 6356
+  },
+  "a-m1q255": {
+   "missing_pop": 4,
+   "ok": 22403,
+   "phantom_event": 10,
+   "phantom_fifo": 16,
+   "phantom_fifo+phantom_quantum": 4,
+   "phantom_quantum": 42,
+   "trap": 20330,
+   "wander": 6344
+  },
+  "a-m1q256": {
+   "missing_pop": 4,
+   "ok": 22405,
+   "phantom_event": 10,
+   "phantom_fifo": 16,
+   "phantom_fifo+phantom_quantum": 4,
+   "phantom_quantum": 42,
+   "trap": 20330,
+   "wander": 6342
+  },
+  "b-m1q255": {
+   "missing_pop": 188,
+   "missing_pop+wander": 16,
+   "ok": 140145,
+   "phantom_event": 2597,
+   "phantom_event+phantom_fifo": 32,
+   "phantom_event+phantom_fifo+trap_masked": 6488,
+   "phantom_event+phantom_quantum+trap_masked": 1634,
+   "phantom_event+trap_masked": 43355,
+   "phantom_fifo": 10272,
+   "phantom_fifo+phantom_quantum": 492,
+   "phantom_fifo+phantom_quantum+trap_masked": 6536,
+   "phantom_fifo+trap_masked": 183104,
+   "phantom_quantum": 5195,
+   "trap": 601635,
+   "wander": 46889
+  },
+  "b30-m0q255": {
+   "ok": 9161,
+   "phantom_fifo": 320,
+   "phantom_fifo+trap_masked": 6536,
+   "phantom_quantum": 184,
+   "trap": 45313,
+   "wander": 3000
+  },
+  "c-m0q255": {
+   "ok": 98
+  },
+  "c-m0q256": {
+   "ok": 98
+  },
+  "c-m1q255": {
+   "ok": 98
+  },
+  "c-m1q256": {
+   "ok": 98
+  }
+ }
+}
