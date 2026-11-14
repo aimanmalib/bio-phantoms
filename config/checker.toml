@@ -1,0 +1,26 @@
+# Settings for the patched upstream tools (upstream/): the patches to bio-sim
+# sw/, where the patched copy is made, and how upstream/check_against_sweep.py
+# compares the patched post-link check (bio_errata_check.py) with the sweep.
+
+# Patches applied in name order to a copy of bio-sim at the pinned commit
+# (config/upstream.toml [bio_sim]); the fetched checkout itself is not changed.
+patches_dir = "upstream/patches"
+upstream_dir = "build/upstream/bio_sim"
+patched_dir = "build/upstream-patched/bio_sim"
+# Upstream test files run against the patched copy (unittest patterns, in sw/).
+test_pattern = "test_bio*.py"
+
+# A sweep case is a hit (an erratum the check must report) when its class has
+# one of these parts. Harness classes (`ok` with a model limit, `wander`) and
+# plain traps are not hits.
+hit_parts = ["phantom_fifo", "phantom_quantum", "phantom_event", "missing_pop", "trap_masked"]
+
+# M4 summary (tracked) and the cache of word classes it is computed from
+# (keyed by the hashes of the sweep files and the explanation code).
+result = "results/checker.json"
+cache = "build/checker-words.json.gz"
+# Files whose content decides the word classes besides the sweep files.
+cache_inputs = ["config/errata.toml", "config/sweep.toml", "tools/explain.py", "tools/sweep.py",
+                "tools/errata_map.py", "spec/bio_spec.py", "spec/bio_params.json"]
+# Words listed per false-positive group in the summary.
+examples = 3

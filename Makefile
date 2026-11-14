@@ -14,6 +14,11 @@
 #   make errata-map   explain the sweep mismatches (tools/explain.py) and regenerate
 #                     results/classes.json and docs/ERRATA-MAP.md from results/
 #   make errata-map-check  exit 1 when those two files differ from a fresh run
+#   make upstream-test     apply upstream/patches to a copy of bio-sim sw/ (fetched when
+#                          missing) and run its tests, old and new
+#   make check-against-sweep  M4: the patched post-link check against every sweep word;
+#                          rewrites results/checker.json (fails on a false negative)
+#   make check-against-sweep-check  the same, exit 1 when results/checker.json is stale
 #   make spec-sv-gen  regenerate formal/bio_spec_pkg.sv after spec/ changes
 #   make params       re-read the core parameters from the fetched RTL into
 #                     spec/bio_params.json (needs make fetch)
@@ -28,9 +33,9 @@ PYTHON      ?= python3
 IMAGE_BUILD ?= docker build
 BUILD_DIR   ?= build
 
-.PHONY: check test lint repro repro-quick sweep-check errata-map errata-map-check spec-sv spec-sv-gen demo issue-draft params fetch
+.PHONY: check test lint repro repro-quick sweep-check errata-map errata-map-check upstream-test check-against-sweep check-against-sweep-check spec-sv spec-sv-gen demo issue-draft params fetch
 
-check: test lint spec-sv sweep-check repro-quick
+check: test lint spec-sv sweep-check repro-quick upstream-test check-against-sweep-check
 
 test:
 	$(PYTHON) -m unittest discover -s tests -q
@@ -55,6 +60,15 @@ errata-map:
 
 errata-map-check:
 	$(PYTHON) tools/errata_map.py --check
+
+upstream-test:
+	$(PYTHON) upstream/run_tests.py
+
+check-against-sweep:
+	$(PYTHON) upstream/check_against_sweep.py
+
+check-against-sweep-check:
+	$(PYTHON) upstream/check_against_sweep.py --check
 
 spec-sv-gen:
 	$(PYTHON) tools/spec_sv.py gen
