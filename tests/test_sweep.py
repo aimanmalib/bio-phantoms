@@ -5,9 +5,12 @@ tests/fixtures/sweep-rows.csv were produced by `tools/sweep.py run a m0q255`.
 """
 from __future__ import annotations
 
+import contextlib
 import csv
+import io
 import sys
 import unittest
+from unittest import mock
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent
@@ -73,9 +76,36 @@ class SpaceTest(unittest.TestCase):
         self.assertTrue(all(30 in ((w >> 15) & 31, (w >> 20) & 31) for w in sub))
         self.assertTrue(set(sub) <= set(sweep.space_words("b", CFG)))
 
+    def _main(self, argv):
+        """Run sweep.main with run/summary replaced, so no file or container is touched."""
+        calls, err = [], io.StringIO()
+        fake = lambda name: lambda *a: calls.append((name, *a)) or 0  # noqa: E731
+        with mock.patch.object(sweep, "run", fake("run")), \
+                mock.patch.object(sweep, "summary", fake("summary")), \
+                contextlib.redirect_stderr(err):
+            try:
+                code = sweep.main(argv)
+            except SystemExit as e:
+                code = e.code
+        return code, calls, err.getvalue()
+
     def test_space_contexts_are_enforced(self):
-        with self.assertRaises(SystemExit):
-            sweep.main(["summary", "b", "m0q256"])
+        for argv in (["run", "b", "m0q256", "--limit", "0"], ["summary", "b", "m0q256"],
+                     ["run", "b30", "m1q255", "--limit", "0"]):
+            with self.subTest(argv=argv):
+                code, calls, err = self._main(argv)
+                self.assertEqual(code, 2)
+                self.assertEqual(calls, [])
+                allowed = CFG["space"][argv[1]]["contexts"]
+                self.assertIn(f"runs in {allowed} only", err)
+
+    def test_space_without_contexts_runs_anywhere(self):
+        self.assertNotIn("contexts", CFG["space"]["c"])
+        code, calls, _ = self._main(["run", "c", "m0q256", "--limit", "0"])
+        self.assertEqual(code, 0)
+        self.assertEqual(calls, [("run", CFG, "c", "m0q256", 0)])
+        code, calls, _ = self._main(["run", "b", "m1q255", "--limit", "0"])
+        self.assertEqual((code, calls), (0, [("run", CFG, "b", "m1q255", 0)]))
 
     def test_register_fields(self):
         self.assertEqual(sweep.fields(0x000f0293), (5, 30, 0))   # addi x5,x30,0
