@@ -50,6 +50,7 @@ class ProgramTest(unittest.TestCase):
         lines = sweep.params(CFG)
         self.assertIn(f"param restart {int(CFG['sim']['restart'])}", lines)
         self.assertIn(f"param spin_pc {sweep.spin_pc(CFG)}", lines)
+        self.assertIn(f"param fresh_model {int(CFG['sim']['fresh_model'])}", lines)
         self.assertEqual(sum(ln.startswith("param sentinel") for ln in lines),
                          sum(len(v) for v in CFG["sim"]["sentinels"]))
 
@@ -122,6 +123,13 @@ class VerdictTest(unittest.TestCase):
 
     def test_check_list_uses_known_classes(self):
         self.assertTrue(all(c["class"] in CLASSES and c["ctx"] in CFG["contexts"] for c in CFG["check"]))
+
+    def test_check_list_runs_a_case_after_a_permanent_halt(self):
+        # the sweep-check batch must show that a case after an endless quantum
+        # halt in the same context still finishes (fresh_model)
+        seq = [(c["word"], c["ctx"]) for c in CFG["check"]]
+        i = seq.index((0x0852, "m1q256"))
+        self.assertIn((0x00008337, "m1q256"), seq[i + 1:])
 
 
 if __name__ == "__main__":

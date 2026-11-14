@@ -50,6 +50,11 @@ sfr_config = 0x000
 # resets FIFO k, so the program fills its own FIFO (`fill_own` below) and the
 # host fills only the others.
 restart = true
+# Start every case from a new simulation model (power-on state) instead of only
+# the block reset. The decoded register addresses of the core have no reset: a
+# case that halts on a phantom x20 read at a divider that never ticks (m1q256,
+# word 0x852) left every later case of the batch halted at pc 0.
+fresh_model = true
 # Sentinel words put into each FIFO before W, in order (one list per FIFO, all
 # lists of the same length). Distinct words per slot let the host tell a pop
 # followed by a push of the same value from no access at all. The core's own
@@ -173,4 +178,12 @@ class = "ok"
 [[check]]
 word = 0x0881          # c.addi x17,0: pops FIFO1 and pushes the same word back
 ctx = "m0q255"
+class = "ok"
+[[check]]
+word = 0x0852          # c.slli x16,20: rs2 field 20 halts for a quantum that never comes
+ctx = "m1q256"
+class = "mismatch_unexplained"
+[[check]]
+word = 0x00008337      # the next case of the batch must not inherit that halt
+ctx = "m1q256"
 class = "ok"

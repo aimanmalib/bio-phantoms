@@ -9,7 +9,8 @@
 //   param <name> <value>                          simulator settings (first)
 //   case <id> <sfr_config> <qdiv> <nwords> <w0> ... <wn-1>
 // All numbers accept 0x prefixes. For every case the driver:
-//   resets the block; writes the program words that differ from what is known
+//   starts from a new model when fresh_model is set (power-on state; see
+//   run_case), resets the block; writes the program words that differ from what is known
 //   to be in core memory (and restores words the previous case's core wrote);
 //   prefills each FIFO with its sentinels (not the core's own when the restart
 //   bit is used: the restart clears it, so the program fills it); writes sfr_config and the quantum
@@ -54,7 +55,7 @@ static uint64_t num(const std::string& s) { return std::stoull(s, nullptr, 0); }
 
 struct Params {
     double fclk_mhz = 700.0;
-    int core = 0, reset_pclk = 16, settle_cycles = 4, prefill = 2, restart = 0;
+    int core = 0, reset_pclk = 16, settle_cycles = 4, prefill = 2, restart = 0, fresh_model = 0;
     uint64_t run_cycles = 3000, release_cycles = 3000;
     uint32_t spin_pc = 0, event_release = 0xFFFFFF;
     static const int MAX_FILL = 8;
@@ -70,6 +71,7 @@ struct Params {
             if (prefill < 0 || prefill > MAX_FILL) throw std::runtime_error("bad prefill");
         }
         else if (k == "restart") restart = (int)num(v);
+        else if (k == "fresh_model") fresh_model = (int)num(v);
         else if (k == "run_cycles") run_cycles = num(v);
         else if (k == "release_cycles") release_cycles = num(v);
         else if (k == "spin_pc") spin_pc = (uint32_t)num(v);
@@ -96,9 +98,23 @@ struct Counts { uint64_t rd[FIFOS] = {}, wr[FIFOS] = {}, qhalt = 0, evwait = 0, 
 
 class Sweep {
 public:
-    explicit Sweep(VerilatedContext* ctx, const Params& p) : p_(p) {
-        dut = new Vbio_bdma_wrapper{ctx};
-        pclk_div_ = (p.fclk_mhz >= 700.0) ? 16 : 8;  // as bio-sim
+    explicit Sweep(VerilatedContext* ctx, const Params& p) : p_(p), ctx_(ctx) { build(); }
+    ~Sweep() { dut->final(); delete dut; }
+
+    std::string run_case(const std::string& id, uint32_t config, uint32_t qdiv,
+                         const std::vector<uint32_t>& words) {
+        // Some core state has no reset (the decoded register addresses), so a
+        // case can leave the core halted on a phantom x20 read across the block
+        // reset; a new model starts every case from the same power-on state.
+        if (p_.fresh_model && cases_ > 0) { dut->final(); delete dut; build(); }
+        ++cases_;
+        return run_one(id, config, qdiv, words);
+    }
+
+private:
+    void build() {
+        dut = new Vbio_bdma_wrapper{ctx_};
+        pclk_div_ = (p_.fclk_mhz >= 700.0) ? 16 : 8;  // as bio-sim
         sfr_ = BUS();
         imem_[0] = BUS(IM0_); imem_[1] = BUS(IM1_); imem_[2] = BUS(IM2_); imem_[3] = BUS(IM3_);
         for (Bus* b : {&sfr_, &imem_[0], &imem_[1], &imem_[2], &imem_[3]}) idle(*b);
@@ -111,13 +127,13 @@ public:
         dut->hresp = 0; dut->hruser = 0; dut->hreadym = 1;
         dut->cmatpg = 0; dut->cmbist = 0; dut->sramtrm = 0;
         dut->fclk = 0; dut->pclk = 0; dut->hclk = 0; dut->resetn = 0; dut->gpio_in = 0;
+        half_ = 0;
         known_.assign(MEM_WORDS, 0);   // core memory starts at zero in the model
         unknown_.clear();
     }
-    ~Sweep() { dut->final(); delete dut; }
 
-    std::string run_case(const std::string& id, uint32_t config, uint32_t qdiv,
-                         const std::vector<uint32_t>& words) {
+    std::string run_one(const std::string& id, uint32_t config, uint32_t qdiv,
+                        const std::vector<uint32_t>& words) {
         reset();
         Bus& im = imem_[p_.core];
         for (int a = 0; a < MEM_WORDS; ++a) {
@@ -166,9 +182,10 @@ public:
         return o.str();
     }
 
-private:
     Vbio_bdma_wrapper* dut;
     Params p_;
+    VerilatedContext* ctx_;
+    uint64_t cases_ = 0;
     int pclk_div_;
     uint64_t half_ = 0;
     Bus sfr_{}, imem_[4]{};

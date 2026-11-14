@@ -165,7 +165,8 @@ def params(cfg: dict) -> list[str]:
     keys = ("fclk_mhz", "core", "reset_pclk", "run_cycles", "release_cycles", "settle_cycles",
             "event_release")
     out = [f"param {k} {int(s[k]) if isinstance(s[k], bool) else s[k]}" for k in keys]
-    out += [f"param restart {int(s['restart'])}", f"param spin_pc {spin_pc(cfg)}"]
+    out += [f"param restart {int(s['restart'])}", f"param fresh_model {int(s['fresh_model'])}",
+            f"param spin_pc {spin_pc(cfg)}"]
     out.append(f"param prefill {prefill(cfg)}")
     out += [f"param sentinel{k}_{i} {v:#x}" for k, lst in enumerate(s["sentinels"]) for i, v in enumerate(lst)]
     return out
