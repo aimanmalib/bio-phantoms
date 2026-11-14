@@ -24,6 +24,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
 sys.path.insert(0, str(ROOT / "spec"))
+sys.path.insert(0, str(ROOT / "upstream"))
+import patched  # noqa: E402
 from bio_spec import decode  # noqa: E402
 from explain import (UNEXPLAINED, explain_row, fields, load_ecfg, official_flags,  # noqa: E402
                      sweep_mechanisms)
@@ -61,12 +63,15 @@ def rows(cfg: dict, ecfg: dict, root: Path):
 
 
 def collect(cfg: dict, ecfg: dict, root: Path) -> dict:
+    """Group the cases; the patched post-link check (upstream/patched.py) is applied per word."""
+    checker = patched.load(root, patched.load_cfg(root), fresh=True)
+    reported: dict[int, bool] = {}
     inputs, groups, totals = {}, {}, {}
     hyp = {"H5": {}, "H6": {}, "H7": {}}
     for name, w, cls, mech, r in rows(cfg, ecfg, root):
         key = (class_key(cls), tuple(mech))
         g = groups.setdefault(key, {"cases": {}, "words": set(), "names": {}, "fields": set(),
-                                    "official": set(), "examples": []})
+                                    "official": set(), "patched": set(), "examples": []})
         g["cases"][name] = g["cases"].get(name, 0) + 1
         g["words"].add(w)
         insn = decode(w)
@@ -74,6 +79,10 @@ def collect(cfg: dict, ecfg: dict, root: Path) -> dict:
         g["fields"].update(bio_fields(w, ecfg))
         if official_flags(w, ecfg):
             g["official"].add(w)
+        if w not in reported:
+            reported[w] = bool(patched.kinds(checker, w))
+        if reported[w]:
+            g["patched"].add(w)
         if len(g["examples"]) < ecfg["examples"]:
             g["examples"].append({"input": name, "word": f"{w:#x}", "name": insn.name, "class": cls,
                                   "detail": r["detail"]})
@@ -110,6 +119,7 @@ def to_json(data: dict, cfg: dict, ecfg: dict, root: Path) -> str:
         groups.append({"class": cls, "mechanisms": list(mech), "cases": sum(g["cases"].values()),
                        "cases_per_input": g["cases"], "words": len(g["words"]),
                        "official_check_flags_words": len(g["official"]),
+                       "patched_check_flags_words": len(g["patched"]),
                        "bio_fields": sorted(g["fields"]), "names": dict(names),
                        "examples": g["examples"]})
     unexplained = {k: v.get(UNEXPLAINED, 0) for k, v in data["totals"].items()}
@@ -119,6 +129,7 @@ def to_json(data: dict, cfg: dict, ecfg: dict, root: Path) -> str:
     out = {"generated_by": "tools/errata_map.py (do not edit)", "inputs": files,
            "cases": sum(data["inputs"].values()), "mismatch_unexplained": unexplained,
            "totals": data["totals"], "mechanisms": ecfg["mechanism"], "official_check": ecfg["official"],
+           "patched_check": [p.name for p in patched.patches(root, patched.load_cfg(root))],
            "hypotheses": data["hyp"], "classes": groups}
     return json.dumps(out, indent=1, sort_keys=True) + "\n"
 

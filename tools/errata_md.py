@@ -31,13 +31,17 @@ def render(data: dict, ecfg: dict) -> str:
         "Columns: class names of the case (parameters dropped), the mechanisms behind them, cases over all "
         "contexts, distinct words, register fields with a BIO side effect seen in those words, the most "
         "frequent mnemonics, one example, how many of the words the official post-link check "
-        f"(`{ecfg['official']['source']}`) reports, and whether the BIO errata text describes it. Our check: "
-        "not yet.",
+        f"(`{ecfg['official']['source']}`) reports, how many the same check with the patches of "
+        "`upstream/patches` reports, and whether the BIO errata text describes it. M4 "
+        "(`upstream/check_against_sweep.py`, `results/checker.json`) lists the patched check's false "
+        "negatives and false positives; there a jump or branch whose effect shows only after it left the word "
+        "(at the jump target) is not a hit, which is why a few such words in the phantom rows are not reported.",
         "",
         "## Classes",
         "",
-        "| Class | Mechanisms | Cases | Words | BIO fields | Mnemonics | Example | Official check | Documented |",
-        "|---|---|---|---|---|---|---|---|---|",
+        "| Class | Mechanisms | Cases | Words | BIO fields | Mnemonics | Example | Official check | Patched check"
+        " | Documented |",
+        "|---|---|---|---|---|---|---|---|---|---|",
     ]
     for g in data["classes"]:
         names = list(g["names"])
@@ -48,6 +52,7 @@ def render(data: dict, ecfg: dict) -> str:
                    f"{fmt(g['words'])} | {flds} | {', '.join(names[:show])}{more} | "
                    f"`{ex['word']}` {ex['name']} ({ex['input']}) | "
                    f"{fmt(g['official_check_flags_words'])} of {fmt(g['words'])} | "
+                   f"{fmt(g['patched_check_flags_words'])} of {fmt(g['words'])} | "
                    f"{documented(g['mechanisms'], ecfg)} |")
     out += ["", "## Mechanisms", ""]
     for mid, m in ecfg["mechanism"].items():

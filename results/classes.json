@@ -49,6 +49,7 @@
     "illegal": 728264
    },
    "official_check_flags_words": 2940,
+   "patched_check_flags_words": 176804,
    "words": 666954
   },
   {
@@ -169,6 +170,7 @@
     "xori": 4080
    },
    "official_check_flags_words": 400,
+   "patched_check_flags_words": 2885,
    "words": 164281
   },
   {
@@ -216,6 +218,7 @@
     "illegal": 189640
    },
    "official_check_flags_words": 0,
+   "patched_check_flags_words": 189592,
    "words": 189592
   },
   {
@@ -279,6 +282,7 @@
     "jalr": 3914
    },
    "official_check_flags_words": 4950,
+   "patched_check_flags_words": 5998,
    "words": 53942
   },
   {
@@ -325,6 +329,7 @@
     "illegal": 43355
    },
    "official_check_flags_words": 0,
+   "patched_check_flags_words": 43355,
    "words": 43355
   },
   {
@@ -373,6 +378,7 @@
     "lui": 3968
    },
    "official_check_flags_words": 7680,
+   "patched_check_flags_words": 8608,
    "words": 8608
   },
   {
@@ -420,6 +426,7 @@
     "illegal": 6536
    },
    "official_check_flags_words": 420,
+   "patched_check_flags_words": 6536,
    "words": 6536
   },
   {
@@ -467,6 +474,7 @@
     "illegal": 6488
    },
    "official_check_flags_words": 0,
+   "patched_check_flags_words": 6488,
    "words": 6488
   },
   {
@@ -539,6 +547,7 @@
     "xori": 108
    },
    "official_check_flags_words": 3198,
+   "patched_check_flags_words": 5357,
    "words": 5358
   },
   {
@@ -631,6 +640,7 @@
     "xori": 128
    },
    "official_check_flags_words": 51,
+   "patched_check_flags_words": 52,
    "words": 4630
   },
   {
@@ -687,6 +697,7 @@
     "lui": 1024
    },
    "official_check_flags_words": 100,
+   "patched_check_flags_words": 2308,
    "words": 2607
   },
   {
@@ -731,6 +742,7 @@
     "illegal": 1634
    },
    "official_check_flags_words": 105,
+   "patched_check_flags_words": 1634,
    "words": 1634
   },
   {
@@ -780,6 +792,7 @@
     "mulhu": 232
    },
    "official_check_flags_words": 0,
+   "patched_check_flags_words": 928,
    "words": 928
   },
   {
@@ -830,6 +843,7 @@
     "c.swsp": 252
    },
    "official_check_flags_words": 0,
+   "patched_check_flags_words": 0,
    "words": 192
   },
   {
@@ -898,6 +912,7 @@
     "xori": 16
    },
    "official_check_flags_words": 476,
+   "patched_check_flags_words": 496,
    "words": 496
   },
   {
@@ -970,6 +985,7 @@
     "xor": 8
    },
    "official_check_flags_words": 0,
+   "patched_check_flags_words": 408,
    "words": 408
   },
   {
@@ -1041,6 +1057,7 @@
     "xor": 8
    },
    "official_check_flags_words": 0,
+   "patched_check_flags_words": 408,
    "words": 408
   },
   {
@@ -1103,6 +1120,7 @@
     "xori": 16
    },
    "official_check_flags_words": 0,
+   "patched_check_flags_words": 192,
    "words": 192
   },
   {
@@ -1149,6 +1167,7 @@
     "fence": 32
    },
    "official_check_flags_words": 0,
+   "patched_check_flags_words": 32,
    "words": 32
   },
   {
@@ -1194,6 +1213,7 @@
     "jalr": 16
    },
    "official_check_flags_words": 0,
+   "patched_check_flags_words": 16,
    "words": 16
   }
  ],
@@ -1375,6 +1395,11 @@
   "bug2_rs2": 20,
   "source": "bio-sim sw/bio_errata_check.py"
  },
+ "patched_check": [
+  "0001-errata-check-bio-register-fields.patch",
+  "0002-patch-u-type-rs1-quantum-event.patch",
+  "0003-readme-erratum-cases.patch"
+ ],
  "totals": {
   "a-m0q255": {
    "missing_pop": 4,
