@@ -100,12 +100,15 @@ def space_words(name: str, cfg: dict):
     if sp["kind"] == "all16":
         yield from (h for h in range(1 << 16) if h & 3 != 3)
     elif sp["kind"] == "struct32":
+        # `field`: keep only words whose [19:15] or [24:20] field has this value.
+        keep = (lambda a, b: True) if "field" not in sp else (lambda a, b: sp["field"] in (a, b))
         for op in range(32):
             for f3 in range(8):
                 for f7 in sp["funct7"]:
                     for rs1 in range(32):
                         for rs2 in range(32):
-                            yield (f7 << 25) | (rs2 << 20) | (rs1 << 15) | (f3 << 12) | (sp["rd"] << 7) | (op << 2) | 3
+                            if keep(rs1, rs2):
+                                yield (f7 << 25) | (rs2 << 20) | (rs1 << 15) | (f3 << 12) | (sp["rd"] << 7) | (op << 2) | 3
     elif sp["kind"] == "rd32":
         for base in sp["bases"]:
             yield from (base | (rd << 7) for rd in range(32))
@@ -426,6 +429,34 @@ def finish(cfg: dict, space: str, ctx: str, words: list[int], header: list[str],
     print(f"sweep: wrote {dest.relative_to(ROOT)}")
 
 
+def result_classes(cfg: dict, space: str, ctx: str) -> dict[int, str]:
+    """word -> class from results/sweep-<space>-<ctx>.csv.gz."""
+    path = ROOT / cfg["results_dir"] / f"sweep-{space}-{ctx}.csv.gz"
+    with gzip.open(path, "rt", newline="") as f:
+        return {int(r["word"], 16): r["class"] for r in csv.DictReader(f)}
+
+
+def compare(cfg: dict, space: str, ctx_a: str, ctx_b: str) -> int:
+    """Print how two finished contexts of a space differ (docs/decisions/0005)."""
+    a, b = result_classes(cfg, space, ctx_a), result_classes(cfg, space, ctx_b)
+    hit = {k: {w for w, c in m.items() if "phantom" in c} for k, m in ((ctx_a, a), (ctx_b, b))}
+    diff = [w for w in a if a[w] != b.get(w)]
+    x30 = [w for w in diff if 30 in fields(w)]
+    rest = [w for w in diff if w not in x30]
+    print(f"sweep: {space}: {ctx_a} vs {ctx_b}: {len(diff)} words differ in class, {len(x30)} with x30 in a register field")
+    print(f"  phantom words: {len(hit[ctx_a])} vs {len(hit[ctx_b])}, {len(hit[ctx_a] & hit[ctx_b])} in both")
+    for k, n in tally([(w, None, f"{a[w]}>{b.get(w)}", "") for w in rest]).items():
+        print(f"  {n:7d} other words {k}")
+    return 0
+
+
+def fields(word: int) -> tuple[int, ...]:
+    """Register fields of a word: rd/rs1/rs2 for 32-bit, the 5-bit fields [11:7] and [6:2] for 16-bit."""
+    if length(word) == 4:
+        return (word >> 7) & 31, (word >> 15) & 31, (word >> 20) & 31
+    return (word >> 7) & 31, (word >> 2) & 31
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -437,12 +468,20 @@ def main(argv: list[str] | None = None) -> int:
     sm = sub.add_parser("summary")
     sm.add_argument("space")
     sm.add_argument("ctx")
+    cp = sub.add_parser("compare")
+    cp.add_argument("space")
+    cp.add_argument("ctx", nargs=2)
     args = ap.parse_args(argv)
     cfg = load_cfg()
     if args.cmd == "check":
         return check(cfg)
+    if args.cmd == "compare":
+        return compare(cfg, args.space, *args.ctx)
     if args.space not in cfg["space"] or args.ctx not in cfg["contexts"]:
         ap.error(f"space in {sorted(cfg['space'])}, context in {sorted(cfg['contexts'])}")
+    allowed = cfg["space"][args.space].get("contexts")
+    if allowed is not None and args.ctx not in allowed:
+        ap.error(f"space {args.space} runs in {allowed} only (config/sweep.toml)")
     if args.cmd == "summary":
         return summary(cfg, args.space, args.ctx)
     return run(cfg, args.space, args.ctx, args.limit)

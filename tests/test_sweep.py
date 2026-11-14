@@ -67,6 +67,20 @@ class SpaceTest(unittest.TestCase):
         self.assertEqual(len(set(words)), len(words))
         self.assertTrue(all(w & 3 == 3 and (w >> 7) & 31 == sp["rd"] for w in words[::997]))
 
+    def test_field_subset(self):
+        sub = list(sweep.space_words("b30", CFG))
+        self.assertEqual(len(sub), 32 * 8 * len(CFG["space"]["b30"]["funct7"]) * (32 * 32 - 31 * 31))
+        self.assertTrue(all(30 in ((w >> 15) & 31, (w >> 20) & 31) for w in sub))
+        self.assertTrue(set(sub) <= set(sweep.space_words("b", CFG)))
+
+    def test_space_contexts_are_enforced(self):
+        with self.assertRaises(SystemExit):
+            sweep.main(["summary", "b", "m0q256"])
+
+    def test_register_fields(self):
+        self.assertEqual(sweep.fields(0x000f0293), (5, 30, 0))   # addi x5,x30,0
+        self.assertEqual(sweep.fields(0x0f52), (30, 20))         # c.slli x30,20
+
     def test_case_ids_unique_per_context(self):
         ids = [sweep.case_id(w, "m0q255") for w in sweep.space_words("a", CFG)]
         self.assertEqual(len(set(ids)), len(ids))

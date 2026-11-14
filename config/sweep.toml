@@ -100,10 +100,19 @@ qdiv = 0x01000000
 # Instruction spaces (PRD sweep plan).
 [space.a]   # every 16-bit word: low bits 00, 01, 10
 kind = "all16"
+# `contexts`, when present, lists the only contexts a space runs in
+# (docs/decisions/0005-space-b-contexts.md).
 [space.b]   # structured 32-bit words with rd = 5
 kind = "struct32"
 funct7 = [0x00, 0x01, 0x20, 0x7f]
 rd = 5
+contexts = ["m1q255"]
+[space.b30] # the words of space b with x30 in [19:15] or [24:20], mask off
+kind = "struct32"
+funct7 = [0x00, 0x01, 0x20, 0x7f]
+rd = 5
+field = 30
+contexts = ["m0q255"]
 [space.c]   # rd 0-31 for the write side, other fields fixed
 kind = "rd32"
 # addi rd,x0,0 / lui rd,0 / add rd,x0,x0 / c.li-free 32-bit forms
