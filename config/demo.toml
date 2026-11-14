@@ -7,6 +7,8 @@ module = "stuck"
 # Control build: same source, LEDs moved to pins whose constant does not hit.
 control_module = "control"
 control_define = "LED_PINS 0x00F00000u"
+# Patched build: the demo source, built with bio-sim sw/ after upstream/patches.
+patched_module = "patched"
 # Generated evidence (tracked).
 results = "demo/stuck/RESULTS.md"
 # Container settings (one container for the builds, one for both simulations).

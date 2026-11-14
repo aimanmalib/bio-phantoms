@@ -115,6 +115,30 @@ class Evaluate(unittest.TestCase):
             self.assertEqual(len(demo_stuck.evaluate(b, "stuck", "control")), 1, b)
 
 
+class EvaluatePatched(unittest.TestCase):
+    def builds(self, fixed_hits=False, fixed_rise=60, verify="PASS"):
+        hit = [(0, 0, 30, "event")]
+        return {
+            "stuck": {"verify": "PASS", "hits": hit, "obs": obs(repro.NONE)},
+            "control": {"verify": "PASS", "hits": [], "obs": obs(80)},
+            "patched": {"verify": verify, "hits": hit if fixed_hits else [], "obs": obs(fixed_rise)},
+        }
+
+    def test_expected_outcome(self):
+        self.assertEqual(demo_stuck.evaluate(self.builds(), "stuck", "control", "patched"), [])
+
+    def test_each_deviation_is_reported(self):
+        for b in (self.builds(fixed_hits=True), self.builds(fixed_rise=repro.NONE), self.builds(verify="FAIL")):
+            self.assertEqual(len(demo_stuck.evaluate(b, "stuck", "control", "patched")), 1, b)
+
+
+class BuildScript(unittest.TestCase):
+    def test_each_module_in_its_tree(self):
+        text = demo_stuck.build_script({"stuck": "sw", "patched": "sw-patched"}, ["-Dx=1"])
+        self.assertIn("(cd /w/sw && python3 -m ziglang build -Dmodule=stuck -Dx=1)", text)
+        self.assertIn("(cd /w/sw-patched && python3 -m ziglang build -Dmodule=patched -Dx=1)", text)
+
+
 class SimConfig(unittest.TestCase):
     def test_shape(self):
         sim = {"fclk_mhz": 1, "core": 0, "max_cycles": 10, "monitor_signal": "gpio_out",

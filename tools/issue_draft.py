@@ -85,16 +85,27 @@ def table(rows: list[dict], by_id: dict[str, repro.Case]) -> str:
     return "\n".join(out)
 
 
+# Columns of the demo table read here, by text in their header (case ignored).
+DEMO_COLUMNS = {"pins": "`LED_PINS`", "check": "Post-link check", "hit": "U-type words",
+                "rise": "First rise", "limit": "Cycle limit"}
+
+
 def demo_facts(results: str) -> dict[str, str]:
-    """Read the `stuck` row of demo/stuck/RESULTS.md."""
+    """Read the `stuck` row of demo/stuck/RESULTS.md, finding columns by their header."""
+    col = None
     for line in results.splitlines():
         cells = [c.strip() for c in line.strip().strip("|").split("|")]
-        if cells and cells[0] == "stuck" and len(cells) >= 7:
-            hit = re.search(r"`0x[0-9a-f]+: ([^`]+)`", cells[3])
-            if hit is None or cells[5] != repro.NONE:
+        if cells and cells[0] == "Build":
+            col = {k: next((i for i, c in enumerate(cells) if h.lower() in c.lower()), None)
+                   for k, h in DEMO_COLUMNS.items()}
+            if None in col.values():
+                raise ValueError("demo/stuck/RESULTS.md: table header lacks a needed column")
+        elif col and cells and cells[0] == "stuck" and len(cells) > max(col.values()):
+            hit = re.search(r"`0x[0-9a-f]+: ([^`]+)`", cells[col["hit"]])
+            if hit is None or cells[col["rise"]] != repro.NONE:
                 raise ValueError("demo/stuck/RESULTS.md: the stuck build shows no hit or no hang")
-            return {"demo_constant": cells[1].strip("`"), "demo_check": cells[2],
-                    "demo_hit": hit.group(1), "demo_limit": f"{int(cells[6]):,}"}
+            return {"demo_constant": cells[col["pins"]].strip("`"), "demo_check": cells[col["check"]],
+                    "demo_hit": hit.group(1), "demo_limit": f"{int(cells[col['limit']]):,}"}
     raise ValueError("demo/stuck/RESULTS.md: no `stuck` row")
 
 

@@ -48,12 +48,23 @@ class FindLine(unittest.TestCase):
 
 
 class DemoFacts(unittest.TestCase):
-    ROW = "| stuck | `0x00FF0000` | PASS | `0x000a: lui x11,0xff0` (field 30, event) | `gpio_out[16]` | {rise} | 120000 |"
+    ROW = ("| Build | bio-sim tools | `LED_PINS` | Post-link check | U-type words with a phantom rs1 field"
+           " | Pin watched | First rise (cycle) | Cycle limit |\n"
+           "| stuck | unchanged | `0x00FF0000` | PASS | `0x000a: lui x11,0xff0` (field 30, event) | `gpio_out[16]`"
+           " | {rise} | 120000 |")
 
     def test_stuck_row(self):
         facts = issue_draft.demo_facts(self.ROW.format(rise="none"))
         self.assertEqual(facts, {"demo_constant": "0x00FF0000", "demo_check": "PASS",
                                  "demo_hit": "lui x11,0xff0", "demo_limit": "120,000"})
+
+    def test_columns_found_by_header(self):
+        text = ("| Build | `LED_PINS` | Official post-link check | U-type words | Pin watched | First rise (cycle)"
+                " | Cycle limit |\n| stuck | `0x00FF0000` | PASS | `0x000a: lui x11,0xff0` | `gpio_out[16]` | none"
+                " | 120000 |")
+        self.assertEqual(issue_draft.demo_facts(text)["demo_hit"], "lui x11,0xff0")
+        with self.assertRaises(ValueError):
+            issue_draft.demo_facts("| stuck | `0x00FF0000` | PASS | `0x000a: lui x11,0xff0` | x | none | 120000 |")
 
     def test_stuck_build_that_runs_is_rejected(self):
         with self.assertRaises(ValueError):
