@@ -17,6 +17,13 @@ build_timeout_s = 1800
 # `run` and `summary` print at most this many mismatch_unexplained words.
 report_list_max = 20
 
+# Retention in work_dir (docs/decisions/0014-sweep-retention.md). After a build,
+# `tools/sweep.py` removes the old driver builds (obj-<hash>/, about 140 MB
+# each) but the current one and the most recent ones, `keep_builds` in all
+# (at least 1; the current build is always kept). Set it high to keep them all.
+[retain]
+keep_builds = 2
+
 [build]
 top = "bio_bdma_wrapper"
 # Verilator flags: those of bio-sim's Makefile without tracing.

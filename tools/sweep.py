@@ -39,6 +39,7 @@ sys.path.insert(0, str(ROOT / "spec"))
 sys.path.insert(0, str(ROOT / "tools"))
 from bio_spec import Ctx, decode, effects  # noqa: E402
 from repro import ensure_image  # noqa: E402
+import sweep_retain  # noqa: E402
 
 FIFOS = 4
 EXTRA = ("word", "length", "ctx", "class", "detail")
@@ -144,18 +145,25 @@ def controls(cfg: dict) -> list[int]:
 
 # ---------------------------------------------------------------- building
 
-def build(cfg: dict) -> Path:
-    """Build the driver (cached in work_dir by a hash of everything it depends on)."""
+def build_dir(cfg: dict) -> Path:
+    """The build directory in work_dir, named by a hash of everything the driver depends on."""
     b = cfg["build"]
     h = hashlib.sha256(image().encode())
     for part in (b["flags"], b["cflags"], b["top"]):
         h.update(repr(part).encode())
     for src in b["sources"]:
         h.update((ROOT / src).read_bytes())
-    work = ROOT / cfg["work_dir"]
-    obj = work / f"obj-{h.hexdigest()[:12]}"
+    return ROOT / cfg["work_dir"] / f"obj-{h.hexdigest()[:12]}"
+
+
+def build(cfg: dict) -> Path:
+    """Build the driver (cached in work_dir, see build_dir)."""
+    b = cfg["build"]
+    obj = build_dir(cfg)
+    work = obj.parent
     exe = obj / "sweep_sim"
     if exe.exists():
+        retain(cfg, work, obj)
         return exe
     obj.mkdir(parents=True, exist_ok=True)
     srcs = " ".join(f"/src/{s}" for s in b["sources"])
@@ -169,7 +177,15 @@ def build(cfg: dict) -> Path:
         print("\n".join((obj / "build.log").read_text().splitlines()[-20:]), file=sys.stderr)
         raise SystemExit(f"sweep: driver build failed (exit {r.returncode})")
     print(f"sweep: driver built in {time.monotonic() - t0:.1f} s ({obj.name})")
+    retain(cfg, work, obj)
     return exe
+
+
+def retain(cfg: dict, work: Path, current: Path) -> None:
+    """Mark `current` as the build in use and remove the old builds ([retain] keep_builds)."""
+    os.utime(current)
+    for p in sweep_retain.prune_builds(work, current, sweep_retain.retain_cfg(cfg)["keep_builds"]):
+        print(f"sweep: removed old driver build {p.name}")
 
 
 def up_rtl_dir() -> str:

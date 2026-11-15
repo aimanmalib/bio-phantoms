@@ -17,5 +17,6 @@ Each design decision in this repository is recorded in its own file in `decision
 | [0011](decisions/0011-silicon-expectations.md) | Board test programs and their RTL expectations | accepted | 2026-11-15 |
 | [0012](decisions/0012-board-replay.md) | Board replay script and its fake console | accepted | 2026-11-15 |
 | [0013](decisions/0013-hit-contexts.md) | Wider contexts for the hit words, and H4 | accepted | 2026-11-15 |
+| [0014](decisions/0014-sweep-retention.md) | Retention in the sweep work directory | accepted | 2026-11-15 |
 
 A new decision adds a file in `decisions/` and a row here.
