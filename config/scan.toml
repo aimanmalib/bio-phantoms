@@ -1,0 +1,53 @@
+# Settings for tools/upstream_scan.py (`make upstream-scan`, M5): run the
+# patched post-link check (upstream/patches) over every BIO program in the
+# pinned upstream sources (config/upstream.toml).
+
+# A BIO program is one invocation of one of these macros. Each macro wraps its
+# string items in `global_asm!` after a 4-byte header word that the loader skips.
+macros = ["bio_code", "bio_code_aligned"]
+header_bytes = 4
+# Register names of the event mask: a program that writes one of them can turn
+# on the field-30 event wait (docs/ERRATA-MAP.md).
+event_mask_names = ["x27", "s11"]
+
+# Items that only place data are not instructions and are not checked.
+data_directives = [".word", ".half", ".short", ".byte", ".2byte", ".4byte", ".ascii", ".asciz",
+                   ".string", ".zero", ".space", ".fill", ".align", ".p2align", ".balign"]
+
+# Generated output (tracked).
+result = "results/upstream-scan.json"
+doc = "docs/UPSTREAM-SCAN.md"
+
+# Where to look: fetched checkout (config/upstream.toml name) and globs inside it.
+# `sparse_add` patterns are added to a sparse checkout before the scan (network),
+# so that `bio_code!` anywhere in the pinned tree is found, not only in the
+# fetched paths.
+[[sources]]
+name = "bio_sim"
+dir = "build/upstream/bio_sim"
+globs = ["sw/**/*.rs"]
+
+[[sources]]
+name = "xous_core"
+dir = "build/upstream/xous_core"
+globs = ["**/*.rs"]
+sparse_add = ["*.rs"]
+
+# Assembly. The macros add no `.option rvc`/`norvc`, so the target decides:
+# Xous builds for riscv32imac, hence +m+a+c. Linker relaxation is off so local
+# branches are resolved by the assembler as in the shipped object.
+[assemble]
+docker = "docker"
+cpus = "1"
+# Toolchain image of config/demo.toml (zig + RISC-V binutils).
+toolchain_config = "config/demo.toml"
+mcpu = "generic_rv32+m+a+c"
+prefix = "riscv64-linux-gnu-"
+work_dir = "build/upstream-scan"
+container_timeout_s = 1800
+
+# Facts read from the upstream sources by hand, printed under the reported words.
+[[notes]]
+file = "xous_core/services/dc34-console/src/bio/lightgenes/main.c"
+program = "lightgenes_bio_code"
+text = "the only write of x27 in the C source is `set_event_mask(0)` (line 431, in `main`, to poll the event register without blocking); with that mask the three field-30 words do not wait."

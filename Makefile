@@ -19,6 +19,11 @@
 #   make check-against-sweep  M4: the patched post-link check against every sweep word;
 #                          rewrites results/checker.json (fails on a false negative)
 #   make check-against-sweep-check  the same, exit 1 when results/checker.json is stale
+#   make upstream-scan  M5: the patched post-link check over every bio_code! program in
+#                     the pinned sources; rewrites results/upstream-scan.json and
+#                     docs/UPSTREAM-SCAN.md (toolchain image of make demo; network
+#                     only to add *.rs to the xous-core sparse checkout)
+#   make upstream-scan-check  the same, exit 1 when those two files are stale
 #   make formal-find  bounded formal check of the core (formal/): one cover per phantom
 #                     class, witnesses to results/formal-find.json (image from
 #                     formal/Dockerfile; needs make fetch)
@@ -40,7 +45,7 @@ PYTHON      ?= python3
 IMAGE_BUILD ?= docker build
 BUILD_DIR   ?= build
 
-.PHONY: check test lint repro repro-quick sweep-check errata-map errata-map-check upstream-test check-against-sweep check-against-sweep-check spec-sv spec-sv-gen formal-find crosscheck demo issue-draft params fetch
+.PHONY: check test lint repro repro-quick sweep-check errata-map errata-map-check upstream-test check-against-sweep check-against-sweep-check upstream-scan upstream-scan-check spec-sv spec-sv-gen formal-find crosscheck demo issue-draft params fetch
 
 check: test lint spec-sv sweep-check repro-quick upstream-test check-against-sweep-check
 
@@ -76,6 +81,12 @@ check-against-sweep:
 
 check-against-sweep-check:
 	$(PYTHON) upstream/check_against_sweep.py --check
+
+upstream-scan:
+	IMAGE_BUILD='$(IMAGE_BUILD)' $(PYTHON) tools/upstream_scan.py
+
+upstream-scan-check:
+	IMAGE_BUILD='$(IMAGE_BUILD)' $(PYTHON) tools/upstream_scan.py --check
 
 formal-find:
 	IMAGE_BUILD='$(IMAGE_BUILD)' $(PYTHON) tools/formal.py
