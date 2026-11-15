@@ -1,0 +1,302 @@
+{
+  "generated_by": "silicon/gen.py (make silicon); do not edit by hand",
+  "image": "ghcr.io/baochip/bio-sim@sha256:05dc63ee0b8fd1371363474871d46b238c415b60f2efb6b07f1444b6ab35af68",
+  "rtl_sha256": {
+    "rtl/picorv32.v": "e6429e05c7e4e0914d6c577d38c67cdc04b393f5bc6fddb535ab651234f80b6a",
+    "rtl/bio_bdma.sv": "40c0e91f5d55050c6f029da52b155959560bb1b4268b9bd7f7a63bb85b8d2ecd"
+  },
+  "fclk_hz": 700000000,
+  "phase_cycles": 120000,
+  "sentinel": "0x5A5A0001",
+  "clocks": {
+    "odd": {
+      "target_hz": 2745098,
+      "divider": 255,
+      "actual_hz": 2745098,
+      "qdiv": "0x00FF0000"
+    },
+    "even": {
+      "target_hz": 2734375,
+      "divider": 256,
+      "actual_hz": 2734375,
+      "qdiv": "0x01000000"
+    }
+  },
+  "tests": [
+    {
+      "id": "t0-control",
+      "meaning": "lui x6,0x8: field [19:15] = 1 (control)",
+      "asm": [
+        "addi x16,x0,1",
+        "lui x6,0x8",
+        "addi x16,x0,2",
+        "jal x0,0"
+      ],
+      "bin": "bins/t0-control.bin",
+      "sha256": "e925838c342ec77232a42cb07b2dcc9f6079ce81fe8c39d86bb5001d2c2c0459",
+      "steps": [
+        "rx"
+      ],
+      "rx": {
+        "odd": [
+          [
+            "0x00000001",
+            "0x00000002"
+          ]
+        ],
+        "even": [
+          [
+            "0x00000001",
+            "0x00000002"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "t0c-control",
+      "meaning": "c.slli x8,19: compressed control",
+      "asm": [
+        "addi x16,x0,1",
+        "c.slli x8,19 ; c.nop",
+        "addi x16,x0,2",
+        "jal x0,0"
+      ],
+      "bin": "bins/t0c-control.bin",
+      "sha256": "72cd859e8d03411b91aaa26cf079aba06040a8f0339a644cc76a9048a44e21cb",
+      "steps": [
+        "rx"
+      ],
+      "rx": {
+        "odd": [
+          [
+            "0x00000001",
+            "0x00000002"
+          ]
+        ],
+        "even": [
+          [
+            "0x00000001",
+            "0x00000002"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "t1-bug2",
+      "meaning": "lui x6,0x1400: field [24:20] = 20, documented BUG 2",
+      "asm": [
+        "addi x16,x0,1",
+        "lui x6,0x1400",
+        "addi x16,x0,2",
+        "jal x0,0"
+      ],
+      "bin": "bins/t1-bug2.bin",
+      "sha256": "3c3b7d17f7305926c3741db0ee402579c71005771757dcf25da7b0a857a6186d",
+      "steps": [
+        "rx"
+      ],
+      "rx": {
+        "odd": [
+          [
+            "0x00000001",
+            "0x00000002"
+          ]
+        ],
+        "even": [
+          [
+            "0x00000001"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "t2-h1",
+      "meaning": "lui x6,0xa0: field [19:15] = 20 (H1)",
+      "asm": [
+        "addi x16,x0,1",
+        "lui x6,0xa0",
+        "addi x16,x0,2",
+        "jal x0,0"
+      ],
+      "bin": "bins/t2-h1.bin",
+      "sha256": "e8bc1e67c119721b04fa659c2f3a527a1357d8442fe4b86b7345eb586189897b",
+      "steps": [
+        "rx"
+      ],
+      "rx": {
+        "odd": [
+          [
+            "0x00000001",
+            "0x00000002"
+          ]
+        ],
+        "even": [
+          [
+            "0x00000001"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "t3-control",
+      "meaning": "event mask = FIFO0 level >= 1, then lui x6,0x8 (control)",
+      "asm": [
+        "lui x27,0x2000",
+        "lui x6,0x8",
+        "addi x16,x0,2",
+        "jal x0,0"
+      ],
+      "bin": "bins/t3-control.bin",
+      "sha256": "605f2f61807ef42013634d1124a8a1ea51792037de8fe4a98063ed1943f4f72e",
+      "steps": [
+        "rx",
+        "tx",
+        "rx"
+      ],
+      "rx": {
+        "odd": [
+          [
+            "0x00000002"
+          ],
+          [
+            "0x5A5A0001"
+          ]
+        ],
+        "even": [
+          [
+            "0x00000002"
+          ],
+          [
+            "0x5A5A0001"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "t3-h2",
+      "meaning": "event mask = FIFO0 level >= 1, then lui x6,0xf0: field [19:15] = 30 (H2)",
+      "asm": [
+        "lui x27,0x2000",
+        "lui x6,0xf0",
+        "addi x16,x0,2",
+        "jal x0,0"
+      ],
+      "bin": "bins/t3-h2.bin",
+      "sha256": "bf7c0c9f2beba638433923917ee71f4e66304ded11985174275b67632346d99b",
+      "steps": [
+        "rx",
+        "tx",
+        "rx"
+      ],
+      "rx": {
+        "odd": [
+          [],
+          [
+            "0x5A5A0001",
+            "0x00000002"
+          ]
+        ],
+        "even": [
+          [],
+          [
+            "0x5A5A0001",
+            "0x00000002"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "t4-control",
+      "meaning": "lui x6,0x8 with an empty FIFO0 (control)",
+      "asm": [
+        "lui x6,0x8",
+        "addi x16,x0,2",
+        "jal x0,0"
+      ],
+      "bin": "bins/t4-control.bin",
+      "sha256": "cfd059cd9616c6da653073d58c023f1000b4c39ed93b3c72bde7c1c8b191f1be",
+      "steps": [
+        "rx",
+        "tx",
+        "rx"
+      ],
+      "rx": {
+        "odd": [
+          [
+            "0x00000002"
+          ],
+          [
+            "0x5A5A0001"
+          ]
+        ],
+        "even": [
+          [
+            "0x00000002"
+          ],
+          [
+            "0x5A5A0001"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "t4-bug1",
+      "meaning": "lui x6,0x80: field [19:15] = 16, documented BUG 1 (FIFO0 pop)",
+      "asm": [
+        "lui x6,0x80",
+        "addi x16,x0,2",
+        "jal x0,0"
+      ],
+      "bin": "bins/t4-bug1.bin",
+      "sha256": "0ef94887874148d6b79cfa9f40f7a0fa1a8702f6efbfd8b3aff669bc09bb253a",
+      "steps": [
+        "rx",
+        "tx",
+        "rx"
+      ],
+      "rx": {
+        "odd": [
+          [],
+          [
+            "0x00000002"
+          ]
+        ],
+        "even": [
+          [],
+          [
+            "0x00000002"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "t5-h3",
+      "meaning": "c.slli x8,20: compressed, field [19:15] = 20 (H3)",
+      "asm": [
+        "addi x16,x0,1",
+        "c.slli x8,20 ; c.nop",
+        "addi x16,x0,2",
+        "jal x0,0"
+      ],
+      "bin": "bins/t5-h3.bin",
+      "sha256": "d5d3b60713f4efcad2e022bbe16bd85957cea11a1fb2a739195e834ba50ae60f",
+      "steps": [
+        "rx"
+      ],
+      "rx": {
+        "odd": [
+          [
+            "0x00000001",
+            "0x00000002"
+          ]
+        ],
+        "even": [
+          [
+            "0x00000001",
+            "0x00000002"
+          ]
+        ]
+      }
+    }
+  ]
+}

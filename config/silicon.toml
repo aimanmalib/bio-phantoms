@@ -1,0 +1,128 @@
+# Board replay kit (silicon/). `silicon/gen.py` (`make silicon`) turns each test
+# below into silicon/bins/<id>.bin and runs it in the pinned bio-sim image the
+# way dabao-console sets up the core; the FIFO0 words it reads become
+# silicon/expected.json. `silicon/replay.py` drives the console with the same
+# files. Only core 0 and FIFO0 are reachable from the stock console.
+
+# BIO fast clock the dividers are computed from. 700 MHz is the bio-sim default
+# and the console's initial target; the board reports its own value in the log
+# line "Actual quantum frequency" after `bio clk`.
+fclk_hz = 700000000
+# dabao-console accepts `bio clk <hz>` up to this value (cmds/bio.rs, reload()).
+console_max_hz = 350000000
+# Code area the console stores and loads (BIO_MEM_BYTES, 0xF00).
+imem_bytes = 3840
+
+# Fast-clock cycles simulated before each `rx` step reads FIFO0. A word that is
+# not there after this many cycles is recorded as absent; the board waits
+# `rx_timeout_s` instead (seconds, millions of times longer).
+phase_cycles = 120000
+
+# Console side (used by silicon/replay.py).
+baud = 1000000
+rx_timeout_s = 2
+
+# Paths (relative to the repository root).
+bins_dir = "silicon/bins"
+expected = "silicon/expected.json"
+work_dir = "build/silicon"
+
+# Container settings (one container runs every test and clock).
+docker = "docker"
+cpus = "1"
+container_timeout_s = 900
+
+# Register writes the console's setup leaves at reset values.
+base_registers = [{ name = "sfr_config", value = "0x000" }]
+quantum_register = "sfr_qdiv0"
+
+# FIFO0 level triggers the console programs when it starts (BioLoader::new):
+# slot 1 -> event bit 25 = level >= 1, slot 0 -> event bit 24 = level == 0.
+fifo_events = [
+  { fifo = 0, slot = 1, level = 1, less_than = false, greater_than = true, equal_to = true },
+  { fifo = 0, slot = 0, level = 0, less_than = false, greater_than = false, equal_to = true },
+]
+
+# `bio clk <target_hz>` values. Integer mode picks the divider closest to
+# fclk / target (bao1x-hal compute_dividers); one odd and one even divider,
+# because the phantom quantum wait resumes with the first and not the second
+# in repro/RESULTS.md.
+[[clock]]
+id = "odd"
+target_hz = 2745098   # 700 MHz / 255
+
+[[clock]]
+id = "even"
+target_hz = 2734375   # 700 MHz / 256
+
+# Value the host pushes with `bio tx` in tests that have a `tx` step.
+[sentinel]
+value = 0x5A5A0001
+
+# Tests. `words` are 32-bit little-endian program words; a compressed pair is
+# one word (low half first). Steps run in order after the program starts:
+# "rx" waits and reads every FIFO0 word, "tx" pushes the sentinel.
+# Markers: addi x16,x0,1 pushes 1 (mark A), addi x16,x0,2 pushes 2 (mark B).
+
+[[test]]
+id = "t0-control"
+meaning = "lui x6,0x8: field [19:15] = 1 (control)"
+words = [0x00100813, 0x00008337, 0x00200813, 0x0000006f]
+asm = ["addi x16,x0,1", "lui x6,0x8", "addi x16,x0,2", "jal x0,0"]
+steps = ["rx"]
+
+[[test]]
+id = "t0c-control"
+meaning = "c.slli x8,19: compressed control"
+words = [0x00100813, 0x0001044e, 0x00200813, 0x0000006f]
+asm = ["addi x16,x0,1", "c.slli x8,19 ; c.nop", "addi x16,x0,2", "jal x0,0"]
+steps = ["rx"]
+
+[[test]]
+id = "t1-bug2"
+meaning = "lui x6,0x1400: field [24:20] = 20, documented BUG 2"
+words = [0x00100813, 0x01400337, 0x00200813, 0x0000006f]
+asm = ["addi x16,x0,1", "lui x6,0x1400", "addi x16,x0,2", "jal x0,0"]
+steps = ["rx"]
+
+[[test]]
+id = "t2-h1"
+meaning = "lui x6,0xa0: field [19:15] = 20 (H1)"
+words = [0x00100813, 0x000a0337, 0x00200813, 0x0000006f]
+asm = ["addi x16,x0,1", "lui x6,0xa0", "addi x16,x0,2", "jal x0,0"]
+steps = ["rx"]
+
+[[test]]
+id = "t3-control"
+meaning = "event mask = FIFO0 level >= 1, then lui x6,0x8 (control)"
+words = [0x02000db7, 0x00008337, 0x00200813, 0x0000006f]
+asm = ["lui x27,0x2000", "lui x6,0x8", "addi x16,x0,2", "jal x0,0"]
+steps = ["rx", "tx", "rx"]
+
+[[test]]
+id = "t3-h2"
+meaning = "event mask = FIFO0 level >= 1, then lui x6,0xf0: field [19:15] = 30 (H2)"
+words = [0x02000db7, 0x000f0337, 0x00200813, 0x0000006f]
+asm = ["lui x27,0x2000", "lui x6,0xf0", "addi x16,x0,2", "jal x0,0"]
+steps = ["rx", "tx", "rx"]
+
+[[test]]
+id = "t4-control"
+meaning = "lui x6,0x8 with an empty FIFO0 (control)"
+words = [0x00008337, 0x00200813, 0x0000006f]
+asm = ["lui x6,0x8", "addi x16,x0,2", "jal x0,0"]
+steps = ["rx", "tx", "rx"]
+
+[[test]]
+id = "t4-bug1"
+meaning = "lui x6,0x80: field [19:15] = 16, documented BUG 1 (FIFO0 pop)"
+words = [0x00080337, 0x00200813, 0x0000006f]
+asm = ["lui x6,0x80", "addi x16,x0,2", "jal x0,0"]
+steps = ["rx", "tx", "rx"]
+
+[[test]]
+id = "t5-h3"
+meaning = "c.slli x8,20: compressed, field [19:15] = 20 (H3)"
+words = [0x00100813, 0x00010452, 0x00200813, 0x0000006f]
+asm = ["addi x16,x0,1", "c.slli x8,20 ; c.nop", "addi x16,x0,2", "jal x0,0"]
+steps = ["rx"]
