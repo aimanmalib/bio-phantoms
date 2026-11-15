@@ -103,6 +103,9 @@ class ExpectedTest(unittest.TestCase):
             self.assertEqual(data, gen.program_bytes(c))
             self.assertEqual(hashlib.sha256(data).hexdigest(), t["sha256"])
 
+    def test_console_settings_follow_the_config(self):
+        self.assertEqual(EXPECTED["console"], CFG["console"])
+
     def test_dividers_follow_the_config(self):
         for c in CFG["clock"]:
             div, freq = gen.compute_divider(CFG["fclk_hz"], c["target_hz"])

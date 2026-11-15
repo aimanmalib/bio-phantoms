@@ -18,10 +18,6 @@ imem_bytes = 3840
 # `rx_timeout_s` instead (seconds, millions of times longer).
 phase_cycles = 120000
 
-# Console side (used by silicon/replay.py).
-baud = 1000000
-rx_timeout_s = 2
-
 # Paths (relative to the repository root).
 bins_dir = "silicon/bins"
 expected = "silicon/expected.json"
@@ -126,3 +122,29 @@ meaning = "c.slli x8,20: compressed, field [19:15] = 20 (H3)"
 words = [0x00100813, 0x00010452, 0x00200813, 0x0000006f]
 asm = ["addi x16,x0,1", "c.slli x8,20 ; c.nop", "addi x16,x0,2", "jal x0,0"]
 steps = ["rx"]
+
+# Console side. `silicon/gen.py` copies this table into silicon/expected.json
+# as "console", so silicon/replay.py needs no TOML parser (Python 3.9 +
+# pyserial only). Protocol values are from dabao-console cmds/bio.rs and
+# baochip bio-loader.
+[console]
+baud = 1000000
+# Seconds `bio rx` waits for each FIFO0 word (its own timeout argument).
+rx_timeout_s = 2
+# `bio rx` reads this many words more than the RTL expects, so an extra word
+# on the board shows up. Every read beyond the FIFO level costs rx_timeout_s.
+rx_extra_reads = 1
+# Seconds to wait for a reply line ("OK", "CLEAR", ...) before giving up.
+reply_timeout_s = 3.0
+# Seconds `ver xous` may take when probing a port for a Dabao.
+probe_timeout_s = 1.5
+# Pause between upload chunks (bio-loader default is 0.2).
+line_delay_s = 0.05
+# Upload chunk: 2-byte big-endian index, 64 data bytes, CRC-32 big-endian.
+chunk_index_bytes = 2
+chunk_data_bytes = 64
+# Retries after "ERR" or a missing reply (bio-loader MAX_RETRIES).
+max_retries = 3
+# First dabao-console release with `bio rx` / `bio tx`.
+min_firmware = "v0.10.2"
+firmware_help = "https://baochip.com/dabao-intro/"

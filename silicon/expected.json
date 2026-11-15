@@ -8,6 +8,19 @@
   "fclk_hz": 700000000,
   "phase_cycles": 120000,
   "sentinel": "0x5A5A0001",
+  "console": {
+    "baud": 1000000,
+    "rx_timeout_s": 2,
+    "rx_extra_reads": 1,
+    "reply_timeout_s": 3.0,
+    "probe_timeout_s": 1.5,
+    "line_delay_s": 0.05,
+    "chunk_index_bytes": 2,
+    "chunk_data_bytes": 64,
+    "max_retries": 3,
+    "min_firmware": "v0.10.2",
+    "firmware_help": "https://baochip.com/dabao-intro/"
+  },
   "clocks": {
     "odd": {
       "target_hz": 2745098,

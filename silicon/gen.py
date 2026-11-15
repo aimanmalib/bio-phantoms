@@ -147,6 +147,7 @@ def build_expected(cfg: dict, up: dict, clocks: dict, observed: dict) -> dict:
         "fclk_hz": cfg["fclk_hz"],
         "phase_cycles": cfg["phase_cycles"],
         "sentinel": f"0x{cfg['sentinel']['value']:08X}",
+        "console": cfg["console"],
         "clocks": clocks,
         "tests": tests,
     }
