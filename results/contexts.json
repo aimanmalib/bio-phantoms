@@ -1,0 +1,555 @@
+{
+ "base": "m0q255",
+ "cases": 4482,
+ "contexts": [
+  {
+   "changed_from_base": {
+    "ok > stale_fetch": [
+     "0xa0293"
+    ],
+    "phantom_quantum > ok": [
+     "0xa0f"
+    ],
+    "phantom_quantum > phantom_quantum+stale_fetch": [
+     "0xa028f",
+     "0xa0297",
+     "0xa02b7",
+     "0x140028f",
+     "0x1400293",
+     "0x1400297",
+     "0x14002b7"
+    ],
+    "phantom_quantum > phantom_quantum+wander": [
+     "0xa02ef"
+    ]
+   },
+   "classes": {
+    "ok": 6,
+    "phantom_fifo": 4,
+    "phantom_fifo+trap_masked": 57,
+    "phantom_quantum": 45,
+    "phantom_quantum+stale_fetch": 7,
+    "phantom_quantum+trap": 58,
+    "phantom_quantum+wander": 2,
+    "stale_fetch": 1,
+    "trap": 57,
+    "wander": 10
+   },
+   "core": 0,
+   "ctx": "m0q1",
+   "divider": 1,
+   "mask": false,
+   "prefix": ""
+  },
+  {
+   "changed_from_base": {
+    "phantom_quantum > ok": [
+     "0xa0f"
+    ],
+    "phantom_quantum+wander > phantom_quantum": [
+     "0x14002ef"
+    ]
+   },
+   "classes": {
+    "ok": 7,
+    "phantom_fifo": 4,
+    "phantom_fifo+trap_masked": 57,
+    "phantom_quantum": 54,
+    "phantom_quantum+trap": 58,
+    "trap": 57,
+    "wander": 10
+   },
+   "core": 0,
+   "ctx": "m0q16",
+   "divider": 16,
+   "mask": false,
+   "prefix": ""
+  },
+  {
+   "changed_from_base": {
+    "phantom_quantum > ok": [
+     "0xa0f"
+    ],
+    "phantom_quantum+wander > phantom_quantum": [
+     "0x14002ef"
+    ]
+   },
+   "classes": {
+    "ok": 7,
+    "phantom_fifo": 4,
+    "phantom_fifo+trap_masked": 57,
+    "phantom_quantum": 54,
+    "phantom_quantum+trap": 58,
+    "trap": 57,
+    "wander": 10
+   },
+   "core": 0,
+   "ctx": "m0q70",
+   "divider": 70,
+   "mask": false,
+   "prefix": ""
+  },
+  {
+   "changed_from_base": {},
+   "classes": {
+    "ok": 6,
+    "phantom_fifo": 4,
+    "phantom_fifo+trap_masked": 57,
+    "phantom_quantum": 54,
+    "phantom_quantum+trap": 58,
+    "phantom_quantum+wander": 1,
+    "trap": 57,
+    "wander": 10
+   },
+   "core": 0,
+   "ctx": "m0q255",
+   "divider": 255,
+   "mask": false,
+   "prefix": ""
+  },
+  {
+   "changed_from_base": {
+    "phantom_quantum+wander > phantom_quantum": [
+     "0x14002ef"
+    ]
+   },
+   "classes": {
+    "ok": 6,
+    "phantom_fifo": 4,
+    "phantom_fifo+trap_masked": 57,
+    "phantom_quantum": 55,
+    "phantom_quantum+trap": 58,
+    "trap": 57,
+    "wander": 10
+   },
+   "core": 0,
+   "ctx": "m0q256",
+   "divider": 256,
+   "mask": false,
+   "prefix": ""
+  },
+  {
+   "changed_from_base": {
+    "phantom_quantum+trap > phantom_quantum+trap_masked": [
+     "0xa3283",
+     "0xa0287",
+     "0xa028b",
+     "0xa128f",
+     "0x20a1293",
+     "0xa029b",
+     "0xa029f",
+     "0xa32a3",
+     "0xa02a7",
+     "0xa02ab",
+     "0xa02af",
+     "0xfe0a02b3",
+     "0xa02bb",
+     "0xa02bf",
+     "0xa02c3",
+     "0xa02c7",
+     "0xa02cb",
+     "0xa02cf",
+     "0xa02d3",
+     "0xa02d7",
+     "0xa02db",
+     "0xa02df",
+     "0xa22e3",
+     "0xa12e7",
+     "0xa02eb",
+     "0xa02f3",
+     "0xa02f7",
+     "0xa02fb",
+     "0xa02ff",
+     "0x1403283",
+     "0x1400287",
+     "0x140028b",
+     "0x140128f",
+     "0x3401293",
+     "0x140029b",
+     "0x140029f",
+     "0x14032a3",
+     "0x14002a7",
+     "0x14002ab",
+     "0x14002af",
+     "0xff4002b3",
+     "0x14002bb",
+     "0x14002bf",
+     "0x14002c3",
+     "0x14002c7",
+     "0x14002cb",
+     "0x14002cf",
+     "0x14002d3",
+     "0x14002d7",
+     "0x14002db",
+     "0x14002df",
+     "0x14022e3",
+     "0x14012e7",
+     "0x14002eb",
+     "0x14002f3",
+     "0x14002f7",
+     "0x14002fb",
+     "0x14002ff"
+    ],
+    "phantom_quantum+wander > phantom_quantum": [
+     "0x14002ef"
+    ]
+   },
+   "classes": {
+    "ok": 6,
+    "phantom_fifo": 4,
+    "phantom_fifo+trap_masked": 57,
+    "phantom_quantum": 55,
+    "phantom_quantum+trap_masked": 58,
+    "trap": 57,
+    "wander": 10
+   },
+   "core": 0,
+   "ctx": "m0q4096",
+   "divider": 4096,
+   "mask": false,
+   "prefix": ""
+  },
+  {
+   "changed_from_base": {
+    "wander > ok": [
+     "0x2019",
+     "0xa019",
+     "0xc019",
+     "0xc099",
+     "0xc119",
+     "0xc199",
+     "0xc219",
+     "0xc299",
+     "0xc319",
+     "0xc399"
+    ]
+   },
+   "classes": {
+    "ok": 16,
+    "phantom_fifo": 4,
+    "phantom_fifo+trap_masked": 57,
+    "phantom_quantum": 54,
+    "phantom_quantum+trap": 58,
+    "phantom_quantum+wander": 1,
+    "trap": 57
+   },
+   "core": 0,
+   "ctx": "m0q255-pc",
+   "divider": 255,
+   "mask": false,
+   "prefix": "c"
+  },
+  {
+   "changed_from_base": {},
+   "classes": {
+    "ok": 6,
+    "phantom_fifo": 4,
+    "phantom_fifo+trap_masked": 57,
+    "phantom_quantum": 54,
+    "phantom_quantum+trap": 58,
+    "phantom_quantum+wander": 1,
+    "trap": 57,
+    "wander": 10
+   },
+   "core": 0,
+   "ctx": "m0q255-pi",
+   "divider": 255,
+   "mask": false,
+   "prefix": "i"
+  },
+  {
+   "changed_from_base": {},
+   "classes": {
+    "ok": 6,
+    "phantom_fifo": 4,
+    "phantom_fifo+trap_masked": 57,
+    "phantom_quantum": 54,
+    "phantom_quantum+trap": 58,
+    "phantom_quantum+wander": 1,
+    "trap": 57,
+    "wander": 10
+   },
+   "core": 3,
+   "ctx": "m0q255-k3",
+   "divider": 255,
+   "mask": false,
+   "prefix": ""
+  },
+  {
+   "changed_from_base": {
+    "ok > stale_fetch": [
+     "0xa0293"
+    ],
+    "phantom_quantum > ok": [
+     "0xa0f"
+    ],
+    "phantom_quantum > phantom_quantum+stale_fetch": [
+     "0xa028f",
+     "0xa0297",
+     "0xa02b7",
+     "0x140028f",
+     "0x1400293",
+     "0x1400297",
+     "0x14002b7"
+    ],
+    "phantom_quantum > phantom_quantum+wander": [
+     "0xa02ef"
+    ]
+   },
+   "classes": {
+    "ok": 2,
+    "phantom_event": 14,
+    "phantom_event+trap_masked": 57,
+    "phantom_fifo": 4,
+    "phantom_fifo+trap_masked": 57,
+    "phantom_quantum": 45,
+    "phantom_quantum+stale_fetch": 7,
+    "phantom_quantum+trap": 58,
+    "phantom_quantum+wander": 2,
+    "stale_fetch": 1
+   },
+   "core": 0,
+   "ctx": "m1q1",
+   "divider": 1,
+   "mask": true,
+   "prefix": ""
+  },
+  {
+   "changed_from_base": {
+    "phantom_quantum > ok": [
+     "0xa0f"
+    ],
+    "phantom_quantum+wander > phantom_quantum": [
+     "0x14002ef"
+    ]
+   },
+   "classes": {
+    "ok": 3,
+    "phantom_event": 14,
+    "phantom_event+trap_masked": 57,
+    "phantom_fifo": 4,
+    "phantom_fifo+trap_masked": 57,
+    "phantom_quantum": 54,
+    "phantom_quantum+trap": 58
+   },
+   "core": 0,
+   "ctx": "m1q16",
+   "divider": 16,
+   "mask": true,
+   "prefix": ""
+  },
+  {
+   "changed_from_base": {
+    "phantom_quantum > ok": [
+     "0xa0f"
+    ],
+    "phantom_quantum+wander > phantom_quantum": [
+     "0x14002ef"
+    ]
+   },
+   "classes": {
+    "ok": 3,
+    "phantom_event": 14,
+    "phantom_event+trap_masked": 57,
+    "phantom_fifo": 4,
+    "phantom_fifo+trap_masked": 57,
+    "phantom_quantum": 54,
+    "phantom_quantum+trap": 58
+   },
+   "core": 0,
+   "ctx": "m1q70",
+   "divider": 70,
+   "mask": true,
+   "prefix": ""
+  },
+  {
+   "changed_from_base": {},
+   "classes": {
+    "ok": 2,
+    "phantom_event": 14,
+    "phantom_event+trap_masked": 57,
+    "phantom_fifo": 4,
+    "phantom_fifo+trap_masked": 57,
+    "phantom_quantum": 54,
+    "phantom_quantum+trap": 58,
+    "phantom_quantum+wander": 1
+   },
+   "core": 0,
+   "ctx": "m1q255",
+   "divider": 255,
+   "mask": true,
+   "prefix": ""
+  },
+  {
+   "changed_from_base": {
+    "phantom_quantum+wander > phantom_quantum": [
+     "0x14002ef"
+    ]
+   },
+   "classes": {
+    "ok": 2,
+    "phantom_event": 14,
+    "phantom_event+trap_masked": 57,
+    "phantom_fifo": 4,
+    "phantom_fifo+trap_masked": 57,
+    "phantom_quantum": 55,
+    "phantom_quantum+trap": 58
+   },
+   "core": 0,
+   "ctx": "m1q256",
+   "divider": 256,
+   "mask": true,
+   "prefix": ""
+  },
+  {
+   "changed_from_base": {
+    "phantom_quantum+trap > phantom_quantum+trap_masked": [
+     "0xa3283",
+     "0xa0287",
+     "0xa028b",
+     "0xa128f",
+     "0x20a1293",
+     "0xa029b",
+     "0xa029f",
+     "0xa32a3",
+     "0xa02a7",
+     "0xa02ab",
+     "0xa02af",
+     "0xfe0a02b3",
+     "0xa02bb",
+     "0xa02bf",
+     "0xa02c3",
+     "0xa02c7",
+     "0xa02cb",
+     "0xa02cf",
+     "0xa02d3",
+     "0xa02d7",
+     "0xa02db",
+     "0xa02df",
+     "0xa22e3",
+     "0xa12e7",
+     "0xa02eb",
+     "0xa02f3",
+     "0xa02f7",
+     "0xa02fb",
+     "0xa02ff",
+     "0x1403283",
+     "0x1400287",
+     "0x140028b",
+     "0x140128f",
+     "0x3401293",
+     "0x140029b",
+     "0x140029f",
+     "0x14032a3",
+     "0x14002a7",
+     "0x14002ab",
+     "0x14002af",
+     "0xff4002b3",
+     "0x14002bb",
+     "0x14002bf",
+     "0x14002c3",
+     "0x14002c7",
+     "0x14002cb",
+     "0x14002cf",
+     "0x14002d3",
+     "0x14002d7",
+     "0x14002db",
+     "0x14002df",
+     "0x14022e3",
+     "0x14012e7",
+     "0x14002eb",
+     "0x14002f3",
+     "0x14002f7",
+     "0x14002fb",
+     "0x14002ff"
+    ],
+    "phantom_quantum+wander > phantom_quantum": [
+     "0x14002ef"
+    ]
+   },
+   "classes": {
+    "ok": 2,
+    "phantom_event": 14,
+    "phantom_event+trap_masked": 57,
+    "phantom_fifo": 4,
+    "phantom_fifo+trap_masked": 57,
+    "phantom_quantum": 55,
+    "phantom_quantum+trap_masked": 58
+   },
+   "core": 0,
+   "ctx": "m1q4096",
+   "divider": 4096,
+   "mask": true,
+   "prefix": ""
+  },
+  {
+   "changed_from_base": {
+    "phantom_event > ok": [
+     "0x2019",
+     "0xa019",
+     "0xc019",
+     "0xc099",
+     "0xc119",
+     "0xc199",
+     "0xc219",
+     "0xc299",
+     "0xc319",
+     "0xc399"
+    ]
+   },
+   "classes": {
+    "ok": 12,
+    "phantom_event": 4,
+    "phantom_event+trap_masked": 57,
+    "phantom_fifo": 4,
+    "phantom_fifo+trap_masked": 57,
+    "phantom_quantum": 54,
+    "phantom_quantum+trap": 58,
+    "phantom_quantum+wander": 1
+   },
+   "core": 0,
+   "ctx": "m1q255-pc",
+   "divider": 255,
+   "mask": true,
+   "prefix": "c"
+  },
+  {
+   "changed_from_base": {},
+   "classes": {
+    "ok": 2,
+    "phantom_event": 14,
+    "phantom_event+trap_masked": 57,
+    "phantom_fifo": 4,
+    "phantom_fifo+trap_masked": 57,
+    "phantom_quantum": 54,
+    "phantom_quantum+trap": 58,
+    "phantom_quantum+wander": 1
+   },
+   "core": 0,
+   "ctx": "m1q255-pi",
+   "divider": 255,
+   "mask": true,
+   "prefix": "i"
+  },
+  {
+   "changed_from_base": {},
+   "classes": {
+    "ok": 2,
+    "phantom_event": 14,
+    "phantom_event+trap_masked": 57,
+    "phantom_fifo": 4,
+    "phantom_fifo+trap_masked": 57,
+    "phantom_quantum": 54,
+    "phantom_quantum+trap": 58,
+    "phantom_quantum+wander": 1
+   },
+   "core": 3,
+   "ctx": "m1q255-k3",
+   "divider": 255,
+   "mask": true,
+   "prefix": ""
+  }
+ ],
+ "generated_by": "tools/contexts.py (do not edit)",
+ "words": 247
+}

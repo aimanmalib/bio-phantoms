@@ -88,6 +88,16 @@ explains all of them (next section), so the M2 target of 0 is met.
 | 2026-11-15 | `make errata-map` (after `make crosscheck` found classes that hid a halt, ADR 0009) | 1,310,224 cases, 0 `mismatch_unexplained`. A quantum halt the probe saw for a word with a field of 20 that does not ask for it is now named in every class: 45,325 `trap` cases (illegal words that halt, then trap) become `phantom_quantum+trap`, 2,123 `wander` cases (`jal`/`jalr` that halt, then jump) `phantom_quantum+wander`, 141 `ok` and `phantom_event` cases (133 of them with a permitted event wait) gain `phantom_quantum`. Field 20 halts for a quantum: 61,816 cases. `fence` writes rd: 20 cases (16 `phantom_push`, 4 `phantom_quantum`). H5: 72,475 illegal-word cases with a BIO field trap with no effect seen, 45,325 halt before the trap; H7: space c 520 cases, 500 `ok`, 16 `phantom_push`, 4 `phantom_quantum` |
 | 2026-11-15 | `make errata-map` (`formal_predicate` in `results/classes.json`) | 329,790 phantom rows give 194 clauses (field x word kind x group; 22 for legal words, 172 for illegal ones); 15,766 rows with two candidate fields are covered by a clause from another row (0 widened); 2,015 rows have no candidate field (repeated pops and pops during a halt, where the word reads the FIFO); 331 rows are attributed to the word a jump landed on, where the core stayed stalled without a trap |
 
+## Wider contexts and H4 (`make contexts`, `docs/CONTEXTS.md`)
+
+| Date (UTC) | Command | Result |
+|---|---|---|
+| 2026-11-15 | `tools/contexts.py run` (`results/contexts.json`) | 247 words (2 legal x20 accesses, the 194 clause examples of the formal predicate, the space-a phantom words) in 18 contexts: dividers 1, 16, 70, 255, 256, 4096, prefix `c.nop` or `addi x0,x0,0`, core 3, each with the event mask off and on; 4,482 cases, 0 `mismatch_unexplained` after `tools/explain.py` and the divider-1 rule `stale_fetch`. The prefix `addi x0,x0,0` and core 3 change no class; the prefix `c.nop` changes only 10 compressed jumps (`wander` to `ok`). With `--cpus=1` each context took 8.1-15.8 s, divider 4096 23.9-29.9 s (`run_quanta` 3) |
+| 2026-11-15 | same, divider 1 | 7 phantom words per mask and the legal read `addi x5,x20,0` trap one word past the final jump (`stale_fetch`); the legal write `addi x20,x5,0` does not |
+| 2026-11-15 | same, divider 4096 with `run_quanta` 3 | 43 (mask 0) and 42 (mask 1) `mismatch_unexplained` after `tools/explain.py`: `c.slli` words reached the final jump in the cycle the run ended; `run_quanta` 4 removes them |
+| 2026-11-15 | `tools/contexts.py h4` (`results/h4.json`) | 60 traced cases (5 words, dividers 2, 3, 16, 17, 255, 256, without and with `c.nop` before W): of the quantum pulses while halted, 18 of 18 with a fetch pending and `mem_ready` 1 ended the halt, 0 of 6,643 with `mem_ready` 0 did; `mem_ready` changed value in 28,469 of 28,469 halted cycles with a fetch pending. 12 halts never ended, all at even dividers (2, 16, 256) without the prefix: `lui`/`auipc` with field 20 and the legal read `addi x5,x20,0`; with `c.nop` before W all 30 prefixed cases ended |
+| 2026-11-15 | `make contexts-check` | the json files and `docs/CONTEXTS.md` follow from the two csv files (no simulation) |
+
 ## Board test expectations (`make silicon`, `silicon/expected.json`)
 
 | Date (UTC) | Command | Result |

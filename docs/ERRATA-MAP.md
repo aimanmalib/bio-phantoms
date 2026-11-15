@@ -90,6 +90,8 @@ H6 (JAL with [19:15] in 16-19 pops no FIFO; the official check reports these wor
 
 H7 (the write side is clean), space c classes: `ok` 500, `phantom_push` 16, `phantom_quantum` 4.
 
+H4 (when a phantom quantum halt never ends) and the hit words in more contexts: docs/CONTEXTS.md (`tools/contexts.py`).
+
 ## Per sweep file
 
 | Input | Cases | `mismatch_unexplained` |
