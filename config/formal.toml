@@ -19,6 +19,12 @@ define = "FORMAL_BIO"
 mem_size_bytes_param = "MEM_SIZE_BYTES"
 # Generated witness summary (tracked).
 witnesses = "results/formal-find.json"
+# The errata predicate: clauses collected by tools/errata_map.py from the sweep
+# map, written by tools/formal.py as this SystemVerilog module (build/formal/).
+classes = "results/classes.json"
+errata_module = "bio_errata.sv"
+# Generated result of `make crosscheck` (tracked).
+crosscheck = "results/formal-clean.json"
 
 # Container settings.
 docker = "docker"
@@ -129,6 +135,16 @@ mechanism = "missing_pop"
 field = "rs1"
 expect = "read"
 doc = ""
+
+[clean]
+# bmc task: A1-A3 with the strobes the errata predicate permits excluded;
+# expected to pass to this depth (cycles from reset).
+depth = 25
+
+[cross]
+# cover task: one cover per predicate clause, reached only when that clause
+# alone permits a flagged strobe (the clause is needed).
+depth = 20
 
 [trace]
 # Signals exported per step for each witness (names inside the top module).

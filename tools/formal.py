@@ -10,6 +10,11 @@ SymbiYosys runs in the image from formal/Dockerfile:
   find  cover mode: one cover per phantom class (config/formal.toml [covers]);
         each reached cover gives the shortest instruction stream from reset.
   raw   bmc mode with A1-A3 asserted: expected to fail (the errata exist).
+  clean bmc mode with A1-A3 asserted outside the errata predicate, which is
+        generated from the sweep map (tools/formal_predicate.py): expected to
+        pass (`make crosscheck`, see tools/formal_cross.py).
+  cross cover mode: one cover per predicate clause, reached only when that
+        clause alone permits a flagged strobe.
 
 Each witness is exported to results/formal-find.json as the instruction word,
 the step it was reached in and a per-step trace of a few signals; the word is
@@ -32,7 +37,9 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "spec"))
+sys.path.insert(0, str(ROOT / "tools"))
 import bio_spec  # noqa: E402
+import formal_predicate  # noqa: E402
 
 # The spec mirror uses a package and packed structs: read with the slang plugin
 # of the same OSS CAD Suite; the core and the checker with Yosys' own frontend
@@ -76,7 +83,7 @@ def core_params(params: dict, mem_size: int) -> dict[str, int]:
 
 
 def sby_text(cfg: dict, params: dict[str, int], files: list[str]) -> str:
-    f, d = cfg["find"], cfg["define"]
+    f, d, c, x = cfg["find"], cfg["define"], cfg["clean"], cfg["cross"]
     regs = {"FIFO": min(bio_spec.FIFO_REGS), "QUANTUM": bio_spec.QUANTUM_REG, "EVENT": bio_spec.EVENT_WAIT_REG}
     defs = " ".join(f"-D {d}_{k}={v}" for k, v in regs.items())
     read = f"read -formal -sv -D {d} -D {d}_MEM_WAIT={f['mem_wait_max']} {defs}"
@@ -86,6 +93,8 @@ def sby_text(cfg: dict, params: dict[str, int], files: list[str]) -> str:
     return f"""[tasks]
 find
 raw
+clean
+cross
 
 [options]
 find: mode {f['mode']}
@@ -93,6 +102,10 @@ find: depth {f['depth']}
 raw: mode bmc
 raw: depth {f['raw_depth']}
 raw: expect fail
+clean: mode bmc
+clean: depth {c['depth']}
+cross: mode cover
+cross: depth {x['depth']}
 
 [engines]
 {f['engine']}
@@ -102,6 +115,8 @@ plugin -i slang
 read_slang {spec} --top bio_spec
 find: {read} {names}
 raw: {read} -D {d}_ASSERT {names}
+clean: {read} -D {d}_ERRATA -D {d}_CLEAN {names}
+cross: {read} -D {d}_ERRATA -D {d}_CROSS {names}
 {chparams}
 prep -top {cfg['core_module']}
 
@@ -135,7 +150,10 @@ def prepare(cfg: dict, work: Path) -> dict:
         shutil.copy(ROOT / s, work / Path(s).name)
     bp = json.loads((ROOT / "spec/bio_params.json").read_text())
     params = core_params(bp["params"], localparam(bdma, cfg["mem_size_bytes_param"]))
-    files = [Path(s).name for s in SPEC_SV] + [f"{cfg['regs_module']}.sv", cfg["core_source"]]
+    pred = json.loads((ROOT / cfg["classes"]).read_text())["formal_predicate"]
+    ecfg = tomllib.loads((ROOT / "config/errata.toml").read_text())
+    (work / cfg["errata_module"]).write_text(formal_predicate.sv_module(pred, ecfg))
+    files = [Path(s).name for s in SPEC_SV] + [cfg["errata_module"], f"{cfg['regs_module']}.sv", cfg["core_source"]]
     (work / "bio.sby").write_text(sby_text(cfg, params, files))
     return {"regs_lines": [first, last], "params": params}
 
@@ -177,13 +195,13 @@ STEP = re.compile(r"\bstep (\d+)")
 TRACE = re.compile(r"Writing trace to VCD file: (\S+)")
 
 
-def cover_label(loc: str) -> str:
+def cover_label(loc: str, prefix: str = COVER_PREFIX) -> str | None:
     """The label in a log line or location (`picorv32: fb_quantum_c`) without the prefix."""
-    m = re.search(rf"\b{COVER_PREFIX}(\w+)", loc)
-    return m.group(1) if m else loc
+    m = re.search(rf"\b{prefix}(\w+)", loc)
+    return m.group(1) if m else None
 
 
-def parse_cover_log(text: str) -> tuple[dict[str, dict], list[str]]:
+def parse_cover_log(text: str, prefix: str = COVER_PREFIX) -> tuple[dict[str, dict], list[str]]:
     """Map cover label -> {step, vcd} from the sby log; also return unreached labels.
 
     The engine prints "Reached cover statement in step N at picorv32: fb_x",
@@ -192,9 +210,11 @@ def parse_cover_log(text: str) -> tuple[dict[str, dict], list[str]]:
     reached, pending, unreached = {}, [], []
     for line in text.splitlines():
         if UNREACHED in line:
-            unreached.append(cover_label(line))
+            if (lab := cover_label(line, prefix)) is not None:
+                unreached.append(lab)
         elif REACHED in line and (m := STEP.search(line)):
-            pending.append((cover_label(line), int(m.group(1))))
+            if (lab := cover_label(line, prefix)) is not None:
+                pending.append((lab, int(m.group(1))))
         elif (m := TRACE.search(line)) and pending:
             for label, step in pending:
                 reached.setdefault(label, {"step": step, "vcd": m.group(1)})
@@ -302,7 +322,7 @@ def witnesses(cfg: dict, work: Path, log: str) -> dict:
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--prepare-only", action="store_true", help="write build/formal and stop")
-    ap.add_argument("--task", choices=["find", "raw", "both"], default="both")
+    ap.add_argument("--task", choices=["find", "raw", "both", "crosscheck"], default="both")
     args = ap.parse_args(argv)
     cfg = load_cfg()
     work = ROOT / cfg["work_dir"]
@@ -312,6 +332,9 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     tag = image_tag(cfg)
     ensure_image(cfg, tag)
+    if args.task == "crosscheck":
+        import formal_cross
+        return formal_cross.run(cfg, tag, work)
     result = {"generated_by": "make formal-find (tools/formal.py)", "image": cfg["image"]["oss_cad_suite_date"],
               "depth": cfg["find"]["depth"], "regs_lines": meta["regs_lines"]}
     rc = 0

@@ -24,7 +24,7 @@ that are not register numbers still reach the register file and trigger FIFO rea
 |---|---|
 | `config/` | pinned upstream commits and hashes, tool settings |
 | `spec/` | executable specification: instruction decoding and the side effects the BIO register table permits (`bio_spec.py`); core parameters read from the RTL (`make params`) |
-| `formal/` | SystemVerilog mirror of the specification (`bio_spec.sv`, with a package generated from `spec/`), compared with the Python version on random words (`make spec-sv`) |
+| `formal/` | SystemVerilog mirror of the specification (`bio_spec.sv`, with a package generated from `spec/`), compared with the Python version on random words (`make spec-sv`); the bounded formal check of the core (`make formal-find`, `make crosscheck`, see `formal/README.md`) |
 | `sweep/` | batch driver that runs many instruction words through the RTL in one Verilator process, with read-only probes chosen by `sweep.vlt` (`tools/sweep.py`, `make sweep-check`) |
 | `results/` | finished sweep files (`sweep-<space>-<context>.csv.gz`) and `classes.json`, which `make errata-map` builds with `tools/explain.py` and renders as `docs/ERRATA-MAP.md` |
 | `repro/` | replay vectors for the known cases and the generated result table (`make repro`) |

@@ -1,6 +1,6 @@
 --- a/rtl/picorv32.v
 +++ b/rtl/picorv32.v
-@@ -2252,6 +2252,105 @@
+@@ -2252,6 +2252,125 @@
  		end
  	end
  `endif
@@ -41,13 +41,13 @@
 +	end
 +
 +	wire [31:0] fb_dec_reads, fb_dec_writes, fb_exe_writes;
-+	wire        fb_dec_len4, fb_dec_legal;
++	wire        fb_dec_len4, fb_dec_legal, fb_exe_legal;
 +	bio_spec fb_dec (.word(fb_insn), .event_mask(32'd0), .events(32'd0),
 +		.len4(fb_dec_len4), .legal(fb_dec_legal), .reads(fb_dec_reads), .writes(fb_dec_writes),
 +		.trap(), .pops(), .pushes(), .quantum_halt(), .event_wait(), .io_writes(),
 +		.undefined_reads(), .ignored_writes());
 +	bio_spec fb_exe (.word(fb_exec), .event_mask(32'd0), .events(32'd0),
-+		.len4(), .legal(), .reads(), .writes(fb_exe_writes),
++		.len4(), .legal(fb_exe_legal), .reads(), .writes(fb_exe_writes),
 +		.trap(), .pops(), .pushes(), .quantum_halt(), .event_wait(), .io_writes(),
 +		.undefined_reads(), .ignored_writes());
 +
@@ -102,6 +102,26 @@
 +				&& |(fb_dec_reads[FB_FIFO +: 4] & ~regfifo_rd));
 +		end
 +	end
++`ifdef FORMAL_BIO_ERRATA
++	// The errata predicate generated from the sweep map (tools/formal.py
++	// writes bio_errata.sv from results/classes.json): the strobes it permits
++	// for the decoded word.
++	wire [3:0] fb_err_fifo;
++	wire       fb_err_quantum, fb_err_event;
++	bio_errata fb_err (.en(resetn && fb_valid), .word(fb_insn), .legal(fb_dec_legal),
++		.exec(fb_exec), .exec_legal(fb_exe_legal), .a1_bad(fb_a1_bad), .a2_bad(fb_a2_bad), .a3_bad(fb_a3_bad),
++		.fifo(fb_err_fifo), .quantum(fb_err_quantum), .event_wait(fb_err_event));
++`ifdef FORMAL_BIO_CLEAN
++	// clean: A1-A3 with the strobes the predicate permits excluded.
++	always @* begin
++		if (resetn && fb_valid) begin
++			fb_c1: assert ((fb_a1_bad & ~fb_err_fifo) == 0);
++			fb_c2: assert (!fb_a2_bad || fb_err_quantum);
++			fb_c3: assert (!fb_a3_bad || fb_err_event);
++		end
++	end
++`endif
++`endif
 +`endif
  endmodule
  
