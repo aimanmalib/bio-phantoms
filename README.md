@@ -28,7 +28,7 @@ that are not register numbers still reach the register file and trigger FIFO rea
 | `sweep/` | batch driver that runs many instruction words through the RTL in one Verilator process, with read-only probes chosen by `sweep.vlt` (`tools/sweep.py`, `make sweep-check`) |
 | `results/` | finished sweep files (`sweep-<space>-<context>.csv.gz`) and `classes.json`, which `make errata-map` builds with `tools/explain.py` and renders as `docs/ERRATA-MAP.md` |
 | `repro/` | replay vectors for the known cases and the generated result table (`make repro`) |
-| `silicon/` | board replay kit: `gen.py` builds the test programs (`bins/`) from `config/silicon.toml` and records what the RTL reads from FIFO0 for each one (`expected.json`, `make silicon`) |
+| `silicon/` | board replay kit: `gen.py` builds the test programs (`bins/`) from `config/silicon.toml` and records what the RTL reads from FIFO0 for each one (`expected.json`, `make silicon`); `replay.py` (Python and pyserial only, started by `run.bat` or `run.sh`) runs them on a stock Dabao through the console's `bio` commands and writes `results/`; tested against a fake console (`tests/fake_console.py`) |
 | `demo/stuck/` | a plain C program that the official toolchain accepts and that stops the core (`make demo`) |
 | `tools/` | helper scripts (`fetch-upstream.sh`, `repro.py`, `demo_stuck.py`, `issue_draft.py` for the upstream issue text, `spec_sv.py` for the mirror check, documentation lint) |
 | `tests/` | unit tests (`make check`) |
