@@ -88,6 +88,14 @@ explains all of them (next section), so the M2 target of 0 is met.
 | 2026-11-15 | `make errata-map` (after `make crosscheck` found classes that hid a halt, ADR 0009) | 1,310,224 cases, 0 `mismatch_unexplained`. A quantum halt the probe saw for a word with a field of 20 that does not ask for it is now named in every class: 45,325 `trap` cases (illegal words that halt, then trap) become `phantom_quantum+trap`, 2,123 `wander` cases (`jal`/`jalr` that halt, then jump) `phantom_quantum+wander`, 141 `ok` and `phantom_event` cases (133 of them with a permitted event wait) gain `phantom_quantum`. Field 20 halts for a quantum: 61,816 cases. `fence` writes rd: 20 cases (16 `phantom_push`, 4 `phantom_quantum`). H5: 72,475 illegal-word cases with a BIO field trap with no effect seen, 45,325 halt before the trap; H7: space c 520 cases, 500 `ok`, 16 `phantom_push`, 4 `phantom_quantum` |
 | 2026-11-15 | `make errata-map` (`formal_predicate` in `results/classes.json`) | 329,790 phantom rows give 194 clauses (field x word kind x group; 22 for legal words, 172 for illegal ones); 15,766 rows with two candidate fields are covered by a clause from another row (0 widened); 2,015 rows have no candidate field (repeated pops and pops during a halt, where the word reads the FIFO); 331 rows are attributed to the word a jump landed on, where the core stayed stalled without a trap |
 
+## M5. Upstream scan (`make upstream-scan`, `docs/UPSTREAM-SCAN.md`)
+
+| Date (UTC) | Command | Result |
+|---|---|---|
+| 2026-11-15 | `make upstream-scan` (`results/upstream-scan.json`) | 85 `bio_code!`/`bio_code_aligned!` programs at the pinned commits (7 in bio-sim `sw/`, 78 in xous-core); 82 assembled and scanned, 3 not assembled (all in `libs/bio-lib/src/qspi_to_8080.rs`, a file no `mod` line builds); 3,857 instruction items checked; 11 words reported in 9 programs, all `phantom-rs1-event` (`lui` with bits [19:15] = 30); 0 BUG 1 or BUG 2 words; 34 instruction words with an absolute address in 4 programs, none of them reported |
+| 2026-11-15 | same (event mask) | 8 of the 9 programs never write x27; the ninth (dc34-console `lightgenes`, 3 words) writes it once, with 0 (`set_event_mask(0)`) |
+| 2026-11-15 | `time make upstream-scan-check` | 34.3 s on the host (toolchain image present, sources fetched) |
+
 ## M3. Formal check (`make formal-find`, `results/formal-find.json`)
 
 | Date (UTC) | Command | Result |
