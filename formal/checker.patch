@@ -1,0 +1,108 @@
+--- a/rtl/picorv32.v
++++ b/rtl/picorv32.v
+@@ -2252,6 +2252,105 @@
+ 		end
+ 	end
+ `endif
++`ifdef FORMAL_BIO
++	// bio-phantoms checker (formal/checker.patch): assertions, assumptions and
++	// covers only; nothing above this block changes. The environment matches
++	// the core instance in bio_bdma.sv: PCPI and IRQ inputs are tied to 0
++	// there. Every other input (mem_rdata, FIFO data, GPIO pins, events,
++	// core_id, clk_count) is left free. The clock gate (stall) is outside
++	// this module, so the properties are about the effect strobes only.
++`ifndef FORMAL_BIO_MEM_WAIT
++	`define FORMAL_BIO_MEM_WAIT 2
++`endif
++	reg        fb_valid = 0;   // an instruction has been decoded since reset
++	reg [31:0] fb_insn;        // word the decoder took (raw, 16 or 32 bits)
++	reg [31:0] fb_exec;        // word of the instruction that passed ld_rs1
++	reg [ 7:0] fb_wait = 0;    // cycles the current memory request has waited
++	reg        fb_rd_prev = 0; // a FIFO read strobe in the previous cycle ...
++	reg [ 3:0] fb_rd_last = 0; // ... on these FIFOs
++	reg        fb_new = 0;     // the decoder took a word in the previous cycle
++
++	always @(posedge clk) begin
++		fb_new <= 0;
++		if (!resetn) begin
++			fb_valid <= 0;
++		end else begin
++			if (mem_do_rinst && mem_done) begin
++				fb_insn <= mem_rdata_latched;
++				fb_valid <= 1;
++				fb_new <= 1;
++			end
++			if (cpu_state == cpu_state_ld_rs1)
++				fb_exec <= fb_insn;
++		end
++		fb_wait <= (mem_valid && !mem_ready) ? fb_wait + 1 : 0;
++		fb_rd_prev <= |regfifo_rd;
++		fb_rd_last <= regfifo_rd;
++	end
++
++	wire [31:0] fb_dec_reads, fb_dec_writes, fb_exe_writes;
++	wire        fb_dec_len4, fb_dec_legal;
++	bio_spec fb_dec (.word(fb_insn), .event_mask(32'd0), .events(32'd0),
++		.len4(fb_dec_len4), .legal(fb_dec_legal), .reads(fb_dec_reads), .writes(fb_dec_writes),
++		.trap(), .pops(), .pushes(), .quantum_halt(), .event_wait(), .io_writes(),
++		.undefined_reads(), .ignored_writes());
++	bio_spec fb_exe (.word(fb_exec), .event_mask(32'd0), .events(32'd0),
++		.len4(), .legal(), .reads(), .writes(fb_exe_writes),
++		.trap(), .pops(), .pushes(), .quantum_halt(), .event_wait(), .io_writes(),
++		.undefined_reads(), .ignored_writes());
++
++	localparam integer FB_FIFO  = `FORMAL_BIO_FIFO;      // from spec/bio_spec.py
++	localparam integer FB_QUANT = `FORMAL_BIO_QUANTUM;   // (tools/formal.py -D)
++	localparam integer FB_EVENT = `FORMAL_BIO_EVENT;
++
++	// A1: a FIFO read strobe only for an architectural read of x16+i.
++	wire [3:0] fb_a1_bad = regfifo_rd & ~fb_dec_reads[FB_FIFO +: 4];
++	// A2: the quantum halt only for a read or write of x20 (decoded word, or
++	// the write-back of the instruction that executed).
++	wire fb_a2_bad = quanta_halt && !fb_dec_reads[FB_QUANT] && !fb_dec_writes[FB_QUANT]
++		&& !fb_exe_writes[FB_QUANT];
++	// A3: the event wait only for an architectural read of x30.
++	wire fb_a3_bad = stalling_for_event && !fb_dec_reads[FB_EVENT];
++
++	wire [4:0] fb_f1 = fb_insn[19:15];
++	wire [4:0] fb_f2 = fb_insn[24:20];
++	wire       fb_u  = fb_dec_len4 && (fb_insn[6:0] == 7'b0110111 || fb_insn[6:0] == 7'b0010111);
++	wire       fb_rs1_fifo = fb_f1[4:2] == 3'b100;
++	wire       fb_rs2_fifo = fb_f2[4:2] == 3'b100;
++
++	always @* begin
++		if ($initstate) assume (!resetn);
++		else            assume (resetn);
++		assume (!pcpi_wr && !pcpi_wait && !pcpi_ready && irq == 0);
++		assume (fb_wait < `FORMAL_BIO_MEM_WAIT);
++		if (resetn && fb_valid) begin
++`ifdef FORMAL_BIO_ASSERT
++			fb_a1: assert (fb_a1_bad == 0);
++			fb_a2: assert (!fb_a2_bad);
++			fb_a3: assert (!fb_a3_bad);
++`endif
++			// One cover per phantom class: the shortest stream that shows it.
++			// Covers that are not about U-type or compressed words ask for a
++			// legal word, so the witness is an instruction a toolchain emits.
++			fb_fifo_rs1_u:    cover (|fb_a1_bad && fb_u && fb_rs1_fifo);           // BUG 1
++			fb_fifo_rs1:      cover (fb_dec_legal && |fb_a1_bad && !fb_u && fb_rs1_fifo && fb_dec_len4);
++			fb_fifo_rs2:      cover (fb_dec_legal && |fb_a1_bad && fb_rs2_fifo && !fb_rs1_fifo && fb_dec_len4);
++			fb_quantum_rs2:   cover (fb_a2_bad && fb_dec_len4 && fb_f2 == FB_QUANT && fb_f1 != FB_QUANT); // BUG 2
++			fb_quantum_rs1_u: cover (fb_a2_bad && fb_u && fb_f1 == FB_QUANT);
++			fb_quantum_rs1:   cover (fb_dec_legal && fb_a2_bad && !fb_u && fb_dec_len4 && fb_f1 == FB_QUANT);
++			fb_quantum_c:     cover (fb_a2_bad && !fb_dec_len4);
++			fb_event_rs1_u:   cover (fb_a3_bad && fb_u && fb_f1 == FB_EVENT);
++			fb_event_rs1:     cover (fb_dec_legal && fb_a3_bad && !fb_u && fb_dec_len4 && fb_f1 == FB_EVENT);
++			fb_event_rs2:     cover (fb_dec_legal && fb_a3_bad && fb_dec_len4 && fb_f2 == FB_EVENT && fb_f1 != FB_EVENT);
++			// A5 (one pop per read): a strobe held into a second cycle of the
++			// same instruction, and a read of x16+i that passes ld_rs1 with
++			// no strobe.
++			fb_pop_repeated:  cover (fb_dec_legal && |(regfifo_rd & fb_rd_last) && !fb_new);
++			fb_pop_missing:   cover (cpu_state == cpu_state_ld_rs1 && fb_dec_len4
++				&& |(fb_dec_reads[FB_FIFO +: 4] & ~regfifo_rd));
++		end
++	end
++`endif
+ endmodule
+ 
+ `ifdef ALLOW_UNUSED_LINT

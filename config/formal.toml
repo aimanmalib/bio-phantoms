@@ -1,0 +1,135 @@
+# Settings for tools/formal.py (`make formal-find`): the bounded formal check of
+# the BIO core (PRD section "formal"). The RTL is fetched by `make fetch`, never
+# copied into this repository.
+
+work_dir = "build/formal"
+upstream_dir = "build/upstream/bio_sim"
+# Register-file module cut out of bio_bdma.sv (file hash checked against
+# config/upstream.toml [rtl_sha256] first).
+regs_source = "rtl/bio_bdma.sv"
+regs_module = "picorv32_regs_bio"
+core_source = "rtl/picorv32.v"
+core_module = "picorv32"
+# Assertions added to the core copy; the patch only adds lines inside
+# `ifdef FORMAL_BIO.
+checker_patch = "formal/checker.patch"
+define = "FORMAL_BIO"
+# Core parameters come from spec/bio_params.json; these two are expressions
+# there and are resolved from these localparams of bio_bdma.sv.
+mem_size_bytes_param = "MEM_SIZE_BYTES"
+# Generated witness summary (tracked).
+witnesses = "results/formal-find.json"
+
+# Container settings.
+docker = "docker"
+cpus = "1"
+timeout_s = 2700
+
+[image]
+tag = "bio-phantoms-formal"
+base_image = "ubuntu@sha256:2198e4c65076e9cb0b3d695219df667c0e3b0072da64ca3c2648aca17dcecaf5"
+# OSS CAD Suite nightly, pinned by date and the sha256 GitHub reports for the asset.
+oss_cad_suite_date = "2026-11-12"
+oss_cad_suite_url = "https://github.com/YosysHQ/oss-cad-suite-build/releases/download/2026-11-12/oss-cad-suite-linux-x64-20261112.tgz"
+oss_cad_suite_sha256 = "346499255e3e5e6e9bf67e1d378a4e6bc249abd3de3b0caf5b57604bc8ba1752"
+
+[find]
+# sby task: cover mode, one cover per phantom class, shortest witness first.
+mode = "cover"
+depth = 20
+engine = "smtbmc boolector"
+# The memory interface answers within this many cycles (assumption).
+mem_wait_max = 2
+# Depth of the raw task (A1-A3 asserted, expected to fail).
+raw_depth = 12
+
+# One cover statement per phantom class in formal/checker.patch (label
+# without the fb_ prefix). For each witness the tool checks with
+# spec/bio_spec.py that the field named here holds a register the word does
+# not read (`unread`), or one it does read (`read`, the A5 covers).
+# `group` names the register set from spec/bio_spec.py (fifo x16-x19,
+# quantum x20, event x30); `field` = rs1, rs2, c_shamt or any.
+# `mechanism` is the key in config/errata.toml; `doc` names the erratum;
+# `legal = true` when the cover asks for a legal word (fb_dec_legal).
+[covers.fifo_rs1_u]
+group = "fifo"
+mechanism = "fifo_field"
+field = "rs1"
+expect = "unread"
+doc = "BUG 1"
+[covers.fifo_rs1]
+group = "fifo"
+mechanism = "fifo_field"
+field = "rs1"
+expect = "unread"
+doc = ""
+legal = true
+[covers.fifo_rs2]
+group = "fifo"
+mechanism = "fifo_field"
+field = "rs2"
+expect = "unread"
+doc = ""
+legal = true
+[covers.quantum_rs2]
+group = "quantum"
+mechanism = "quantum_field"
+field = "rs2"
+expect = "unread"
+doc = "BUG 2"
+[covers.quantum_rs1_u]
+group = "quantum"
+mechanism = "quantum_field"
+field = "rs1"
+expect = "unread"
+doc = "H1"
+[covers.quantum_rs1]
+group = "quantum"
+mechanism = "quantum_field"
+field = "rs1"
+expect = "unread"
+doc = ""
+legal = true
+[covers.quantum_c]
+group = "quantum"
+mechanism = "quantum_field"
+field = "c_shamt"
+expect = "unread"
+doc = "H3"
+[covers.event_rs1_u]
+group = "event"
+mechanism = "event_field"
+field = "rs1"
+expect = "unread"
+doc = "H2"
+[covers.event_rs1]
+group = "event"
+mechanism = "event_field"
+field = "rs1"
+expect = "unread"
+doc = ""
+legal = true
+[covers.event_rs2]
+group = "event"
+mechanism = "event_field"
+field = "rs2"
+expect = "unread"
+doc = ""
+legal = true
+[covers.pop_repeated]
+group = "fifo"
+mechanism = "repeated_pop"
+field = "any"
+expect = "read"
+doc = ""
+legal = true
+[covers.pop_missing]
+group = "fifo"
+mechanism = "missing_pop"
+field = "rs1"
+expect = "read"
+doc = ""
+
+[trace]
+# Signals exported per step for each witness (names inside the top module).
+signals = ["cpu_state", "fb_insn", "regfifo_rd", "quanta_halt", "stalling_for_event", "mem_valid", "mem_ready"]

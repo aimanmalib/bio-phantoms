@@ -19,6 +19,9 @@
 #   make check-against-sweep  M4: the patched post-link check against every sweep word;
 #                          rewrites results/checker.json (fails on a false negative)
 #   make check-against-sweep-check  the same, exit 1 when results/checker.json is stale
+#   make formal-find  bounded formal check of the core (formal/): one cover per phantom
+#                     class, witnesses to results/formal-find.json (image from
+#                     formal/Dockerfile; needs make fetch)
 #   make spec-sv-gen  regenerate formal/bio_spec_pkg.sv after spec/ changes
 #   make params       re-read the core parameters from the fetched RTL into
 #                     spec/bio_params.json (needs make fetch)
@@ -33,7 +36,7 @@ PYTHON      ?= python3
 IMAGE_BUILD ?= docker build
 BUILD_DIR   ?= build
 
-.PHONY: check test lint repro repro-quick sweep-check errata-map errata-map-check upstream-test check-against-sweep check-against-sweep-check spec-sv spec-sv-gen demo issue-draft params fetch
+.PHONY: check test lint repro repro-quick sweep-check errata-map errata-map-check upstream-test check-against-sweep check-against-sweep-check spec-sv spec-sv-gen formal-find demo issue-draft params fetch
 
 check: test lint spec-sv sweep-check repro-quick upstream-test check-against-sweep-check
 
@@ -69,6 +72,9 @@ check-against-sweep:
 
 check-against-sweep-check:
 	$(PYTHON) upstream/check_against_sweep.py --check
+
+formal-find:
+	IMAGE_BUILD='$(IMAGE_BUILD)' $(PYTHON) tools/formal.py
 
 spec-sv-gen:
 	$(PYTHON) tools/spec_sv.py gen
