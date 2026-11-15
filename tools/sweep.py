@@ -59,8 +59,10 @@ def length(word: int) -> int:
 def layout(mask: bool, cfg: dict) -> list[int]:
     """The words before W: setup, the mask word, the own-FIFO sentinels, the first stamp."""
     p = cfg["program"]
+    # fill_own names x16; the core's own FIFO k is x(16 + k).
+    fill = p["fill_own"] + (cfg["sim"]["core"] << 7)
     return [p["setup"], p["mask_on"] if mask else p["mask_off"],
-            *[p["fill_own"] | v << 20 for v in own_sentinels(cfg)], p["stamp"]]
+            *[fill | v << 20 for v in own_sentinels(cfg)], p["stamp"]]
 
 
 def own_sentinels(cfg: dict) -> list[int]:
@@ -77,21 +79,37 @@ def prefill(cfg: dict) -> int:
     return n.pop()
 
 
+def prefix(cfg: dict) -> list[int]:
+    """Halfwords run between the first stamp and W (`program.prefix`, empty by default)."""
+    return list(cfg["program"].get("prefix", []))
+
+
+def slot(cfg: dict) -> int:
+    """Bytes between the first stamp and the second: W and its pad, with the prefix when there is one."""
+    return 4 if not prefix(cfg) else 8
+
+
 def w_pc(cfg: dict) -> int:
     """Byte address of W."""
-    return 4 * len(layout(False, cfg))
+    return 4 * len(layout(False, cfg)) + 2 * len(prefix(cfg))
 
 
 def spin_pc(cfg: dict) -> int:
-    """Byte address of the final jump: W (one word with its pad) and the second stamp follow."""
-    return w_pc(cfg) + 8
+    """Byte address of the final jump: the slot and the second stamp follow the layout."""
+    return 4 * len(layout(False, cfg)) + slot(cfg) + 4
 
 
 def program(word: int, mask: bool, cfg: dict) -> list[int]:
-    """The 32-bit memory words of one case (see the module docstring)."""
+    """The 32-bit memory words of one case (see the module docstring).
+
+    The slot holds the prefix, W, then `pad16` halfwords up to its size."""
     p = cfg["program"]
-    w = word if length(word) == 4 else (p["pad16"] << 16) | word
-    return layout(mask, cfg) + [w, p["stamp"], p["spin"]]
+    halves = prefix(cfg) + ([word & 0xFFFF, word >> 16] if length(word) == 4 else [word])
+    halves += [p["pad16"]] * (slot(cfg) // 2 - len(halves))
+    if len(halves) * 2 != slot(cfg):
+        raise ValueError("config: the prefix and W do not fit the slot")
+    packed = [halves[i] | halves[i + 1] << 16 for i in range(0, len(halves), 2)]
+    return layout(mask, cfg) + packed + [p["stamp"], p["spin"]]
 
 
 def space_words(name: str, cfg: dict):
@@ -166,8 +184,8 @@ def docker(cfg: dict, obj: Path) -> list[str]:
 def params(cfg: dict) -> list[str]:
     s = cfg["sim"]
     keys = ("fclk_mhz", "core", "reset_pclk", "run_cycles", "release_cycles", "settle_cycles",
-            "event_release")
-    out = [f"param {k} {int(s[k]) if isinstance(s[k], bool) else s[k]}" for k in keys]
+            "event_release", "trace_cycles")
+    out = [f"param {k} {int(s[k]) if isinstance(s[k], bool) else s[k]}" for k in keys if k in s]
     out += [f"param restart {int(s['restart'])}", f"param fresh_model {int(s['fresh_model'])}",
             f"param spin_pc {spin_pc(cfg)}"]
     out.append(f"param prefill {prefill(cfg)}")
@@ -175,10 +193,12 @@ def params(cfg: dict) -> list[str]:
     return out
 
 
-def simulate(cfg: dict, cases: list[tuple[str, int, str]], sink, budget: float | None = None) -> int:
+def simulate(cfg: dict, cases: list[tuple[str, int, str]], sink, budget: float | None = None,
+             trace=None) -> int:
     """Run (id, word, ctx) cases in one container; `sink(header, row)` gets each raw row.
 
-    Stops feeding new cases after `budget` seconds. Returns the number run."""
+    `trace(fields)` gets the trace lines (`sim.trace_cycles`). Stops feeding new
+    cases after `budget` seconds. Returns the number run."""
     exe = build(cfg)
     proc = subprocess.Popen(docker(cfg, exe.parent) + ["--entrypoint", "/obj/sweep_sim", image()],
                             stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True, bufsize=1)
@@ -200,6 +220,8 @@ def simulate(cfg: dict, cases: list[tuple[str, int, str]], sink, budget: float |
                     raise SystemExit(f"sweep: driver stopped at case {cid}")
                 if line.startswith(cid + ","):
                     break
+                if trace and line.startswith("trace,"):
+                    trace(line.rstrip("\n").split(",")[1:])
             sink(header, line.rstrip("\n").split(","))
             done += 1
     finally:
@@ -329,20 +351,24 @@ def check(cfg: dict) -> int:
     return 1 if fails else 0
 
 
-def run(cfg: dict, space: str, ctx: str, limit: int | None) -> int:
-    work = ROOT / cfg["work_dir"]
-    work.mkdir(parents=True, exist_ok=True)
-    part = work / f"{space}-{ctx}.csv"
-    words = controls(cfg) + [w for w in space_words(space, cfg) if w not in controls(cfg)]
-    rows: dict[str, list[str]] = {}
-    header = None
-    if part.exists():  # --resume: keep complete rows only
-        lines = list(csv.reader(part.open()))
-        header = lines[0] if lines else None
-        rows = {v[0]: v for v in lines[1:] if header and len(v) == len(header)}
-    todo = [(case_id(w, ctx), w, ctx) for w in words if case_id(w, ctx) not in rows]
-    if limit is not None:
-        todo = todo[:limit]
+def read_part(part: Path) -> tuple[list[str] | None, dict[str, list[str]]]:
+    """(header, complete rows by id) of a partial run file; empty when it does not exist."""
+    if not part.exists():
+        return None, {}
+    lines = list(csv.reader(part.open()))
+    header = lines[0] if lines else None
+    return header, {v[0]: v for v in lines[1:] if header and len(v) == len(header)}
+
+
+def run_part(cfg: dict, part: Path, todo: list[tuple[str, int, str]], budget: float | None = None):
+    """Run the cases of `todo` not yet in `part` (--resume) and append them to it.
+
+    Returns (cases run, wall seconds, header, rows by id)."""
+    part.parent.mkdir(parents=True, exist_ok=True)
+    header, rows = read_part(part)
+    todo = [t for t in todo if t[0] not in rows]
+    if not todo:
+        return 0, 0.0, header, rows
     with part.open("w", newline="") as f:
         out = csv.writer(f)
         if header:
@@ -358,8 +384,18 @@ def run(cfg: dict, space: str, ctx: str, limit: int | None) -> int:
             f.flush()
             rows[v[0]] = v
         t0 = time.monotonic()
-        n = simulate(cfg, todo, sink, budget=cfg["chunk_seconds"]) if todo else 0
-    wall = time.monotonic() - t0 if todo else 0.0
+        n = simulate(cfg, todo, sink, budget=budget)
+    return n, time.monotonic() - t0, header, rows
+
+
+def run(cfg: dict, space: str, ctx: str, limit: int | None) -> int:
+    part = ROOT / cfg["work_dir"] / f"{space}-{ctx}.csv"
+    words = controls(cfg) + [w for w in space_words(space, cfg) if w not in controls(cfg)]
+    _h, done = read_part(part)
+    todo = [(case_id(w, ctx), w, ctx) for w in words if case_id(w, ctx) not in done]
+    if limit is not None:
+        todo = todo[:limit]
+    n, wall, header, rows = run_part(cfg, part, todo, budget=cfg["chunk_seconds"])
     left = sum(1 for w in words if case_id(w, ctx) not in rows)
     rate = f" ({n / wall:.1f} cases/s)" if n and wall else ""
     print(f"sweep: {space}/{ctx}: ran {n} cases in {wall:.1f} s{rate}; {len(rows)} done, {left} left")

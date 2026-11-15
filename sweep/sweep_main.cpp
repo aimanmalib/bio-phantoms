@@ -18,6 +18,10 @@
 //   traps, or run_cycles pass; if not finished, writes sfr_event_set and runs
 //   release_cycles more; then reads sfr_dbg, sfr_flevel and drains every FIFO.
 // Output (stdout): a header, then one row per case; see COLUMNS below.
+// With `param trace_cycles N` (N > 0) the driver also prints, before the row,
+// one line per fclk cycle for the first N cycles of the run:
+//   trace,<id>,<cycle>,<pc>,<quanta_halt>,<penable>,<quantum>,<stall>,<mem_valid>,<mem_ready>,<mem_la_read>
+// (bits of the case's core). It is the waveform used to explain a verdict.
 // The columns up to `fifo3` are what a host can read over APB (the verdict);
 // the `wb_` columns count probe cycles during the run (the explanation).
 
@@ -56,6 +60,7 @@ static uint64_t num(const std::string& s) { return std::stoull(s, nullptr, 0); }
 struct Params {
     double fclk_mhz = 700.0;
     int core = 0, reset_pclk = 16, settle_cycles = 4, prefill = 2, restart = 0, fresh_model = 0;
+    uint64_t trace_cycles = 0;
     uint64_t run_cycles = 3000, release_cycles = 3000;
     uint32_t spin_pc = 0, event_release = 0xFFFFFF;
     static const int MAX_FILL = 8;
@@ -74,6 +79,7 @@ struct Params {
         else if (k == "fresh_model") fresh_model = (int)num(v);
         else if (k == "run_cycles") run_cycles = num(v);
         else if (k == "release_cycles") release_cycles = num(v);
+        else if (k == "trace_cycles") trace_cycles = num(v);
         else if (k == "spin_pc") spin_pc = (uint32_t)num(v);
         else if (k == "event_release") event_release = (uint32_t)num(v);
         else if (k.rfind("sentinel", 0) == 0) {  // sentinel<fifo>_<slot>
@@ -108,6 +114,7 @@ public:
         // reset; a new model starts every case from the same power-on state.
         if (p_.fresh_model && cases_ > 0) { dut->final(); delete dut; build(); }
         ++cases_;
+        id_ = id;
         return run_one(id, config, qdiv, words);
     }
 
@@ -186,6 +193,7 @@ private:
     Params p_;
     VerilatedContext* ctx_;
     uint64_t cases_ = 0;
+    std::string id_;  // the case being run (trace lines)
     int pclk_div_;
     uint64_t half_ = 0;
     Bus sfr_{}, imem_[4]{};
@@ -227,6 +235,15 @@ private:
     void write(Bus& b, uint32_t a, uint32_t d) { xact(b, a, d, true); }
     uint32_t read(Bus& b, uint32_t a) { return xact(b, a, 0, false); }
 
+    void trace(uint64_t cycle) {
+        const int k = p_.core;
+        std::cout << "trace," << id_ << "," << cycle << "," << PROBE(dbg_pc)[k];
+        for (uint32_t v : {(uint32_t)PROBE(quanta_halt), (uint32_t)PROBE(penable), (uint32_t)PROBE(quantum),
+                           (uint32_t)PROBE(stall), (uint32_t)PROBE(mem_valid), (uint32_t)PROBE(mem_ready),
+                           (uint32_t)PROBE(mem_la_read)})
+            std::cout << "," << ((v >> k) & 1u);
+        std::cout << "\n";
+    }
     // Run up to n fclk cycles. Returns 1 when the PC settled on spin_pc,
     // 2 on a trap, 0 when n cycles passed.
     int run(uint64_t n, Counts& c, uint64_t& cycles) {
@@ -236,6 +253,7 @@ private:
         for (uint64_t i = 0; i < n; ++i) {
             half_step(); half_step(); ++cycles;
             const uint8_t stalled = (PROBE(stall) >> k) & 1;
+            if (cycles <= p_.trace_cycles) trace(cycles);
             for (int f = 0; f < FIFOS; ++f) {
                 c.rd[f] += ((PROBE(mach_regfifo_rd)[k] >> f) & 1) & !stalled;
                 c.wr[f] += ((PROBE(mach_regfifo_wr)[k] >> f) & 1) & !stalled;
