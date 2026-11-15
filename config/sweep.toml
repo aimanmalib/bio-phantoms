@@ -115,8 +115,9 @@ field = 30
 contexts = ["m0q255"]
 [space.c]   # rd 0-31 for the write side, other fields fixed
 kind = "rd32"
-# addi rd,x0,0 / lui rd,0 / add rd,x0,x0 / c.li-free 32-bit forms
-bases = [0x00000013, 0x00000037, 0x00000033]
+# addi rd,x0,0 / lui rd,0 / add rd,x0,x0 / c.li-free 32-bit forms; fence with
+# rd 0-31 (the spec ignores rd; the core writes it: found by `make crosscheck`)
+bases = [0x00000013, 0x00000037, 0x00000033, 0x0000000f]
 
 # Known cases (repro/cases.toml words) run through the sweep driver by
 # `make sweep-check`; each must give the class listed. `ctx` names a context.

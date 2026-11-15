@@ -1,6 +1,6 @@
 {
  "false_negatives": [],
- "false_positive_words": 138200,
+ "false_positive_words": 94518,
  "false_positives": [
   {
    "classes": [
@@ -14,35 +14,7 @@
    "kinds": [
     "rejected"
    ],
-   "words": 93312
-  },
-  {
-   "classes": [
-    "trap"
-   ],
-   "examples": [
-    "0xa0287 illegal",
-    "0xa028b illegal",
-    "0xa029b illegal"
-   ],
-   "kinds": [
-    "phantom-rs1-quantum"
-   ],
-   "words": 18070
-  },
-  {
-   "classes": [
-    "trap"
-   ],
-   "examples": [
-    "0x1400287 illegal",
-    "0x140028b illegal",
-    "0x140029b illegal"
-   ],
-   "kinds": [
-    "phantom-rs2-quantum"
-   ],
-   "words": 15340
+   "words": 86528
   },
   {
    "classes": [
@@ -63,20 +35,6 @@
     "trap"
    ],
    "examples": [
-    "0x14002f3 illegal",
-    "0x140128f illegal",
-    "0x14012e7 illegal"
-   ],
-   "kinds": [
-    "BUG2 phantom-rs2"
-   ],
-   "words": 2730
-  },
-  {
-   "classes": [
-    "trap"
-   ],
-   "examples": [
     "0x1003283 illegal",
     "0x1006283 illegal",
     "0x1007283 illegal"
@@ -88,7 +46,7 @@
   },
   {
    "classes": [
-    "wander"
+    "phantom_quantum+wander"
    ],
    "examples": [
     "0x1a02ef jal",
@@ -102,7 +60,7 @@
   },
   {
    "classes": [
-    "wander"
+    "phantom_quantum+wander"
    ],
    "examples": [
     "0x14002ef jal",
@@ -112,22 +70,7 @@
    "kinds": [
     "BUG2 phantom-rs2"
    ],
-   "words": 947
-  },
-  {
-   "classes": [
-    "trap"
-   ],
-   "examples": [
-    "0x14a0287 illegal",
-    "0x14a028b illegal",
-    "0x14a029b illegal"
-   ],
-   "kinds": [
-    "phantom-rs1-quantum",
-    "phantom-rs2-quantum"
-   ],
-   "words": 590
+   "words": 944
   },
   {
    "classes": [
@@ -159,7 +102,7 @@
   },
   {
    "classes": [
-    "wander"
+    "phantom_quantum+wander"
    ],
    "examples": [
     "0x14802ef jal",
@@ -171,21 +114,6 @@
     "BUG2 phantom-rs2"
    ],
    "words": 128
-  },
-  {
-   "classes": [
-    "trap"
-   ],
-   "examples": [
-    "0x14a02f3 illegal",
-    "0x14a128f illegal",
-    "0x14a12e7 illegal"
-   ],
-   "kinds": [
-    "BUG2 phantom-rs2",
-    "phantom-rs1-quantum"
-   ],
-   "words": 105
   },
   {
    "classes": [
@@ -218,21 +146,6 @@
   },
   {
    "classes": [
-    "trap"
-   ],
-   "examples": [
-    "0x10a3283 illegal",
-    "0x10a6283 illegal",
-    "0x10a7283 illegal"
-   ],
-   "kinds": [
-    "phantom-rs1-quantum",
-    "phantom-rs2-fifo"
-   ],
-   "words": 48
-  },
-  {
-   "classes": [
     "phantom_event"
    ],
    "examples": [
@@ -247,7 +160,7 @@
   },
   {
    "classes": [
-    "wander"
+    "phantom_quantum+wander"
    ],
    "examples": [
     "0x14a02ef jal",
@@ -259,6 +172,20 @@
     "phantom-rs1-quantum"
    ],
    "words": 32
+  },
+  {
+   "classes": [
+    "phantom_quantum"
+   ],
+   "examples": [
+    "0x2a02ef jal",
+    "0x2a12ef jal",
+    "0x2a22ef jal"
+   ],
+   "kinds": [
+    "phantom-rs1-quantum"
+   ],
+   "words": 24
   },
   {
    "classes": [
@@ -276,50 +203,7 @@
   },
   {
    "classes": [
-    "phantom_quantum"
-   ],
-   "examples": [
-    "0x2a02ef jal",
-    "0x2a12ef jal",
-    "0x2a22ef jal"
-   ],
-   "kinds": [
-    "phantom-rs1-quantum"
-   ],
-   "words": 16
-  },
-  {
-   "classes": [
-    "trap"
-   ],
-   "examples": [
-    "0x1ea3283 illegal",
-    "0x1ea6283 illegal",
-    "0x1ea7283 illegal"
-   ],
-   "kinds": [
-    "phantom-rs1-quantum",
-    "phantom-rs2-event"
-   ],
-   "words": 12
-  },
-  {
-   "classes": [
-    "ok"
-   ],
-   "examples": [
-    "0x8a02ef jal",
-    "0x8a12ef jal",
-    "0x8a22ef jal"
-   ],
-   "kinds": [
-    "phantom-rs1-quantum"
-   ],
-   "words": 8
-  },
-  {
-   "classes": [
-    "phantom_event"
+    "phantom_event+phantom_quantum"
    ],
    "examples": [
     "0x6a02ef jal",
@@ -333,13 +217,12 @@
   },
   {
    "classes": [
-    "ok",
     "wander"
    ],
    "examples": [
-    "0x34f02e7 jalr",
-    "0x414f02e7 jalr",
-    "0xff4f02e7 jalr"
+    "0x34a02e7 jalr",
+    "0x414a02e7 jalr",
+    "0xff4a02e7 jalr"
    ],
    "kinds": [
     "BUG2 phantom-rs2"
@@ -372,20 +255,22 @@
    "words": 1
   }
  ],
- "flagged_words": 397860,
+ "flagged_words": 397865,
  "generated_by": "upstream/check_against_sweep.py (do not edit)",
- "hit_only_at_jump_target": 374,
+ "hit_only_at_jump_target": 2438,
  "hit_parts": [
   "phantom_fifo",
+  "phantom_push",
   "phantom_quantum",
   "phantom_event",
   "missing_pop",
   "trap_masked"
  ],
- "hit_words": 259660,
+ "hit_words": 303347,
  "kinds": {
   "BUG1 phantom-rs1": 12288,
   "BUG2 phantom-rs2": 8192,
+  "fence-writes-rd": 5,
   "fifo-pop-during-halt": 1024,
   "fifo-pop-multicycle": 960,
   "fifo-read-without-pop": 208,
@@ -398,8 +283,8 @@
   "rejected": 131072
  },
  "official_check": {
-  "false_negatives": 247783,
-  "false_positives": 8219
+  "false_negatives": 288632,
+  "false_positives": 5381
  },
  "patches": [
   {
@@ -413,7 +298,11 @@
   {
    "file": "upstream/patches/0003-readme-erratum-cases.patch",
    "sha256": "71cad708ee9e7a7f140920f04310e389c3456645f8c79915512fa2be2487523a"
+  },
+  {
+   "file": "upstream/patches/0004-errata-check-fence-rd.patch",
+   "sha256": "dfd637fee8de6e5dd8e2c8e65f7a8e4e14eeb8554a12aa978965ecfb9a6ebc40"
   }
  ],
- "words": 1097822
+ "words": 1097853
 }

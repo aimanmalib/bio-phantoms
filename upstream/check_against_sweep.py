@@ -63,7 +63,7 @@ def word_classes(root: Path, cfg: dict, ecfg: dict, ccfg: dict) -> dict[int, lis
         if data.get("key") == key:
             return {int(w, 16): v for w, v in data["words"].items()}
     words: dict[int, set] = {}
-    for _name, w, cls, _mech, r in rows(cfg, ecfg, root):
+    for _name, w, cls, _mech, r, _mask in rows(cfg, ecfg, root):
         words.setdefault(w, set()).add((class_key(cls), away(w, cls, r, cfg, ecfg)))
     out = {w: sorted([list(e) for e in v]) for w, v in words.items()}
     cache.parent.mkdir(parents=True, exist_ok=True)

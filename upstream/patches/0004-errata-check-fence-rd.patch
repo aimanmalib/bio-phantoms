@@ -1,0 +1,34 @@
+diff --git a/sw/bio_errata_check.py b/sw/bio_errata_check.py
+index 0a1d1e4..f692194 100644
+--- a/sw/bio_errata_check.py
++++ b/sw/bio_errata_check.py
+@@ -153,6 +153,12 @@ def bio_field_issues(word, length):
+             kinds.append("fifo-pop-during-halt")
+         if multi:
+             kinds.append("fifo-pop-multicycle")
++    if length == 4 and word & 0x707F == 0x000F:   # fence
++        # The core has no FENCE case of its own: it runs FENCE as an ALU
++        # operation and writes rd. rd 16-19 pushes a FIFO, rd 20 halts.
++        rd = (word >> 7) & 31
++        if rd in FIFO_REGS or rd == QUANTUM_REG:
++            kinds.append("fence-writes-rd")
+     return kinds
+ 
+ 
+diff --git a/sw/test_bio_errata_check.py b/sw/test_bio_errata_check.py
+index dbd5731..941dc06 100644
+--- a/sw/test_bio_errata_check.py
++++ b/sw/test_bio_errata_check.py
+@@ -132,6 +132,12 @@ class BioErrataTests(unittest.TestCase):
+         self.assertEqual(self.kinds(w(0x014802B3)), ["fifo-pop-during-halt"])
+         self.assertEqual(self.kinds(self.h(0x9852)), ["fifo-pop-during-halt"])
+ 
++    def test_fence_rd(self):
++        # fence with rd = x16 and rd = x20; rd = x5 has no BIO effect
++        self.assertEqual(self.kinds(w(0x0000080F)), ["fence-writes-rd"])
++        self.assertEqual(self.kinds(w(0x00000A0F)), ["fence-writes-rd"])
++        self.assertEqual(self.kinds(w(0x0000028F)), [])
++
+     def test_pop_multicycle(self):
+         # mul x5, x16, x6
+         self.assertEqual(self.kinds(w(0x026802B3)), ["fifo-pop-multicycle"])

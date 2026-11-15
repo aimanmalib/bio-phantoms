@@ -28,9 +28,10 @@ sys.path.insert(0, str(ROOT / "upstream"))
 import patched  # noqa: E402
 from bio_spec import decode  # noqa: E402
 from explain import (UNEXPLAINED, explain_row, fields, load_ecfg, official_flags,  # noqa: E402
-                     sweep_mechanisms)
+                     rd_mechanisms, sweep_mechanisms, with_unasked_halts)
 from errata_md import render  # noqa: E402
-from sweep import FIFOS, base_names, load_cfg, observe  # noqa: E402
+from formal_predicate import Collector  # noqa: E402
+from sweep import FIFOS, base_names, load_cfg, observe, program, w_pc  # noqa: E402
 
 RELEASE_NOTE = "not released by sfr_event_set"
 
@@ -42,6 +43,26 @@ def class_key(cls: str) -> str:
 def bio_fields(word: int, ecfg: dict) -> list[int]:
     bio = set(ecfg["fifo_regs"]) | {ecfg["quantum_reg"], ecfg["event_reg"]}
     return sorted({f for f in fields(word) if f in bio})
+
+
+def held_word(w: int, r: dict, mask: bool, cfg: dict, ecfg: dict) -> int | None:
+    """The word at the PC where an unfinished case stayed stalled for the rest
+    of the run without a trap, when that PC is inside the case program and is
+    not W (a jump landed there)."""
+    pc = int(r["pc"])
+    if r["done"] == "1" or r["trap"] == "1" or pc == w_pc(cfg):
+        return None
+    if int(r["wb_stall"]) < int(r["cycles"]) - ecfg["stall_slack"]:
+        return None
+    half = []
+    for x in program(w, mask, cfg):
+        half += [x & 0xFFFF, x >> 16]
+    i = pc // 2
+    if pc % 2 or i >= len(half):
+        return None
+    if half[i] & 3 != 3:
+        return half[i]
+    return half[i] | (half[i + 1] << 16) if i + 1 < len(half) else None
 
 
 def rows(cfg: dict, ecfg: dict, root: Path):
@@ -56,10 +77,11 @@ def rows(cfg: dict, ecfg: dict, root: Path):
                 if cls == UNEXPLAINED:
                     cls, mech = explain_row(r, w, mask, cfg, ecfg)
                 else:
-                    mech = sweep_mechanisms(cls)
+                    mech = rd_mechanisms(w, sweep_mechanisms(cls), ecfg)
                     if RELEASE_NOTE in r["detail"]:
                         mech.append("event_not_released")
-                yield f"{space}-{ctx}", w, cls, mech, r
+                cls, mech = with_unasked_halts(cls, mech, r, w, mask, cfg, ecfg)
+                yield f"{space}-{ctx}", w, cls, mech, r, mask
 
 
 def collect(cfg: dict, ecfg: dict, root: Path) -> dict:
@@ -68,13 +90,16 @@ def collect(cfg: dict, ecfg: dict, root: Path) -> dict:
     reported: dict[int, bool] = {}
     inputs, groups, totals = {}, {}, {}
     hyp = {"H5": {}, "H6": {}, "H7": {}}
-    for name, w, cls, mech, r in rows(cfg, ecfg, root):
+    pred = Collector(ecfg)
+    for name, w, cls, mech, r, mask in rows(cfg, ecfg, root):
         key = (class_key(cls), tuple(mech))
         g = groups.setdefault(key, {"cases": {}, "words": set(), "names": {}, "fields": set(),
                                     "official": set(), "patched": set(), "examples": []})
         g["cases"][name] = g["cases"].get(name, 0) + 1
         g["words"].add(w)
         insn = decode(w)
+        hw = held_word(w, r, mask, cfg, ecfg)
+        pred.add(w, insn, base_names(cls), None if hw is None else (hw, decode(hw)))
         g["names"][insn.name] = g["names"].get(insn.name, 0) + 1
         g["fields"].update(bio_fields(w, ecfg))
         if official_flags(w, ecfg):
@@ -90,7 +115,7 @@ def collect(cfg: dict, ecfg: dict, root: Path) -> dict:
         t[class_key(cls)] = t.get(class_key(cls), 0) + 1
         inputs[name] = inputs.get(name, 0) + 1
         hypotheses(hyp, name, w, insn, cls, r, cfg, ecfg)
-    return {"inputs": inputs, "groups": groups, "totals": totals, "hyp": hyp}
+    return {"inputs": inputs, "groups": groups, "totals": totals, "hyp": hyp, "pred": pred.result()}
 
 
 def bump(d: dict, k: str) -> None:
@@ -130,7 +155,8 @@ def to_json(data: dict, cfg: dict, ecfg: dict, root: Path) -> str:
            "cases": sum(data["inputs"].values()), "mismatch_unexplained": unexplained,
            "totals": data["totals"], "mechanisms": ecfg["mechanism"], "official_check": ecfg["official"],
            "patched_check": [p.name for p in patched.patches(root, patched.load_cfg(root))],
-           "hypotheses": data["hyp"], "classes": groups}
+           "hypotheses": data["hyp"], "classes": groups,
+           "formal_predicate": data["pred"]}
     return json.dumps(out, indent=1, sort_keys=True) + "\n"
 
 

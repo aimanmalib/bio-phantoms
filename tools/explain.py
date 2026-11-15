@@ -17,6 +17,8 @@ Rules, tried in this order:
             and a missing trap are consequences of the hold
   lost_pop  the specification permits one pop, none happens, and both register
             fields name the same FIFO
+  rd_pushed a word that writes no register (FENCE) pushes the FIFO its rd
+            field names
   wander    a control transfer (or a store into the case program) continues
             outside the case program
 """
@@ -91,6 +93,19 @@ class Case:
 
     def fewer_pops(self) -> bool:
         return any(self.o.pops[k] < self.want(k)[0] for k in range(FIFOS))
+
+    def unasked_halts(self, ecfg: dict) -> tuple[list[str], list[str]]:
+        """A quantum halt or event wait the probe saw that the word does not ask
+        for, when a field of the word holds x20 (x30); without the field the
+        halt came from code reached after the case left W."""
+        parts, mech, f = [], [], fields(self.word)
+        if self.wb["wb_qhalt"] and not self.eff.quantum_halt and ecfg["quantum_reg"] in f:
+            parts.append("phantom_quantum")
+            mech.append("quantum_field")
+        if self.wb["wb_evwait"] and not self.eff.event_wait and ecfg["event_reg"] in f:
+            parts.append("phantom_event")
+            mech.append("event_field")
+        return parts, mech
 
     def probe_fits(self, k: int, stalled_reads: bool) -> bool:
         """The probe counts reads in unstalled cycles only. It may see one read more
@@ -184,7 +199,50 @@ def wander(c: Case, ecfg: dict) -> tuple[str, list[str]] | None:
     return None
 
 
-RULES = (held, lost_pop, wander)
+def rd_pushed(c: Case, ecfg: dict) -> tuple[str, list[str]] | None:
+    """A 32-bit word the specification says writes nothing (FENCE) pushes the
+    FIFO its rd field names, and nothing else differs."""
+    rd = (c.word >> 7) & 31
+    if length(c.word) != 4 or c.insn.writes or rd not in ecfg["fifo_regs"]:
+        return None
+    k, o = ecfg["fifo_regs"].index(rd), c.o
+    if not o.done or o.trap or o.pushes[k] != c.want(k)[1] + 1:
+        return None
+    if any(o.pushes[j] != c.want(j)[1] for j in range(FIFOS) if j != k):
+        return None
+    if any(o.pops[j] != c.want(j)[0] for j in range(FIFOS)):
+        return None
+    return f"phantom_push({k})", ["rd_write"]
+
+
+def rd_mechanisms(word: int, mech: list[str], ecfg: dict) -> list[str]:
+    """A quantum halt of a word whose rd field, not a source field, holds x20
+    and that writes nothing comes from the rd write (FENCE)."""
+    q = ecfg["quantum_reg"]
+    if ("quantum_field" in mech and length(word) == 4 and q not in fields(word)
+            and (word >> 7) & 31 == q and not decode(word).writes):
+        return ["rd_write" if m == "quantum_field" else m for m in mech]
+    return mech
+
+
+RULES = (held, lost_pop, rd_pushed, wander)
+
+
+def with_unasked_halts(cls: str, mech: list[str], r: dict, word: int, mask: bool, cfg: dict,
+                       ecfg: dict) -> tuple[str, list[str]]:
+    """Add the quantum halt or event wait the probe saw for a word that does
+    not ask for it (a field holds x20 or x30) when the class does not name it.
+    A halt that ends before a trap or a jump, or that comes with an event wait,
+    is otherwise not named (found by `make crosscheck`)."""
+    if r["wb_qhalt"] == "0" and r["wb_evwait"] == "0":
+        return cls, mech
+    parts, more = Case(r, word, mask, cfg).unasked_halts(ecfg)
+    have = {p.split("(")[0] for p in cls.split("+")}
+    new = [(p, m) for p, m in zip(parts, more) if p not in have]
+    if not new:
+        return cls, mech
+    base = [] if cls == "ok" else [cls]
+    return "+".join(base + [p for p, _ in new]), mech + [m for _, m in new if m not in mech]
 
 
 def explain_row(r: dict, word: int, mask: bool, cfg: dict, ecfg: dict) -> tuple[str, list[str]]:

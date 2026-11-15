@@ -57,6 +57,31 @@ class Rules(unittest.TestCase):
         r = self.fixture("0x2005")
         self.assertEqual(self.run_row(r["row"], 0x0005, r["ctx"])[0], explain.UNEXPLAINED)
 
+    def test_unasked_halt_is_added_to_the_class(self):
+        """jal x5 with [24:20] = 20 halts for a quantum, then jumps away: the
+        wander class alone hid the halt (formal clean counterexample)."""
+        r = self.fixture("0x14f02ef")
+        cls, mech = self.run_row(r["row"], 0x14F02EF, r["ctx"])
+        got = explain.with_unasked_halts(cls, mech, r["row"], 0x14F02EF, False, self.cfg, self.ecfg)
+        self.assertEqual(got, ("wander+phantom_quantum", ["control_transfer", "quantum_field"]))
+        quiet = dict(r["row"], wb_qhalt="0")
+        self.assertEqual(explain.with_unasked_halts(cls, mech, quiet, 0x14F02EF, False, self.cfg, self.ecfg),
+                         (cls, mech))
+        # The same halt for a word without field 20 came from code after the jump.
+        self.assertEqual(explain.with_unasked_halts("ok", [], r["row"], 0x00F802EF, False, self.cfg, self.ecfg),
+                         ("ok", []))
+
+    def test_fence_rd_push_needs_the_rd_field(self):
+        """fence with rd = x16 pushes FIFO0; the same row for rd = x5 stays unexplained."""
+        r = self.fixture("0x80f")
+        self.assertEqual(self.run_row(r["row"], 0x28F, r["ctx"])[0], explain.UNEXPLAINED)
+
+    def test_rd_mechanism(self):
+        e = self.ecfg
+        self.assertEqual(explain.rd_mechanisms(0x00000A0F, ["quantum_field"], e), ["rd_write"])  # fence rd = x20
+        self.assertEqual(explain.rd_mechanisms(0x00000A13, ["quantum_field"], e), ["quantum_field"])  # addi x20
+        self.assertEqual(explain.rd_mechanisms(0x01400A0F, ["quantum_field"], e), ["quantum_field"])  # [24:20] = 20
+
     def test_official_rule(self):
         e = self.ecfg
         self.assertTrue(explain.official_flags(0x000805B7, e))       # lui x11 with [19:15] = 16

@@ -77,6 +77,12 @@ effect = "an illegal word with a field of 16-19, 20 or 30 stalls (FIFO, quantum 
 rtl = "bio_bdma.sv stall gates the core clock before picorv32 raises trap"
 documented = "no"
 
+[mechanism.rd_write]
+title = "FENCE writes its rd field"
+effect = "a FENCE with rd not 0 writes rd although the instruction writes no register: rd 16-19 pushes that FIFO, rd 20 halts for a quantum"
+rtl = "picorv32.v: no cpu_state_ld_rs1 case for instr_fence, so FENCE ends in cpu_state_exec and sets latched_store for latched_rd"
+documented = "no"
+
 [mechanism.missing_pop]
 title = "Pop lost when both fields name the same FIFO"
 effect = "when [19:15] and [24:20] both hold 16+k and the instruction reads only rs1, the rs2 branch overwrites regfifo_rd[k] with ren2 = 0: the value is read but not popped"
