@@ -38,3 +38,12 @@ tracked output is `results/sweep-*.csv.gz`.
 The work directory holds at most `keep_builds` driver builds. Going back to the previous driver version is still a
 cache hit with the default of 2. To keep every build, set `keep_builds` high; nothing else is removed by the build. The raw data of a finished sweep is never deleted, only compressed;
 `compress_finished = false` turns that off, and `gunzip` restores a `.csv`.
+
+## Measured
+
+The first `tools/sweep.py tidy --apply` on the real work directory, with no sweep running, removed two of four
+driver builds (146.1 MB and 6.0 MB; the build in use and the newest other one, 140 MB each, stayed) and compressed
+the ten finished raw files (198.0 MB raw, the largest 158.2 MB to 3.1 MB). It reported 346.2 MB freed; `du -sh`
+went from 625 MB to 295 MB, of which the two kept builds are 280 MB. `tools/sweep.py summary` printed the same
+output for every space and context before and after, `results/` was byte for byte the same, and
+`make sweep-check` passed on the kept build.
