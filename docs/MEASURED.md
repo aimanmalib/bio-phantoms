@@ -85,6 +85,17 @@ explains all of them (next section), so the M2 target of 0 is met.
 | 2026-11-14 | same (hypotheses) | H5: of 365,453 cases of illegal words with a field of 16-19, 20 or 30, 247,653 stall before the trap and never trap, 117,800 trap; H6: 4,224 JAL words with [19:15] in 16-19, none removes a FIFO entry (the official check reports all of them); H7: space c, 392 cases, all `ok` |
 | 2026-11-14 | `make errata-map` (patched check column) | the map gets a "Patched check" column: words of each class row that bio-sim's post-link check with `upstream/patches/` applied reports; every word of every phantom, `missing_pop` and `trap_masked` row except 1 `phantom_quantum` word and 299 `phantom_event` words, all jumps whose effect shows at the jump target (M4); 2 min 35.6 s wall time on the host |
 
+## M3. Formal check (`make formal-find`, `results/formal-find.json`)
+
+| Date (UTC) | Command | Result |
+|---|---|---|
+| 2026-11-15 | `make formal-find` (task `find`) | cover mode, depth 20, smtbmc with boolector (OSS CAD Suite 2026-11-12): all 12 covers reached, 11 s solver wall time; every witness word passes the check against `spec/bio_spec.py`. BUG 1: `auipc` with [19:15] = 17 strobes the FIFO read at step 5; BUG 2: `lbu` with [24:20] = 20 raises the quantum halt at step 4; [19:15] = 20 on `lui` and `jal`, and the 16-bit `c.slli` with shift amount 20, at step 4; [19:15] or [24:20] = 30 on `fence`/`lui` waits for an event at step 8; `mulhsu` holds a FIFO read strobe for a second cycle at step 6; `lb` with both fields = 16 passes `ld_rs1` with no strobe at step 5 |
+| 2026-11-15 | `make formal-find` (task `raw`) | bmc, depth 12, A1-A3 asserted: fails as expected, first at A2, step 4, 5 s |
+
+Witnesses are found from reset with every instruction word and every FIFO, GPIO and event input free, for one
+core without the clock gate. This is a reachability result (cover), not a bounded proof; the `clean` task with the
+errata predicate follows.
+
 ## M4. Patched upstream tools (`make upstream-test`, `make check-against-sweep`)
 
 | Date (UTC) | Command | Result |

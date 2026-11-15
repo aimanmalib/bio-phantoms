@@ -1,0 +1,844 @@
+{
+ "covers": {
+  "event_rs1": {
+   "doc": "",
+   "mechanism": "event_field",
+   "mnemonic": "fence",
+   "reached": true,
+   "step": 8,
+   "trace": [
+    {
+     "cpu_state": 0,
+     "fb_insn": 4294967295,
+     "mem_ready": 1,
+     "mem_valid": 1,
+     "quanta_halt": 0,
+     "regfifo_rd": 0,
+     "stalling_for_event": 0
+    },
+    {
+     "cpu_state": 64,
+     "fb_insn": 4294967295,
+     "mem_ready": 0,
+     "mem_valid": 0,
+     "quanta_halt": 0,
+     "regfifo_rd": 0,
+     "stalling_for_event": 0
+    },
+    {
+     "cpu_state": 64,
+     "fb_insn": 4294967295,
+     "mem_ready": 0,
+     "mem_valid": 0,
+     "quanta_halt": 0,
+     "regfifo_rd": 0,
+     "stalling_for_event": 0
+    },
+    {
+     "cpu_state": 64,
+     "fb_insn": 4294967295,
+     "mem_ready": 1,
+     "mem_valid": 1,
+     "quanta_halt": 0,
+     "regfifo_rd": 0,
+     "stalling_for_event": 0
+    },
+    {
+     "cpu_state": 64,
+     "fb_insn": 11759,
+     "mem_ready": 1,
+     "mem_valid": 0,
+     "quanta_halt": 0,
+     "regfifo_rd": 0,
+     "stalling_for_event": 0
+    },
+    {
+     "cpu_state": 64,
+     "fb_insn": 11759,
+     "mem_ready": 1,
+     "mem_valid": 0,
+     "quanta_halt": 0,
+     "regfifo_rd": 0,
+     "stalling_for_event": 0
+    },
+    {
+     "cpu_state": 64,
+     "fb_insn": 11759,
+     "mem_ready": 1,
+     "mem_valid": 1,
+     "quanta_halt": 0,
+     "regfifo_rd": 0,
+     "stalling_for_event": 0
+    },
+    {
+     "cpu_state": 64,
+     "fb_insn": 1106184463,
+     "mem_ready": 1,
+     "mem_valid": 0,
+     "quanta_halt": 0,
+     "regfifo_rd": 0,
+     "stalling_for_event": 0
+    },
+    {
+     "cpu_state": 32,
+     "fb_insn": 1106184463,
+     "mem_ready": 1,
+     "mem_valid": 0,
+     "quanta_halt": 0,
+     "regfifo_rd": 0,
+     "stalling_for_event": 1
+    }
+   ],
+   "word": "0x41ef090f"
+  },
+  "event_rs1_u": {
+   "doc": "H2",
+   "mechanism": "event_field",
+   "mnemonic": "lui",
+   "reached": true,
+   "step": 8,
+   "trace": [
+    {
+     "cpu_state": 0,
+     "fb_insn": 4294967295,
+     "mem_ready": 1,
+     "mem_valid": 1,
+     "quanta_halt": 0,
+     "regfifo_rd": 0,
+     "stalling_for_event": 0
+    },
+    {
+     "cpu_state": 64,
+     "fb_insn": 4294967295,
+     "mem_ready": 0,
+     "mem_valid": 0,
+     "quanta_halt": 0,
+     "regfifo_rd": 0,
+     "stalling_for_event": 0
+    },
+    {
+     "cpu_state": 64,
+     "fb_insn": 4294967295,
+     "mem_ready": 0,
+     "mem_valid": 0,
+     "quanta_halt": 0,
+     "regfifo_rd": 0,
+     "stalling_for_event": 0
+    },
+    {
+     "cpu_state": 64,
+     "fb_insn": 4294967295,
+     "mem_ready": 1,
+     "mem_valid": 1,
+     "quanta_halt": 0,
+     "regfifo_rd": 0,
+     "stalling_for_event": 0
+    },
+    {
+     "cpu_state": 64,
+     "fb_insn": 11759,
+     "mem_ready": 1,
+     "mem_valid": 0,
+     "quanta_halt": 0,
+     "regfifo_rd": 0,
+     "stalling_for_event": 0
+    },
+    {
+     "cpu_state": 64,
+     "fb_insn": 11759,
+     "mem_ready": 1,
+     "mem_valid": 0,
+     "quanta_halt": 0,
+     "regfifo_rd": 0,
+     "stalling_for_event": 0
+    },
+    {
+     "cpu_state": 64,
+     "fb_insn": 11759,
+     "mem_ready": 1,
+     "mem_valid": 1,
+     "quanta_halt": 0,
+     "regfifo_rd": 0,
+     "stalling_for_event": 0
+    },
+    {
+     "cpu_state": 64,
+     "fb_insn": 1106184503,
+     "mem_ready": 1,
+     "mem_valid": 0,
+     "quanta_halt": 0,
+     "regfifo_rd": 0,
+     "stalling_for_event": 0
+    },
+    {
+     "cpu_state": 32,
+     "fb_insn": 1106184503,
+     "mem_ready": 1,
+     "mem_valid": 0,
+     "quanta_halt": 0,
+     "regfifo_rd": 0,
+     "stalling_for_event": 1
+    }
+   ],
+   "word": "0x41ef0937"
+  },
+  "event_rs2": {
+   "doc": "",
+   "mechanism": "event_field",
+   "mnemonic": "fence",
+   "reached": true,
+   "step": 8,
+   "trace": [
+    {
+     "cpu_state": 0,
+     "fb_insn": 4294967295,
+     "mem_ready": 1,
+     "mem_valid": 1,
+     "quanta_halt": 0,
+     "regfifo_rd": 0,
+     "stalling_for_event": 0
+    },
+    {
+     "cpu_state": 64,
+     "fb_insn": 4294967295,
+     "mem_ready": 0,
+     "mem_valid": 0,
+     "quanta_halt": 0,
+     "regfifo_rd": 0,
+     "stalling_for_event": 0
+    },
+    {
+     "cpu_state": 64,
+     "fb_insn": 4294967295,
+     "mem_ready": 0,
+     "mem_valid": 0,
+     "quanta_halt": 0,
+     "regfifo_rd": 0,
+     "stalling_for_event": 0
+    },
+    {
+     "cpu_state": 64,
+     "fb_insn": 4294967295,
+     "mem_ready": 1,
+     "mem_valid": 1,
+     "quanta_halt": 0,
+     "regfifo_rd": 0,
+     "stalling_for_event": 0
+    },
+    {
+     "cpu_state": 64,
+     "fb_insn": 11759,
+     "mem_ready": 1,
+     "mem_valid": 0,
+     "quanta_halt": 0,
+     "regfifo_rd": 0,
+     "stalling_for_event": 0
+    },
+    {
+     "cpu_state": 64,
+     "fb_insn": 11759,
+     "mem_ready": 1,
+     "mem_valid": 0,
+     "quanta_halt": 0,
+     "regfifo_rd": 0,
+     "stalling_for_event": 0
+    },
+    {
+     "cpu_state": 64,
+     "fb_insn": 11759,
+     "mem_ready": 1,
+     "mem_valid": 1,
+     "quanta_halt": 0,
+     "regfifo_rd": 0,
+     "stalling_for_event": 0
+    },
+    {
+     "cpu_state": 64,
+     "fb_insn": 1105856783,
+     "mem_ready": 1,
+     "mem_valid": 0,
+     "quanta_halt": 1,
+     "regfifo_rd": 0,
+     "stalling_for_event": 0
+    },
+    {
+     "cpu_state": 32,
+     "fb_insn": 1105856783,
+     "mem_ready": 1,
+     "mem_valid": 0,
+     "quanta_halt": 1,
+     "regfifo_rd": 0,
+     "stalling_for_event": 1
+    }
+   ],
+   "word": "0x41ea090f"
+  },
+  "fifo_rs1": {
+   "doc": "",
+   "mechanism": "fifo_field",
+   "mnemonic": "fence",
+   "reached": true,
+   "step": 5,
+   "trace": [
+    {
+     "cpu_state": 0,
+     "fb_insn": 4294967295,
+     "mem_ready": 1,
+     "mem_valid": 1,
+     "quanta_halt": 0,
+     "regfifo_rd": 0,
+     "stalling_for_event": 0
+    },
+    {
+     "cpu_state": 64,
+     "fb_insn": 4294967295,
+     "mem_ready": 0,
+     "mem_valid": 0,
+     "quanta_halt": 0,
+     "regfifo_rd": 0,
+     "stalling_for_event": 0
+    },
+    {
+     "cpu_state": 64,
+     "fb_insn": 4294967295,
+     "mem_ready": 0,
+     "mem_valid": 0,
+     "quanta_halt": 0,
+     "regfifo_rd": 0,
+     "stalling_for_event": 0
+    },
+    {
+     "cpu_state": 64,
+     "fb_insn": 4294967295,
+     "mem_ready": 1,
+     "mem_valid": 1,
+     "quanta_halt": 0,
+     "regfifo_rd": 0,
+     "stalling_for_event": 0
+    },
+    {
+     "cpu_state": 64,
+     "fb_insn": 3233319951,
+     "mem_ready": 1,
+     "mem_valid": 0,
+     "quanta_halt": 0,
+     "regfifo_rd": 0,
+     "stalling_for_event": 0
+    },
+    {
+     "cpu_state": 32,
+     "fb_insn": 3233319951,
+     "mem_ready": 0,
+     "mem_valid": 0,
+     "quanta_halt": 0,
+     "regfifo_rd": 2,
+     "stalling_for_event": 0
+    }
+   ],
+   "word": "0xc0b88c0f"
+  },
+  "fifo_rs1_u": {
+   "doc": "BUG 1",
+   "mechanism": "fifo_field",
+   "mnemonic": "auipc",
+   "reached": true,
+   "step": 5,
+   "trace": [
+    {
+     "cpu_state": 0,
+     "fb_insn": 4294967295,
+     "mem_ready": 1,
+     "mem_valid": 1,
+     "quanta_halt": 0,
+     "regfifo_rd": 0,
+     "stalling_for_event": 0
+    },
+    {
+     "cpu_state": 64,
+     "fb_insn": 4294967295,
+     "mem_ready": 0,
+     "mem_valid": 0,
+     "quanta_halt": 0,
+     "regfifo_rd": 0,
+     "stalling_for_event": 0
+    },
+    {
+     "cpu_state": 64,
+     "fb_insn": 4294967295,
+     "mem_ready": 0,
+     "mem_valid": 0,
+     "quanta_halt": 0,
+     "regfifo_rd": 0,
+     "stalling_for_event": 0
+    },
+    {
+     "cpu_state": 64,
+     "fb_insn": 4294967295,
+     "mem_ready": 1,
+     "mem_valid": 1,
+     "quanta_halt": 0,
+     "regfifo_rd": 0,
+     "stalling_for_event": 0
+    },
+    {
+     "cpu_state": 64,
+     "fb_insn": 3224940567,
+     "mem_ready": 1,
+     "mem_valid": 0,
+     "quanta_halt": 0,
+     "regfifo_rd": 0,
+     "stalling_for_event": 0
+    },
+    {
+     "cpu_state": 32,
+     "fb_insn": 3224940567,
+     "mem_ready": 0,
+     "mem_valid": 0,
+     "quanta_halt": 0,
+     "regfifo_rd": 2,
+     "stalling_for_event": 0
+    }
+   ],
+   "word": "0xc038b017"
+  },
+  "fifo_rs2": {
+   "doc": "",
+   "mechanism": "fifo_field",
+   "mnemonic": "fence",
+   "reached": true,
+   "step": 5,
+   "trace": [
+    {
+     "cpu_state": 0,
+     "fb_insn": 4294967295,
+     "mem_ready": 1,
+     "mem_valid": 1,
+     "quanta_halt": 0,
+     "regfifo_rd": 0,
+     "stalling_for_event": 0
+    },
+    {
+     "cpu_state": 64,
+     "fb_insn": 4294967295,
+     "mem_ready": 0,
+     "mem_valid": 0,
+     "quanta_halt": 0,
+     "regfifo_rd": 0,
+     "stalling_for_event": 0
+    },
+    {
+     "cpu_state": 64,
+     "fb_insn": 4294967295,
+     "mem_ready": 0,
+     "mem_valid": 0,
+     "quanta_halt": 0,
+     "regfifo_rd": 0,
+     "stalling_for_event": 0
+    },
+    {
+     "cpu_state": 64,
+     "fb_insn": 4294967295,
+     "mem_ready": 1,
+     "mem_valid": 1,
+     "quanta_halt": 0,
+     "regfifo_rd": 0,
+     "stalling_for_event": 0
+    },
+    {
+     "cpu_state": 64,
+     "fb_insn": 3239087119,
+     "mem_ready": 1,
+     "mem_valid": 0,
+     "quanta_halt": 0,
+     "regfifo_rd": 0,
+     "stalling_for_event": 0
+    },
+    {
+     "cpu_state": 32,
+     "fb_insn": 3239087119,
+     "mem_ready": 0,
+     "mem_valid": 0,
+     "quanta_halt": 0,
+     "regfifo_rd": 2,
+     "stalling_for_event": 0
+    }
+   ],
+   "word": "0xc1108c0f"
+  },
+  "pop_missing": {
+   "doc": "",
+   "mechanism": "missing_pop",
+   "mnemonic": "lb",
+   "reached": true,
+   "step": 5,
+   "trace": [
+    {
+     "cpu_state": 0,
+     "fb_insn": 4294967295,
+     "mem_ready": 1,
+     "mem_valid": 1,
+     "quanta_halt": 0,
+     "regfifo_rd": 0,
+     "stalling_for_event": 0
+    },
+    {
+     "cpu_state": 64,
+     "fb_insn": 4294967295,
+     "mem_ready": 0,
+     "mem_valid": 0,
+     "quanta_halt": 0,
+     "regfifo_rd": 0,
+     "stalling_for_event": 0
+    },
+    {
+     "cpu_state": 64,
+     "fb_insn": 4294967295,
+     "mem_ready": 0,
+     "mem_valid": 0,
+     "quanta_halt": 0,
+     "regfifo_rd": 0,
+     "stalling_for_event": 0
+    },
+    {
+     "cpu_state": 64,
+     "fb_insn": 4294967295,
+     "mem_ready": 1,
+     "mem_valid": 1,
+     "quanta_halt": 0,
+     "regfifo_rd": 0,
+     "stalling_for_event": 0
+    },
+    {
+     "cpu_state": 64,
+     "fb_insn": 1091043331,
+     "mem_ready": 1,
+     "mem_valid": 0,
+     "quanta_halt": 0,
+     "regfifo_rd": 0,
+     "stalling_for_event": 0
+    },
+    {
+     "cpu_state": 32,
+     "fb_insn": 1091043331,
+     "mem_ready": 0,
+     "mem_valid": 0,
+     "quanta_halt": 0,
+     "regfifo_rd": 0,
+     "stalling_for_event": 0
+    }
+   ],
+   "word": "0x41080003"
+  },
+  "pop_repeated": {
+   "doc": "",
+   "mechanism": "repeated_pop",
+   "mnemonic": "mulhsu",
+   "reached": true,
+   "step": 6,
+   "trace": [
+    {
+     "cpu_state": 0,
+     "fb_insn": 4294967295,
+     "mem_ready": 1,
+     "mem_valid": 1,
+     "quanta_halt": 0,
+     "regfifo_rd": 0,
+     "stalling_for_event": 0
+    },
+    {
+     "cpu_state": 64,
+     "fb_insn": 4294967295,
+     "mem_ready": 0,
+     "mem_valid": 0,
+     "quanta_halt": 0,
+     "regfifo_rd": 0,
+     "stalling_for_event": 0
+    },
+    {
+     "cpu_state": 64,
+     "fb_insn": 4294967295,
+     "mem_ready": 0,
+     "mem_valid": 0,
+     "quanta_halt": 0,
+     "regfifo_rd": 0,
+     "stalling_for_event": 0
+    },
+    {
+     "cpu_state": 64,
+     "fb_insn": 4294967295,
+     "mem_ready": 1,
+     "mem_valid": 1,
+     "quanta_halt": 0,
+     "regfifo_rd": 0,
+     "stalling_for_event": 0
+    },
+    {
+     "cpu_state": 64,
+     "fb_insn": 37235251,
+     "mem_ready": 1,
+     "mem_valid": 0,
+     "quanta_halt": 0,
+     "regfifo_rd": 0,
+     "stalling_for_event": 0
+    },
+    {
+     "cpu_state": 32,
+     "fb_insn": 37235251,
+     "mem_ready": 1,
+     "mem_valid": 0,
+     "quanta_halt": 0,
+     "regfifo_rd": 1,
+     "stalling_for_event": 0
+    },
+    {
+     "cpu_state": 32,
+     "fb_insn": 37235251,
+     "mem_ready": 1,
+     "mem_valid": 1,
+     "quanta_halt": 0,
+     "regfifo_rd": 1,
+     "stalling_for_event": 0
+    }
+   ],
+   "word": "0x02382a33"
+  },
+  "quantum_c": {
+   "doc": "H3",
+   "mechanism": "quantum_field",
+   "mnemonic": "c.slli",
+   "reached": true,
+   "step": 4,
+   "trace": [
+    {
+     "cpu_state": 0,
+     "fb_insn": 4294967295,
+     "mem_ready": 1,
+     "mem_valid": 1,
+     "quanta_halt": 0,
+     "regfifo_rd": 0,
+     "stalling_for_event": 0
+    },
+    {
+     "cpu_state": 64,
+     "fb_insn": 4294967295,
+     "mem_ready": 0,
+     "mem_valid": 0,
+     "quanta_halt": 0,
+     "regfifo_rd": 0,
+     "stalling_for_event": 0
+    },
+    {
+     "cpu_state": 64,
+     "fb_insn": 4294967295,
+     "mem_ready": 0,
+     "mem_valid": 0,
+     "quanta_halt": 0,
+     "regfifo_rd": 0,
+     "stalling_for_event": 0
+    },
+    {
+     "cpu_state": 64,
+     "fb_insn": 4294967295,
+     "mem_ready": 1,
+     "mem_valid": 1,
+     "quanta_halt": 0,
+     "regfifo_rd": 0,
+     "stalling_for_event": 0
+    },
+    {
+     "cpu_state": 64,
+     "fb_insn": 21696082,
+     "mem_ready": 0,
+     "mem_valid": 0,
+     "quanta_halt": 1,
+     "regfifo_rd": 0,
+     "stalling_for_event": 0
+    }
+   ],
+   "word": "0x0e52"
+  },
+  "quantum_rs1": {
+   "doc": "",
+   "mechanism": "quantum_field",
+   "mnemonic": "jal",
+   "reached": true,
+   "step": 4,
+   "trace": [
+    {
+     "cpu_state": 0,
+     "fb_insn": 4294967295,
+     "mem_ready": 1,
+     "mem_valid": 1,
+     "quanta_halt": 0,
+     "regfifo_rd": 0,
+     "stalling_for_event": 0
+    },
+    {
+     "cpu_state": 64,
+     "fb_insn": 4294967295,
+     "mem_ready": 0,
+     "mem_valid": 0,
+     "quanta_halt": 0,
+     "regfifo_rd": 0,
+     "stalling_for_event": 0
+    },
+    {
+     "cpu_state": 64,
+     "fb_insn": 4294967295,
+     "mem_ready": 0,
+     "mem_valid": 0,
+     "quanta_halt": 0,
+     "regfifo_rd": 0,
+     "stalling_for_event": 0
+    },
+    {
+     "cpu_state": 64,
+     "fb_insn": 4294967295,
+     "mem_ready": 1,
+     "mem_valid": 1,
+     "quanta_halt": 0,
+     "regfifo_rd": 0,
+     "stalling_for_event": 0
+    },
+    {
+     "cpu_state": 64,
+     "fb_insn": 21649391,
+     "mem_ready": 0,
+     "mem_valid": 0,
+     "quanta_halt": 1,
+     "regfifo_rd": 0,
+     "stalling_for_event": 0
+    }
+   ],
+   "word": "0x014a57ef"
+  },
+  "quantum_rs1_u": {
+   "doc": "H1",
+   "mechanism": "quantum_field",
+   "mnemonic": "lui",
+   "reached": true,
+   "step": 4,
+   "trace": [
+    {
+     "cpu_state": 0,
+     "fb_insn": 4294967295,
+     "mem_ready": 1,
+     "mem_valid": 1,
+     "quanta_halt": 0,
+     "regfifo_rd": 0,
+     "stalling_for_event": 0
+    },
+    {
+     "cpu_state": 64,
+     "fb_insn": 4294967295,
+     "mem_ready": 0,
+     "mem_valid": 0,
+     "quanta_halt": 0,
+     "regfifo_rd": 0,
+     "stalling_for_event": 0
+    },
+    {
+     "cpu_state": 64,
+     "fb_insn": 4294967295,
+     "mem_ready": 0,
+     "mem_valid": 0,
+     "quanta_halt": 0,
+     "regfifo_rd": 0,
+     "stalling_for_event": 0
+    },
+    {
+     "cpu_state": 64,
+     "fb_insn": 4294967295,
+     "mem_ready": 1,
+     "mem_valid": 1,
+     "quanta_halt": 0,
+     "regfifo_rd": 0,
+     "stalling_for_event": 0
+    },
+    {
+     "cpu_state": 64,
+     "fb_insn": 21649335,
+     "mem_ready": 0,
+     "mem_valid": 0,
+     "quanta_halt": 1,
+     "regfifo_rd": 0,
+     "stalling_for_event": 0
+    }
+   ],
+   "word": "0x014a57b7"
+  },
+  "quantum_rs2": {
+   "doc": "BUG 2",
+   "mechanism": "quantum_field",
+   "mnemonic": "lbu",
+   "reached": true,
+   "step": 4,
+   "trace": [
+    {
+     "cpu_state": 0,
+     "fb_insn": 4294967295,
+     "mem_ready": 1,
+     "mem_valid": 1,
+     "quanta_halt": 0,
+     "regfifo_rd": 0,
+     "stalling_for_event": 0
+    },
+    {
+     "cpu_state": 64,
+     "fb_insn": 4294967295,
+     "mem_ready": 0,
+     "mem_valid": 0,
+     "quanta_halt": 0,
+     "regfifo_rd": 0,
+     "stalling_for_event": 0
+    },
+    {
+     "cpu_state": 64,
+     "fb_insn": 4294967295,
+     "mem_ready": 0,
+     "mem_valid": 0,
+     "quanta_halt": 0,
+     "regfifo_rd": 0,
+     "stalling_for_event": 0
+    },
+    {
+     "cpu_state": 64,
+     "fb_insn": 4294967295,
+     "mem_ready": 1,
+     "mem_valid": 1,
+     "quanta_halt": 0,
+     "regfifo_rd": 0,
+     "stalling_for_event": 0
+    },
+    {
+     "cpu_state": 64,
+     "fb_insn": 21677955,
+     "mem_ready": 0,
+     "mem_valid": 0,
+     "quanta_halt": 1,
+     "regfifo_rd": 0,
+     "stalling_for_event": 0
+    }
+   ],
+   "word": "0x014ac783"
+  }
+ },
+ "depth": 20,
+ "find_elapsed_s": 11,
+ "find_status": "PASS",
+ "generated_by": "make formal-find (tools/formal.py)",
+ "image": "2026-11-12",
+ "problems": [],
+ "raw": {
+  "depth": 12,
+  "elapsed_s": 5,
+  "failed": "a2",
+  "status": "FAIL as expected",
+  "step": 4
+ },
+ "regs_lines": [
+  2034,
+  2263
+ ],
+ "unreached": []
+}
