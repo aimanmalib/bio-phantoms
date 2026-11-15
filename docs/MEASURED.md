@@ -88,6 +88,14 @@ explains all of them (next section), so the M2 target of 0 is met.
 | 2026-11-15 | `make errata-map` (after `make crosscheck` found classes that hid a halt, ADR 0009) | 1,310,224 cases, 0 `mismatch_unexplained`. A quantum halt the probe saw for a word with a field of 20 that does not ask for it is now named in every class: 45,325 `trap` cases (illegal words that halt, then trap) become `phantom_quantum+trap`, 2,123 `wander` cases (`jal`/`jalr` that halt, then jump) `phantom_quantum+wander`, 141 `ok` and `phantom_event` cases (133 of them with a permitted event wait) gain `phantom_quantum`. Field 20 halts for a quantum: 61,816 cases. `fence` writes rd: 20 cases (16 `phantom_push`, 4 `phantom_quantum`). H5: 72,475 illegal-word cases with a BIO field trap with no effect seen, 45,325 halt before the trap; H7: space c 520 cases, 500 `ok`, 16 `phantom_push`, 4 `phantom_quantum` |
 | 2026-11-15 | `make errata-map` (`formal_predicate` in `results/classes.json`) | 329,790 phantom rows give 194 clauses (field x word kind x group; 22 for legal words, 172 for illegal ones); 15,766 rows with two candidate fields are covered by a clause from another row (0 widened); 2,015 rows have no candidate field (repeated pops and pops during a halt, where the word reads the FIFO); 331 rows are attributed to the word a jump landed on, where the core stayed stalled without a trap |
 
+## Board test expectations (`make silicon`, `silicon/expected.json`)
+
+| Date (UTC) | Command | Result |
+|---|---|---|
+| 2026-11-15 | `make silicon` | 9 test programs (`config/silicon.toml`) × 2 `bio clk` values = 18 runs in the bio-sim image, set up as dabao-console sets up the core (FIFO0 triggers, integer divider): 700 MHz / 2,745,098 Hz gives divider 255 (`sfr_qdiv0` `0x00FF0000`), 700 MHz / 2,734,375 Hz gives 256 (`0x01000000`). FIFO0 words after 120,000 cycles per `rx` step: controls `t0-control`, `t0c-control` read markers 1 and 2 at both dividers; `t1-bug2` (rs2 field 20) and `t2-h1` (rs1 field 20) read 1 and 2 at divider 255 and only 1 at divider 256; `t5-h3` (`c.slli x8,20`) reads 1 and 2 at both; `t3-h2` (rs1 field 30, mask = FIFO0 level at least 1) reads nothing until the host pushes the sentinel, then the sentinel and 2 (control: 2, then the sentinel); `t4-bug1` (rs1 field 16) reads nothing, then only 2 after the host push, the sentinel taken by the phantom pop (control: 2, then the sentinel) |
+| 2026-11-15 | `time python3 silicon/gen.py --check` | 18 runs, 0 stale files, 30.3 s wall time on the host |
+| 2026-11-15 | `python3 silicon/gen.py --check` with one byte appended to `silicon/bins/t2-h1.bin` and an extra `.bin` | both reported stale, exit 1 |
+
 ## M5. Upstream scan (`make upstream-scan`, `docs/UPSTREAM-SCAN.md`)
 
 | Date (UTC) | Command | Result |
