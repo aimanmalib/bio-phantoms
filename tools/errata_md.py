@@ -67,6 +67,8 @@ def render(data: dict, ecfg: dict) -> str:
             "H6 (JAL with [19:15] in 16-19 pops no FIFO; the official check reports these words): "
             + counts(h["H6"]) + ".", "",
             "H7 (the write side is clean), space c classes: " + counts(h["H7"]) + ".", "",
+            "H4 (when a phantom quantum halt never ends) and the hit words in more contexts: "
+            "docs/CONTEXTS.md (`tools/contexts.py`).", "",
             "## Per sweep file", "",
             "| Input | Cases | `mismatch_unexplained` |", "|---|---|---|"]
     for f in data["inputs"]:

@@ -1,0 +1,60 @@
+# Settings for tools/contexts.py: the wider contexts for the words that hit
+# (PRD sweep plan, docs/decisions/0005-space-b-contexts.md, 0013-hit-contexts.md).
+# Every other setting (program, sentinels, verdict) comes from config/sweep.toml.
+
+work_dir = "build/contexts"
+results_csv = "results/contexts.csv.gz"
+results_json = "results/contexts.json"
+h4_csv = "results/h4-pulses.csv.gz"
+h4_json = "results/h4.json"
+doc = "docs/CONTEXTS.md"
+
+[words]
+# One example word per clause of the formal predicate (every opcode x field x
+# effect group that hits), plus every space-a word with a phantom class in any
+# of these finished contexts.
+clauses_from = "results/classes.json"
+space_a_contexts = ["m0q255", "m0q256", "m1q255", "m1q256"]
+# Legal x20 accesses, run first: they tell an effect of any x20 access in a
+# context from an effect of the phantom field.
+extra = [0x000a0293, 0x00028a13]   # addi x5,x20,0 (read) ; addi x20,x5,0 (write)
+
+[matrix]
+# One factor at a time from the base context (divider 255, no prefix, core 0),
+# each with the event mask off and on.
+masks = [false, true]
+base_divider = 255
+dividers = [1, 16, 70, 255, 256, 4096]
+# A case may need a few quanta: run_cycles = max(sweep run_cycles, this x divider).
+# 3 was too short at divider 4096: c.slli x0,20 reached the final jump in the
+# cycle the run ended (late by 3 quanta), and the release run does not count it.
+run_quanta = 4
+
+# Instruction run just before W (halfwords, little-endian order).
+[matrix.prefix]
+c = [0x0001]          # c.nop
+i = [0x0013, 0x0000]  # addi x0,x0,0
+
+# Other cores. The core's own FIFO is filled by the program, so its sentinels
+# must fit an addi immediate; the lists below swap FIFO0 and FIFO3 of
+# config/sweep.toml for core 3.
+[matrix.cores.3]
+sentinels = [[0xA5A50030, 0xA5A50031], [0xA5A50010, 0xA5A50011], [0xA5A50020, 0xA5A50021],
+             [0x5A0, 0x5A1]]
+
+# H4: cycle traces of quantum halts. Every pulse of the quantum strobe while
+# the core is halted is recorded with the fetch handshake around it.
+[h4]
+# lui rs1=20, auipc rs1=20, lui rs2=20, c.slli x8,20, and a legal read: addi x5,x20,0
+words = [0x000a0337, 0x000a0317, 0x01400337, 0x0452, 0x000a0293]
+dividers = [255, 256, 16, 17, 2, 3]
+prefixes = ["", "c"]
+trace_cycles = 3000
+
+# Divider 1 (the quantum strobe is high in every cycle, so a quantum halt never
+# stalls): a fetch during an x20 read halt completes one cycle early and the
+# final jump of the program is not taken; the core traps past it. Found here,
+# for legal x20 reads too; class name used in results/contexts.json.
+[stale_fetch]
+divider = 1
+class = "stale_fetch"

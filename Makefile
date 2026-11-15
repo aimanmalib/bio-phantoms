@@ -35,6 +35,11 @@
 #                     in the bio-sim image as the console sets up core 0; rewrites
 #                     silicon/expected.json (the board expectations come from the RTL)
 #   make silicon-check  the same, exit 1 when silicon/bins/ or expected.json is stale
+#   make contexts     run the words that hit in wider contexts (dividers, an instruction
+#                     before W, core 3) and trace the quantum halts (H4); rewrites
+#                     results/contexts.*, results/h4*.* and docs/CONTEXTS.md
+#   make contexts-check  exit 1 when those json files or docs/CONTEXTS.md do not follow
+#                     from the committed csv files (no simulation)
 #   make spec-sv-gen  regenerate formal/bio_spec_pkg.sv after spec/ changes
 #   make params       re-read the core parameters from the fetched RTL into
 #                     spec/bio_params.json (needs make fetch)
@@ -49,9 +54,9 @@ PYTHON      ?= python3
 IMAGE_BUILD ?= docker build
 BUILD_DIR   ?= build
 
-.PHONY: check test lint repro repro-quick sweep-check errata-map errata-map-check upstream-test check-against-sweep check-against-sweep-check upstream-scan upstream-scan-check silicon silicon-check spec-sv spec-sv-gen formal-find crosscheck demo issue-draft params fetch
+.PHONY: check test lint repro repro-quick sweep-check errata-map errata-map-check upstream-test check-against-sweep check-against-sweep-check upstream-scan upstream-scan-check silicon silicon-check contexts contexts-check spec-sv spec-sv-gen formal-find crosscheck demo issue-draft params fetch
 
-check: test lint spec-sv sweep-check repro-quick upstream-test check-against-sweep-check silicon-check
+check: test lint spec-sv sweep-check repro-quick upstream-test check-against-sweep-check silicon-check contexts-check
 
 test:
 	$(PYTHON) -m unittest discover -s tests -q
@@ -76,6 +81,13 @@ silicon:
 
 silicon-check:
 	$(PYTHON) silicon/gen.py --check
+
+contexts:
+	$(PYTHON) tools/contexts.py run
+	$(PYTHON) tools/contexts.py h4
+
+contexts-check:
+	$(PYTHON) tools/contexts.py check
 
 errata-map:
 	$(PYTHON) tools/errata_map.py
