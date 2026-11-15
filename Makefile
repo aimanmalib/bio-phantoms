@@ -11,6 +11,8 @@
 #                     spec/bio_spec.py on random words (Verilator in the bio-sim image)
 #   make sweep-check  build the sweep driver (sweep/) and check that the known cases
 #                     get their class from it (Verilator in the bio-sim image)
+#   make sweep-tidy   list the old driver builds and finished raw sweep files that
+#                     `tools/sweep.py tidy --apply` would remove or compress (ADR 0014)
 #   make errata-map   explain the sweep mismatches (tools/explain.py) and regenerate
 #                     results/classes.json and docs/ERRATA-MAP.md from results/
 #   make errata-map-check  exit 1 when those two files differ from a fresh run
@@ -54,7 +56,7 @@ PYTHON      ?= python3
 IMAGE_BUILD ?= docker build
 BUILD_DIR   ?= build
 
-.PHONY: check test lint repro repro-quick sweep-check errata-map errata-map-check upstream-test check-against-sweep check-against-sweep-check upstream-scan upstream-scan-check silicon silicon-check contexts contexts-check spec-sv spec-sv-gen formal-find crosscheck demo issue-draft params fetch
+.PHONY: check test lint repro repro-quick sweep-check sweep-tidy errata-map errata-map-check upstream-test check-against-sweep check-against-sweep-check upstream-scan upstream-scan-check silicon silicon-check contexts contexts-check spec-sv spec-sv-gen formal-find crosscheck demo issue-draft params fetch
 
 check: test lint spec-sv sweep-check repro-quick upstream-test check-against-sweep-check silicon-check contexts-check
 
@@ -75,6 +77,9 @@ spec-sv:
 
 sweep-check:
 	$(PYTHON) tools/sweep.py check
+
+sweep-tidy:
+	$(PYTHON) tools/sweep.py tidy
 
 silicon:
 	$(PYTHON) silicon/gen.py

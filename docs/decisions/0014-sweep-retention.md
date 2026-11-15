@@ -22,9 +22,19 @@ tracked output is `results/sweep-*.csv.gz`.
   `*.polluted.csv`) are never touched.
 - The number lives in `config/sweep.toml` `[retain]`; the code has no default for it, so a missing value is a clear
   error rather than a silent choice.
-- Compressing the raw files of finished sweeps is the next step and will be added to this record.
+- Raw files: a sweep is finished when `results/sweep-<space>-<ctx>.csv.gz` exists and holds exactly the case ids
+  of the raw `<space>-<ctx>.csv` (complete rows only). Then, with `[retain] compress_finished = true`, the raw file
+  is replaced by `<space>-<ctx>.csv.gz`: the gzip file is written to a temporary name in the same directory and
+  renamed into place, and only then is the `.csv` removed, so a failure leaves the raw file as it was. A raw file
+  with ids the result lacks (a sweep resumed with more words) or without a result is never compressed. `run`
+  compresses right after `finish()`, whose output does not change.
+- `run` and `summary` read `<space>-<ctx>.csv.gz` when the `.csv` is absent, so `run` on a compressed finished
+  sweep has no case left instead of starting over. A resumed run writes a new `.csv`, which is read first.
+- `tools/sweep.py tidy` (`make sweep-tidy`) lists the builds it would remove, the raw files it would compress, the
+  space it would free and the files it leaves alone; nothing changes without `--apply`.
 
 ## Consequences
 
 The work directory holds at most `keep_builds` driver builds. Going back to the previous driver version is still a
-cache hit with the default of 2. To keep every build, set `keep_builds` high; nothing else is removed by the build.
+cache hit with the default of 2. To keep every build, set `keep_builds` high; nothing else is removed by the build. The raw data of a finished sweep is never deleted, only compressed;
+`compress_finished = false` turns that off, and `gunzip` restores a `.csv`.

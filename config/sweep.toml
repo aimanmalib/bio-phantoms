@@ -21,8 +21,13 @@ report_list_max = 20
 # `tools/sweep.py` removes the old driver builds (obj-<hash>/, about 140 MB
 # each) but the current one and the most recent ones, `keep_builds` in all
 # (at least 1; the current build is always kept). Set it high to keep them all.
+# When `compress_finished` is true, the raw file of a sweep (<space>-<ctx>.csv)
+# is replaced by <space>-<ctx>.csv.gz once results/ holds the same cases; `run`
+# and `summary` read the .gz. Set it to false to leave the raw files as they are.
+# `tools/sweep.py tidy` lists what these settings would do; `--apply` does it.
 [retain]
 keep_builds = 2
+compress_finished = true
 
 [build]
 top = "bio_bdma_wrapper"

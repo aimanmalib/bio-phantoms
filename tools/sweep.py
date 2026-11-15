@@ -18,6 +18,8 @@ Usage:
     tools/sweep.py run SPACE CTX [--limit N]   sweep a space in one context;
                                                resumes from build/sweep/<space>-<ctx>.csv
     tools/sweep.py summary SPACE CTX           class counts of the cases done so far
+    tools/sweep.py tidy [--apply]              list (or, with --apply, remove) old driver builds
+                                               and compress the raw files of finished sweeps
 """
 from __future__ import annotations
 
@@ -27,6 +29,7 @@ import gzip
 import hashlib
 import io
 import os
+import shutil
 import subprocess
 import sys
 import time
@@ -368,12 +371,13 @@ def check(cfg: dict) -> int:
 
 
 def read_part(part: Path) -> tuple[list[str] | None, dict[str, list[str]]]:
-    """(header, complete rows by id) of a partial run file; empty when it does not exist."""
-    if not part.exists():
+    """(header, complete rows by id) of a partial run file, or of its .csv.gz once compressed
+    (docs/decisions/0014); empty when neither exists."""
+    f = sweep_retain.open_part(part)
+    if f is None:
         return None, {}
-    lines = list(csv.reader(part.open()))
-    header = lines[0] if lines else None
-    return header, {v[0]: v for v in lines[1:] if header and len(v) == len(header)}
+    with f:
+        return sweep_retain.read_rows(f)
 
 
 def run_part(cfg: dict, part: Path, todo: list[tuple[str, int, str]], budget: float | None = None):
@@ -419,7 +423,15 @@ def run(cfg: dict, space: str, ctx: str, limit: int | None) -> int:
         report(classified(cfg, ctx, words, header, rows), cfg["report_list_max"])
     if left == 0:
         finish(cfg, space, ctx, words, header, rows)
+        compress(cfg, part)
     return 0
+
+
+def compress(cfg: dict, part: Path) -> None:
+    """Compress the raw file of a finished sweep ([retain] compress_finished, docs/decisions/0014)."""
+    result = sweep_retain.result_of(part, ROOT / cfg["results_dir"])
+    if sweep_retain.compress_finished(cfg) and sweep_retain.finished(part, result):
+        print(f"sweep: compressed {sweep_retain.compress_part(part).relative_to(ROOT)}")
 
 
 def classified(cfg: dict, ctx: str, words: list[int], header: list[str], rows: dict) -> list[tuple]:
@@ -457,11 +469,9 @@ def report(cases: list[tuple], list_max: int) -> None:
 
 def summary(cfg: dict, space: str, ctx: str) -> int:
     part = ROOT / cfg["work_dir"] / f"{space}-{ctx}.csv"
-    if not part.exists():
+    header, rows = read_part(part)
+    if header is None:
         raise SystemExit(f"sweep: no {part.relative_to(ROOT)}; run `tools/sweep.py run {space} {ctx}` first")
-    lines = list(csv.reader(part.open()))
-    header = lines[0]
-    rows = {v[0]: v for v in lines[1:] if len(v) == len(header)}
     words = controls(cfg) + [w for w in space_words(space, cfg) if w not in controls(cfg)]
     report(classified(cfg, ctx, words, header, rows), cfg["report_list_max"])
     return 0
@@ -502,6 +512,37 @@ def compare(cfg: dict, space: str, ctx_a: str, ctx_b: str) -> int:
     return 0
 
 
+def tidy(cfg: dict, apply: bool) -> int:
+    """List what retention would remove or compress in work_dir; do it with `apply` (docs/decisions/0014)."""
+    work = ROOT / cfg["work_dir"]
+    keep = sweep_retain.retain_cfg(cfg)["keep_builds"]
+    current = build_dir(cfg)
+    if not current.exists():  # not built yet: keep the newest builds instead
+        found = sweep_retain.builds(work)
+        current = found[0] if found else current
+    stale = sweep_retain.stale_builds(work, current, keep)
+    parts = sweep_retain.compressible(work, ROOT / cfg["results_dir"]) if sweep_retain.compress_finished(cfg) else []
+    mb = lambda n: f"{n / 1e6:.1f} MB"  # noqa: E731
+    verb = "" if apply else "would "
+    print(f"sweep: tidy {work.relative_to(ROOT)} (keep_builds = {keep}, current {current.name})")
+    freed = 0
+    for p in stale:
+        n = sweep_retain.size(p)
+        freed += n
+        print(f"  {verb}remove {p.name} ({mb(n)})")
+        if apply:
+            shutil.rmtree(p)
+    for p in parts:
+        raw = p.stat().st_size
+        freed += raw - sweep_retain.compress_part(p).stat().st_size if apply else raw
+        print(f"  {verb}compress {p.name} ({mb(raw)} raw)")
+    for p in sweep_retain.unmanaged(work):
+        print(f"  left alone {p.name} ({mb(sweep_retain.size(p))})")
+    note = "" if apply else " at most (compressed files take some space); run with --apply to do it"
+    print(f"sweep: {verb}free {mb(freed)}{note}")
+    return 0
+
+
 def fields(word: int) -> tuple[int, ...]:
     """Register fields of a word: rd/rs1/rs2 for 32-bit, the 5-bit fields [11:7] and [6:2] for 16-bit."""
     if length(word) == 4:
@@ -523,8 +564,12 @@ def main(argv: list[str] | None = None) -> int:
     cp = sub.add_parser("compare")
     cp.add_argument("space")
     cp.add_argument("ctx", nargs=2)
+    td = sub.add_parser("tidy")
+    td.add_argument("--apply", action="store_true", help="remove and compress (default: only list)")
     args = ap.parse_args(argv)
     cfg = load_cfg()
+    if args.cmd == "tidy":
+        return tidy(cfg, args.apply)
     if args.cmd == "check":
         return check(cfg)
     if args.cmd == "compare":
