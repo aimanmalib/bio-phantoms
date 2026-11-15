@@ -142,6 +142,37 @@ class BuildCallsRetainTest(unittest.TestCase):
             self.assertEqual(sweep_retain.builds(work)[0].name, "obj-cur")
 
 
+class TidyRetainTest(unittest.TestCase):
+    """`sweep.py tidy`: the build side of retention (keep_builds, current build, files left alone)."""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.root = Path(self.tmp.name)
+        (self.root / "results").mkdir()
+        self.work = make_work(self.root, ["obj-cur", "obj-a", "obj-b", "obj-c"])  # current is the oldest
+        self.cfg = dict(sweep.load_cfg(), work_dir="sweep", results_dir="results",
+                        retain={"keep_builds": 2, "compress_finished": False})
+        for p in (mock.patch.object(sweep, "ROOT", self.root), mock.patch("builtins.print")):
+            p.start()
+            self.addCleanup(p.stop)
+
+    def tidy(self, current: str, apply: bool) -> set[str]:
+        with mock.patch.object(sweep, "build_dir", return_value=self.work / current):
+            self.assertEqual(sweep.tidy(self.cfg, apply=apply), 0)
+        return {p.name for p in self.work.iterdir()}
+
+    def test_tidy_lists_only_without_apply(self):
+        before = {p.name for p in self.work.iterdir()}
+        self.assertEqual(self.tidy("obj-cur", apply=False), before)
+
+    def test_tidy_apply_keeps_current_newest_and_other_files(self):
+        self.assertEqual(self.tidy("obj-cur", apply=True), {"obj-cur", "obj-c", *OTHER_FILES})
+
+    def test_tidy_without_current_build_keeps_the_newest(self):
+        self.assertEqual(self.tidy("obj-not-built", apply=True), {"obj-c", "obj-b", *OTHER_FILES})
+
+
 def make_work_existing(work: Path, names_oldest_first: list[str]) -> None:
     for i, name in enumerate(names_oldest_first):
         d = work / name
