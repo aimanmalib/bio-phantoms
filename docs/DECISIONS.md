@@ -1,0 +1,21 @@
+# Design decisions
+
+Each design decision in this repository is recorded in its own file in `decisions/`; this table lists them in order.
+
+| No. | Decision | Status | Date |
+|---|---|---|---|
+| [0001](decisions/0001-scope-language-license.md) | Scope, language and license | accepted | 2026-11-13 |
+| [0002](decisions/0002-specification-reading.md) | How the specification reads the documents | accepted | 2026-11-13 |
+| [0003](decisions/0003-specification-mirror.md) | SystemVerilog mirror of the specification | accepted | 2026-11-13 |
+| [0004](decisions/0004-sweep-driver.md) | Sweep driver and verdict | accepted | 2026-11-13 |
+| [0005](decisions/0005-space-b-contexts.md) | Contexts for the 32-bit space | accepted | 2026-11-14 |
+| [0006](decisions/0006-explaining-mismatches.md) | Explaining the sweep mismatches | accepted | 2026-11-14 |
+| [0007](decisions/0007-upstream-tool-patches.md) | Patches to the upstream errata tools | accepted | 2026-11-14 |
+| [0008](decisions/0008-formal-find.md) | Bounded formal check: DUT-F, checker and the `find` task | accepted | 2026-11-15 |
+| [0009](decisions/0009-formal-clean-crosscheck.md) | Formal `clean` task and the two-way check with the sweep map | accepted | 2026-11-15 |
+| [0010](decisions/0010-upstream-scan.md) | Upstream scan (M5) | accepted | 2026-11-15 |
+| [0011](decisions/0011-silicon-expectations.md) | Board test programs and their RTL expectations | accepted | 2026-11-15 |
+| [0012](decisions/0012-board-replay.md) | Board replay script and its fake console | accepted | 2026-11-15 |
+| [0013](decisions/0013-hit-contexts.md) | Wider contexts for the hit words, and H4 | accepted | 2026-11-15 |
+
+A new decision adds a file in `decisions/` and a row here.
