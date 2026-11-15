@@ -105,6 +105,32 @@ class Witness(unittest.TestCase):
         # c.slli x8, 20 (0x0452) has shift amount 20: H3 shape.
         self.assertEqual(formal.check_witness(0x0452, self.covers["quantum_c"]), ("c.slli", []))
 
+    def test_bug2_reads_the_rs2_field(self):
+        # lbu x15, 20(x21): [24:20] = 20 (BUG 2). One bit up, [24:20] = 21 is not the quantum register.
+        self.assertEqual(formal.check_witness(0x014AC783, self.covers["quantum_rs2"]), ("lbu", []))
+        _, probs = formal.check_witness(0x015AC783, self.covers["quantum_rs2"])
+        self.assertTrue(probs and "holds no quantum register" in probs[0], probs)
+
+    def test_read_class_needs_a_real_read(self):
+        # lb x0, 1040(x16) reads x16: the pop class holds. lui x5, 0x80 has [19:15] = 16 but reads nothing.
+        self.assertEqual(formal.check_witness(0x41080003, self.covers["pop_missing"]), ("lb", []))
+        _, probs = formal.check_witness(0x000802B7, self.covers["pop_missing"])
+        self.assertTrue(probs and "does not read x16" in probs[0], probs)
+
+    def test_recorded_witnesses_match_the_spec(self):
+        # results/formal-find.json is written by make formal-find; recheck every word without the image.
+        cfg = formal.load_cfg()
+        data = json.loads((ROOT / cfg["witnesses"]).read_text())
+        self.assertEqual(data["find_status"], "PASS")
+        self.assertEqual(data["unreached"], [])
+        self.assertEqual(data["problems"], [])
+        self.assertTrue(data["raw"].get("failed"), "the raw run records no failed assertion")
+        self.assertEqual(set(data["covers"]), set(self.covers))
+        for label, rec in data["covers"].items():
+            self.assertTrue(rec["reached"], label)
+            name, probs = formal.check_witness(int(rec["word"], 16), self.covers[label])
+            self.assertEqual((name, probs), (rec["mnemonic"], []), label)
+
     def test_every_cover_in_config_is_in_the_patch(self):
         patch = (ROOT / "formal/checker.patch").read_text()
         labels = set(re.findall(r"\+\s*fb_(\w+):\s*cover", patch))
