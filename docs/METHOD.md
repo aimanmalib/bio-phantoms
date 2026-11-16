@@ -1,0 +1,156 @@
+# Method
+
+How the errata map is built, step by step, and what each step does not show. Every number here has a row in
+`docs/MEASURED.md` with the command that produced it (`make lint` checks this). Design decisions are in
+`docs/DECISIONS.md`.
+
+The chain is: specification → RTL sweep → explanation of every mismatch → wider contexts → bounded formal check
+→ patched upstream tools → board replay kit. Each step uses the published RTL at the commits pinned in
+`config/upstream.toml` (checked by SHA-256 at fetch time). The RTL is never copied into this repository and never
+changed.
+
+**Silicon status: RTL only so far.** The board replay kit is written and tested against a fake console, but it
+has not been run on a Dabao board. There is no board transcript in `silicon/results/`, so nothing in this
+repository is a claim about silicon.
+
+## 1. Specification (`spec/`, `formal/bio_spec.sv`)
+
+`spec/bio_spec.py` is plain Python with no dependencies. `decode(word)` gives the length, legality and the
+architectural registers an instruction reads and writes, by the unprivileged RISC-V specification, not by the
+internal fields of the core. `effects()` gives the side effects the BIO register table in the documentation
+permits: a read of x16-x19 pops one FIFO entry, a read or write of x20 waits for a quantum, a read of x30 waits
+for an event, a write of x16-x19 pushes one entry. The core parameters (C extension, multiplier, no divider,
+registers 16-31) are read from the `picorv32` instance in `bio_bdma.sv` by a script (`make params`).
+
+- Tests: 51 instruction words decode as `objdump` lists them; the 16 rows of the register table match.
+- A SystemVerilog mirror (`formal/bio_spec.sv`) gives the same answers on 100,000 random words in three core
+  configurations, with 0 differences; three deliberate changes to the mirror are each caught (`make spec-sv`).
+
+Limits: the specification is a reading of the documentation ([ADR 0002](decisions/0002-specification-reading.md)). One choice is a policy, not a fact: an
+architectural read of x20 is treated as permitted, because the documentation names only the write. A different
+reading moves words between `ok` and `phantom_quantum`; it does not hide them.
+
+## 2. RTL sweep (`sweep/`, `tools/sweep.py`)
+
+The device is `bio_bdma_wrapper`, built as bio-sim builds it, in Verilator. A C++ driver runs many cases in one
+process: for each case a new model, load a short program through APB, set the divider and event mask, run to a
+marker or a cycle limit, write one CSV row ([ADR 0004](decisions/0004-sweep-driver.md)).
+
+- **Verdict (black box).** The program pushes the cycle counter to FIFO0 before and after the word under test;
+  the host compares the delta with a control word of the same length. FIFOs are pre-filled with sentinels, so a
+  phantom pop shows as a lower FIFO level. An event wait is detected by a time-out. The same observations can be
+  made on a board.
+- **Probes (white box).** Read-only probes chosen by `sweep/sweep.vlt` (`regfifo_rd`, `quanta_halt`,
+  `stalling_for_event`, `stall`, the PC, trap) explain the verdict. They do not decide it.
+- **Spaces.** (a) all 49,152 16-bit words; (b) 1,048,576 structured 32-bit words: every opcode and funct3, four
+  funct7 values, every value of the two register fields, rd fixed; (c) the write side: rd 0-31 on four
+  instructions, 130 cases per context.
+- **Contexts.** Event mask 0 and 1 × quantum divider 255 and 256 for spaces a and c. Space b runs once (mask 1,
+  divider 255) plus the x30 words with mask 0, because the four contexts of space a changed only the words with
+  x30 in a field and late against never finishing ([ADR 0005](decisions/0005-space-b-contexts.md)).
+
+Total: 1,310,224 cases. A fresh model per case was needed: the decoded register addresses of the core have no
+reset, and with one model per batch a permanent halt carried into every later case (`docs/MEASURED.md`, 2026-11-14).
+
+## 3. Explaining every mismatch (`tools/explain.py`, `docs/ERRATA-MAP.md`)
+
+The sweep classifier leaves a case `mismatch_unexplained` when the black-box verdict and the probes do not agree
+on one class. `tools/explain.py` places such a case only when every observation fits one rule from
+`config/errata.toml` ([ADR 0006](decisions/0006-explaining-mismatches.md)). All 325,502 of them are placed; 0 are left. The rules name two kinds of cause:
+
+- mechanisms of the core: a FIFO drained during a halt, a repeated pop until the FIFO is empty, an illegal word
+  that stalls and never traps, a pop lost when both fields name the same FIFO;
+- limits of the test setup: a control transfer that leaves the case program, a store into the case program, a
+  permitted event wait that the model does not release.
+
+`make errata-map` writes `results/classes.json` and `docs/ERRATA-MAP.md`; a second run gives the same bytes.
+
+Limits: "explained" means one rule fits all observations, not that the rule is the only possible cause. Words
+in the test-setup rows are not judged: a jump leaves the fixed program, and its effect is attributed to the
+word it lands on. Writing `sfr_event_set` does not release an event wait in the model, so the event-release half
+of the verdict is not tested in simulation.
+
+## 4. Wider contexts and H4 (`tools/contexts.py`, `docs/CONTEXTS.md`)
+
+The 247 words that hit (or stand for a hit clause) run in 18 more contexts, one factor at a time: dividers 1, 16,
+70, 255, 256 and 4096, an instruction before the word (`c.nop` or `addi x0,x0,0`), core 3, each with mask 0 and
+1 ([ADR 0013](decisions/0013-hit-contexts.md)): 4,482 cases, 0 unexplained. The prefix `addi` and core 3 change no class; `c.nop` changes only
+compressed jumps. At divider 1 phantom words and the legal x20 read trap one word past the final jump
+(`stale_fetch`).
+
+H4 (a phantom quantum halt that never ends) is explained from cycle traces, not guessed. With a fetch pending,
+a halt ends only on a quantum pulse that falls in a cycle with `mem_ready` 1: 18 of 18 such pulses ended it, 0
+of 6,643 with `mem_ready` 0 did. `mem_ready` alternates every cycle, so with an even divider the pulses keep the
+same parity and a halt that misses once misses forever. The halts that never ended were all at even dividers
+(2, 16, 256), and an instruction before the word changes the parity. The legal x20 read behaves the same way:
+it can also wait forever at an even divider. This is a stop of the core itself, not a path out of it.
+
+## 5. Bounded formal check (`formal/`, `make formal-find`, `make crosscheck`)
+
+DUT-F is `picorv32` with the BIO parameters plus the register-file module extracted from `bio_bdma.sv` by a
+script. A patch adds a checker inside `` `ifdef FORMAL_BIO `` only; `git diff` shows it adds assertions and
+nothing else. Instruction words, memory ready, FIFO data, GPIO and event inputs are free. Properties, every cycle
+after reset:
+
+- A1: a FIFO read strobe ⇒ the current instruction reads that FIFO register architecturally;
+- A2: a quantum halt ⇒ it reads or writes x20;
+- A3: an event wait ⇒ it reads x30.
+
+Tasks (SymbiYosys, OSS CAD Suite pinned by date, [ADR 0008](decisions/0008-formal-find.md), [ADR 0009](decisions/0009-formal-clean-crosscheck.md)):
+
+- `raw`: A1-A3 as stated fail, as expected.
+- `find`: cover mode, depth 20; all 12 class covers reached, each witness word checked against `spec/`.
+- `clean`: A1-A3 outside the `errata` predicate generated from `results/classes.json` (194 clauses) hold in a
+  bounded model check to depth 25 from reset, for every instruction stream and every input.
+- `cross`: each of the 194 clauses is needed: its cover is reached only when that clause alone permits the
+  strobe. Together, `clean` and `cross` check the map against the formal model in both directions.
+
+Earlier `clean` runs failed on phantoms the map did not yet name (`jal` with [24:20] = 20, an illegal word that
+halts and then traps, `fence` with rd = 20); the sweep space and the map were extended until it passed.
+
+Limits: bounded, depth 25 from reset; no induction was run, so this is not an unbounded proof. One core, without
+the clock gate of the block: the properties are about the strobes being raised, not about how long a halt
+lasts (that is the sweep and H4). The A4 and A5 write-side and exactly-once properties are not checked.
+
+## 6. Upstream tools (`upstream/`, `make upstream-test`, `make upstream-scan`)
+
+Four patches to bio-sim's post-link errata check, its C-to-assembly rewriter and its README ([ADR 0007](decisions/0007-upstream-tool-patches.md)). They apply to the pinned commit
+and bio-sim's own tests pass there with the added ones. `make check-against-sweep` runs the patched check over
+every swept word: 303,347 words hit, 0 are missed by the patched check; the official check misses 288,632 of
+them. False positives are listed by group in `results/checker.json`.
+
+The scan ([ADR 0010](decisions/0010-upstream-scan.md)) assembles the BIO programs at the pinned upstream commits: 85 found, 82 assembled; 11 words
+in 9 programs have [19:15] = 30 on `lui`; 0 BUG 1 or BUG 2 words.
+
+Limits: a word whose effect only shows at a jump target is counted at the target, not at the jump. The scan
+reports words, not failures: whether a program stops also depends on its event mask.
+
+## 7. Board replay kit (`silicon/`)
+
+`silicon/gen.py` builds 9 short test programs from `config/silicon.toml` and runs each in the RTL at two
+`bio clk` values that give dividers 255 and 256, set up as the stock console sets up the core. What the RTL
+reads from FIFO0 is written to `silicon/expected.json` ([ADR 0011](decisions/0011-silicon-expectations.md)): 18 runs, generated, not typed.
+`silicon/replay.py` (Python and pyserial only) sends the same programs through the console's `bio` commands on a
+stock Dabao with no firmware change and records what the board returns ([ADR 0012](decisions/0012-board-replay.md)). It is tested against a fake
+console (`tests/fake_console.py`); the tests do not touch a board.
+
+Limits: the console drives one core (any free one) and FIFO0 only, so classes that need another FIFO or core are RTL only. The
+expectations assume a 700 MHz fast clock and core 0; the replay records the frequency and core the board reports.
+A board result that differs from the RTL is a finding to report, not an expectation to correct.
+
+## What this does not cover
+
+- Silicon: no board run yet (see the top of this file).
+- 32-bit words outside space b (other funct7 values, other rd values) are not swept; the formal `clean` task
+  covers every word, but only to depth 25 and only for the three properties above.
+- Timing beyond the contexts listed: other dividers, longer instruction sequences, several cores at once.
+- Security: the sweep and the formal check look at side effects inside one core's register file; nothing here
+  tests isolation between cores or the host.
+
+## Reproduce
+
+`make check` runs the fast checks (unit tests, lint, the mirror check, the known-word sweep, the replay subset,
+patch tests, and the checks that generated files are current). `make repro` replays the known cases; `make
+errata-map`, `make contexts`, `make formal-find`, `make crosscheck`, `make upstream-scan` and `make silicon`
+rebuild the results. Full sweeps take hours on one CPU; `tools/sweep.py run <space> <ctx>` resumes
+an interrupted run from its partial file.

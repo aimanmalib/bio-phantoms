@@ -6,6 +6,9 @@ replayed on a stock Dabao.
 **Status: work in progress.** Nothing below is a result yet. Each claim this repository makes will have a row in
 `docs/MEASURED.md` with the command that produced it.
 
+Silicon: RTL only so far. The board replay kit in `silicon/` has not been run on a board yet. How each
+result is produced, and its limits: `docs/METHOD.md`.
+
 ## What this is
 
 The BIO block of the Baochip-1x has small RISC-V cores whose upper registers are FIFOs, a quantum timer, GPIO and
@@ -33,6 +36,7 @@ that are not register numbers still reach the register file and trigger FIFO rea
 | `tools/` | helper scripts (`fetch-upstream.sh`, `repro.py`, `demo_stuck.py`, `issue_draft.py` for the upstream issue text, `spec_sv.py` for the mirror check, documentation lint) |
 | `tests/` | unit tests (`make check`) |
 | `docs/decisions/` | design decisions |
+| `docs/METHOD.md` | how each result is produced, and what it does not show |
 | `docs/MEASURED.md` | every measured number, with the command that produced it |
 
 Upstream RTL is not copied here. It is fetched at build time from the commits in `config/upstream.toml` and checked
