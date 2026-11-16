@@ -97,6 +97,24 @@ class ReadmeTests(LintFixture):
         self.assertEqual(self.run_lint(), [f"{self.cfg['readme']}: number 1 has no row in {self.cfg['measured']}"])
 
 
+class NumberDocsTests(LintFixture):
+    def test_method_numbers_need_a_measured_row(self):
+        self.assertIn("docs/METHOD.md", self.cfg["number_docs"])
+        self.write("docs/METHOD.md", "# Method\n\nWe swept 49,152 words at depth 25.\n")
+        self.assertEqual(self.run_lint(), [f"docs/METHOD.md: number 25 has no row in {self.cfg['measured']}"])
+
+    def test_decision_record_names_are_not_numbers(self):
+        self.write("docs/METHOD.md", "See ADR 0004 and ADR 0013, not 0013 alone or ADR 13.\n")
+        self.assertEqual(self.run_lint(), [
+            f"docs/METHOD.md: number 0013 has no row in {self.cfg['measured']}",
+            f"docs/METHOD.md: number 13 has no row in {self.cfg['measured']}",
+        ])
+
+    def test_missing_method_is_not_an_error(self):
+        self.assertFalse((self.root / "docs/METHOD.md").exists())
+        self.assertEqual(self.run_lint(), [])
+
+
 class TbdTests(LintFixture):
     def test_tbd_allowed_before_freeze_and_rejected_after(self):
         marker = self.cfg["tbd_marker"]

@@ -4,8 +4,9 @@
 Checks, with settings from config/lint.toml:
 
 1. The root README names the event and has the AI disclosure heading.
-2. Every number in the README prose also appears in docs/MEASURED.md
-   (or in the allow list), so each published figure has a source.
+2. Every number in the prose of the README and docs/METHOD.md
+   (`number_docs`) also appears in docs/MEASURED.md (or in the allow
+   list), so each published figure has a source.
 3. No "(TBD-" placeholder in README.md or docs/ after the freeze date.
 4. No tracked text file matches a forbidden pattern or contains a word from
    the internal word list.
@@ -67,17 +68,29 @@ def check_readme(root: Path, cfg: dict) -> list[str]:
         out.append(f"{cfg['readme']}: event name {cfg['event_name']!r} not found")
     if cfg["ai_heading"] not in text.splitlines():
         out.append(f"{cfg['readme']}: heading {cfg['ai_heading']!r} not found")
+    return out
+
+
+def check_numbers(root: Path, cfg: dict) -> list[str]:
+    """Every number in the prose of each `number_docs` file is in MEASURED.md."""
     measured_path = root / cfg["measured"]
     measured = set()
     if measured_path.is_file():
         measured = set(numbers(measured_path.read_text(encoding="utf-8")))
     allowed = {str(n).replace(",", "") for n in cfg.get("allowed_numbers", [])}
-    body = prose(text)
-    for phrase in cfg.get("allowed_phrases", []):
-        body = body.replace(phrase, " ")
-    for n in dict.fromkeys(numbers(body)):
-        if n not in measured and n not in allowed:
-            out.append(f"{cfg['readme']}: number {n} has no row in {cfg['measured']}")
+    out = []
+    for rel in cfg["number_docs"]:
+        path = root / rel
+        if not path.is_file():
+            continue  # a missing README is reported by check_readme
+        body = prose(path.read_text(encoding="utf-8"))
+        for phrase in cfg.get("allowed_phrases", []):
+            body = body.replace(phrase, " ")
+        for pattern in cfg.get("allowed_name_patterns", []):
+            body = re.sub(pattern, " ", body)
+        for n in dict.fromkeys(numbers(body)):
+            if n not in measured and n not in allowed:
+                out.append(f"{rel}: number {n} has no row in {cfg['measured']}")
     return out
 
 
@@ -139,7 +152,7 @@ def listed_files(root: Path) -> list[str]:
 
 
 def lint(root: Path, cfg: dict, files: list[str], now: dt.datetime) -> list[str]:
-    return check_readme(root, cfg) + check_tbd(root, cfg, files, now) + check_text(root, cfg, files)
+    return check_readme(root, cfg) + check_numbers(root, cfg) + check_tbd(root, cfg, files, now) + check_text(root, cfg, files)
 
 
 def main(argv: list[str] | None = None) -> int:

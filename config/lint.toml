@@ -5,15 +5,19 @@ readme = "README.md"
 measured = "docs/MEASURED.md"
 event_name = "Dabao Open Hardware Hackathon"
 ai_heading = "## AI disclosure"
+# Documents whose numbers must each appear in the measured file.
+number_docs = ["README.md", "docs/METHOD.md"]
 
 # Placeholder slots like "(TBD-name)" are allowed until the feature freeze.
 tbd_marker = "(TBD-"
 tbd_forbidden_after = "2026-12-10T22:00:00+08:00"
 
-# Numbers in the README that need no row in MEASURED.md (years, versions).
+# Numbers in the number_docs that need no row in MEASURED.md (years, versions).
 allowed_numbers = []
 # Names that contain a number but are not a measurement (exact phrases).
 allowed_phrases = ["BUG 1", "BUG 2", "Devcon 8"]
+# Regular expressions for numbered names (decision records), not measurements.
+allowed_name_patterns = ["\\bADR \\d{4}\\b"]
 
 # Regular expressions that must not match any tracked text file
 # (host paths, private working-note names). Written as patterns so that
