@@ -52,7 +52,8 @@ Expected last line:
 repro (full): 26 cases, 26 match, container wall time ... s
 ```
 
-Any difference exits 1. On our host it took 24.5 s. `make check` runs the fast checks; `docs/METHOD.md` lists
+Any difference exits 1. On our host it took 24.5 s; from a fresh clone, with the image already pulled,
+26.9 s. `make check` runs the fast checks; `docs/METHOD.md` lists
 the targets that rebuild each result.
 
 ## Run it on a Dabao
@@ -108,7 +109,7 @@ of 30 on `lui`; 8 of the 9 never write the event mask and the ninth writes 0.
 ## AI disclosure
 
 I directed an AI coding agent (Claude Code, Anthropic) to build this. I am not a chip designer. The agent read the RTL and
-wrote the test bench, the properties, the checker patch and this text. I chose what to build and what to claim(TBD-board-clause).
+wrote the test bench, the properties, the checker patch and this text. I chose what to build and what to claim.
 Nothing here depends on trusting me or the agent: each result comes from the published RTL, Verilator and SymbiYosys, and
 each one has a command that reproduces it.
 

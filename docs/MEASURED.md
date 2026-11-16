@@ -150,3 +150,10 @@ to depth 25 from reset, for every instruction stream and every FIFO, event and G
 | 2026-11-16 | `make video-record` (`tools/video.py record`, asciinema 2.4.0, demo and formal images present) | five terminal scenes recorded to `docs/media/casts/`; last output at 43.3 s (`stuck`), 3.3 s (`why`), 87.1 s (`sweep`), 22.6 s (`bmc`), 44.2 s (`patched`) after the scene starts; no cast matches the forbidden patterns of `config/lint.toml` |
 | 2026-11-16 | `make video`, then `python3 tools/video.py measure` (agg 1.5.0, ffmpeg 6.1.1) | `docs/media/demo.mp4`: 115.1 s, 1920x1080 H.264, 0 audio streams, 1,181,619 bytes; waits longer than 1.5 s cut to 1.5 s; scenes 14.6 s, 23.3 s, 22.5 s, 20.5 s, 22.1 s and two 6.0 s cards; 1 min 31 s wall time on the host |
 | 2026-11-16 | `make gif`, then `python3 tools/video.py measure` | `docs/media/demo.gif`: the `stuck` scene, 979x515, 6.1 s, 16,204 bytes |
+
+## M8. Fresh clone (`git clone`, `make repro`)
+
+| Date | Command | Result |
+|---|---|---|
+| 2026-11-16 | `git clone https://github.com/aimanmalib/bio-phantoms` (at `64ca940`), then `make repro` in the clone, no local `config.local.mk` | 26 cases, 26 match; 26.9 s wall time on the host, 26.6 s of it in the container, with the bio-sim image already pulled; the clone has no changed or new file afterwards |
+| 2026-11-16 | `make test lint` in the same clone | 250 tests pass (2 skipped), lint 0 problems; 11.7 s wall time |

@@ -6,7 +6,7 @@ measured = "docs/MEASURED.md"
 event_name = "Dabao Open Hardware Hackathon"
 ai_heading = "## AI disclosure"
 # Documents whose numbers must each appear in the measured file.
-number_docs = ["README.md", "docs/METHOD.md"]
+number_docs = ["README.md", "docs/METHOD.md", "docs/submission/SUBMISSION.md"]
 
 # Placeholder slots like "(TBD-name)" are allowed until the feature freeze.
 tbd_marker = "(TBD-"

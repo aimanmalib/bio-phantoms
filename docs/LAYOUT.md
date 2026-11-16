@@ -16,6 +16,7 @@ What each folder holds. How the results are produced: `docs/METHOD.md`.
 | `tests/` | unit tests (`make check`) |
 | `docs/media/` | the demo video and README GIF, rendered by `tools/video.py` (`make video`, `make gif`) from the terminal recordings in `casts/` (`make video-record`, ADR 0015) |
 | `docs/decisions/` | design decisions |
+| `docs/submission/` | the text for the submission form (`SUBMISSION.md`) |
 | `docs/METHOD.md` | how each result is produced, and what it does not show |
 | `docs/MEASURED.md` | every measured number, with the command that produced it |
 
