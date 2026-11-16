@@ -14,6 +14,7 @@ What each folder holds. How the results are produced: `docs/METHOD.md`.
 | `demo/stuck/` | a plain C program that the official toolchain accepts and that stops the core (`make demo`) |
 | `tools/` | helper scripts (`fetch-upstream.sh`, `repro.py`, `demo_stuck.py`, `issue_draft.py` for the upstream issue text, `spec_sv.py` for the mirror check, documentation lint) |
 | `tests/` | unit tests (`make check`) |
+| `docs/media/` | the demo video and README GIF, rendered by `tools/video.py` (`make video`, `make gif`) from the terminal recordings in `casts/` (`make video-record`, ADR 0015) |
 | `docs/decisions/` | design decisions |
 | `docs/METHOD.md` | how each result is produced, and what it does not show |
 | `docs/MEASURED.md` | every measured number, with the command that produced it |

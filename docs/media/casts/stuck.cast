@@ -1,0 +1,5 @@
+{"version": 2, "width": 100, "height": 22, "timestamp": 1794801226, "env": {"SHELL": "/bin/bash", "TERM": "xterm-256color"}}
+[0.011588, "o", "\u001b[1;32m$\u001b[0m python3 tools/demo_stuck.py\r\n"]
+[42.23329, "o", "demo stuck: check PASS, 1 phantom U-type word(s), pin 16 first rise none\r\ndemo control: check PASS, 0 phantom U-type word(s), pin 20 first rise 80\r\ndemo patched: check PASS, 0 phantom U-type word(s), pin 16 first rise 110\r\n"]
+[42.277127, "o", "\u001b[1;32m$\u001b[0m grep -n 'lui.*x11,0xff0' build/demo/sw/stuck/stuck.dis\r\n"]
+[43.288294, "o", "12:   a:\t00ff05b7          \tlui\tx11,0xff0\r\n"]

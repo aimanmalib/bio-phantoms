@@ -1,0 +1,7 @@
+{"version": 2, "width": 100, "height": 22, "timestamp": 1794801458, "env": {"SHELL": "/bin/bash", "TERM": "xterm-256color"}}
+[0.007431, "o", "\u001b[1;32m$\u001b[0m python3 tools/video.py lines build/upstream/bio_sim/rtl/bio_bdma.sv 2195-2200 2199\r\n"]
+[1.09035, "o", "2195:                 regfifo_rd[3] = ren1;\r\n2196:             end\r\n2197:             6'b010100: begin // 20\r\n2198:                 rdata1 = 0;\r\n\u001b[1;33m2199:                 quanta_rd = 1;\u001b[0m\r\n2200:             end\r\n"]
+[1.100957, "o", "\u001b[1;32m$\u001b[0m python3 tools/video.py lines build/upstream/bio_sim/rtl/bio_bdma.sv 2128-2129 2129\r\n"]
+[2.173615, "o", "2128:         stalling_for_event = ((event_mask & aggregated_events) == 0) && (event_mask != 0) &&\r\n\u001b[1;33m2129:             ((ren1 && (raddr1 == 30)) || (ren2 && (raddr2 == 30)));\u001b[0m\r\n"]
+[2.184276, "o", "\u001b[1;32m$\u001b[0m python3 tools/video.py lines build/upstream/bio_sim/rtl/picorv32.v 1459-1462 1461\r\n"]
+[3.276049, "o", "1459:         .reset_n(resetn),\r\n1460:         .wen(resetn && cpuregs_write && latched_rd),\r\n\u001b[1;33m1461:         .ren1(resetn && (cpu_state == cpu_state_ld_rs1)),\u001b[0m\r\n1462:         .ren2(resetn && (cpu_state == cpu_state_ld_rs1)\r\n"]

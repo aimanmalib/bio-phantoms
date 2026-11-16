@@ -18,5 +18,6 @@ Each design decision in this repository is recorded in its own file in `decision
 | [0012](decisions/0012-board-replay.md) | Board replay script and its fake console | accepted | 2026-11-15 |
 | [0013](decisions/0013-hit-contexts.md) | Wider contexts for the hit words, and H4 | accepted | 2026-11-15 |
 | [0014](decisions/0014-sweep-retention.md) | Retention in the sweep work directory | accepted | 2026-11-15 |
+| [0015](decisions/0015-demo-video.md) | Demo video and README GIF from terminal recordings | accepted | 2026-11-16 |
 
 A new decision adds a file in `decisions/` and a row here.

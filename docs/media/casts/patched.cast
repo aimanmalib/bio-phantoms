@@ -1,0 +1,13 @@
+{"version": 2, "width": 100, "height": 22, "timestamp": 1794801546, "env": {"SHELL": "/bin/bash", "TERM": "xterm-256color"}}
+[0.015931, "o", "\u001b[1;32m$\u001b[0m python3 upstream/run_tests.py 2>&1 | grep -E '^(Ran|OK)'\r\n"]
+[3.435972, "o", "Ran 32 tests in 2.171s\r\nOK\r\n"]
+[3.464094, "o", "\u001b[1;32m$\u001b[0m python3 tools/demo_stuck.py\r\n"]
+[43.194116, "o", "demo stuck: check PASS, 1 phantom U-type word(s), pin 16 first rise none\r\ndemo control: check PASS, 0 phantom U-type word(s), pin 20 first rise 80\r\ndemo patched: check PASS, 0 phantom U-type word(s), pin 16 first rise 110\r\n"]
+[43.237555, "o", "\u001b[1;32m$\u001b[0m sed -n '12,20p' build/demo/sw-patched/patched/patched.dis\r\n"]
+[44.246398, "o", "   a:\t"]
+[44.246946, "o", "00f005b7          \tlui\tx11,0xf00\r\n   e:\tfe512e23          \tsw\tx5,-4(x2) # ffc <__bio_postlink_code_end+0xfc6>\r\n  12:\t42bd                \tli\tx5,15\r\n  14:\t0292                \tslli\tx5,x5,0x4\r\n  16:\t02b2                \tslli\t"]
+[44.247171, "o", "x5,x5,0xc\r\n  18:\t9596                \tadd\tx11,x11,x5\r\n  1a:\tffc12283          \tlw\tx5,-4(x2)\r\n  1e:\t8d2e                \t"]
+[44.247221, "o", "mv\tgpmask,x11"]
+[44.247265, "o", "\r\n  20:"]
+[44.247507, "o", "\t8c2e                \tmv\tdirout,x11"]
+[44.248268, "o", "\r\n"]

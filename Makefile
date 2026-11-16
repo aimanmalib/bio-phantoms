@@ -42,6 +42,12 @@
 #                     results/contexts.*, results/h4*.* and docs/CONTEXTS.md
 #   make contexts-check  exit 1 when those json files or docs/CONTEXTS.md do not follow
 #                     from the committed csv files (no simulation)
+#   make video-record  run the commands of each terminal scene of config/video.toml under
+#                     asciinema; rewrites docs/media/casts/ (needs make fetch and the demo
+#                     and formal images; about 6 minutes)
+#   make video        render docs/media/demo.mp4 from the casts (agg, ffmpeg; captions
+#                     and text cards from config/video.toml) and check its limits
+#   make gif          render the README GIF docs/media/demo.gif from one cast
 #   make spec-sv-gen  regenerate formal/bio_spec_pkg.sv after spec/ changes
 #   make params       re-read the core parameters from the fetched RTL into
 #                     spec/bio_params.json (needs make fetch)
@@ -56,7 +62,7 @@ PYTHON      ?= python3
 IMAGE_BUILD ?= docker build
 BUILD_DIR   ?= build
 
-.PHONY: check test lint repro repro-quick sweep-check sweep-tidy errata-map errata-map-check upstream-test check-against-sweep check-against-sweep-check upstream-scan upstream-scan-check silicon silicon-check contexts contexts-check spec-sv spec-sv-gen formal-find crosscheck demo issue-draft params fetch
+.PHONY: check test lint repro repro-quick sweep-check sweep-tidy errata-map errata-map-check upstream-test check-against-sweep check-against-sweep-check upstream-scan upstream-scan-check silicon silicon-check contexts contexts-check spec-sv spec-sv-gen formal-find crosscheck demo issue-draft params fetch video-record video gif
 
 check: test lint spec-sv sweep-check repro-quick upstream-test check-against-sweep-check silicon-check contexts-check
 
@@ -123,6 +129,15 @@ crosscheck:
 
 spec-sv-gen:
 	$(PYTHON) tools/spec_sv.py gen
+
+video-record:
+	$(PYTHON) tools/video.py record
+
+video:
+	$(PYTHON) tools/video.py render
+
+gif:
+	$(PYTHON) tools/video.py gif
 
 demo:
 	IMAGE_BUILD='$(IMAGE_BUILD)' $(PYTHON) tools/demo_stuck.py

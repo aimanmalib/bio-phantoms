@@ -1,0 +1,6 @@
+{"version": 2, "width": 100, "height": 22, "timestamp": 1794801146, "env": {"SHELL": "/bin/bash", "TERM": "xterm-256color"}}
+[0.009396, "o", "\u001b[1;32m$\u001b[0m python3 tools/formal.py > build/video/formal.log\r\n"]
+[21.580209, "o", "\u001b[1;32m$\u001b[0m jq -r '\"depth \\(.depth): \\(.find_status)\", (.covers[] | \"\\(.mnemonic)\\t\\(.word)\\tstep \\(.step)\\t\\(.mechanism) \\(.doc)\")' results/formal-find.json\r\n"]
+[22.590541, "o", "depth 20: PASS\r\nfence\t0x41ef090f\tstep 8\tevent_field \r\nlui\t0x41ef0937\tstep 8\tevent_field H2\r\nfence\t0x41ea090f\tstep 8\tevent_field \r\nfence\t0xc0b88c0f\tstep 5\tfifo_field \r\nauipc\t0xc038b017\tstep 5\tfifo_field BUG 1\r\nfence\t0xc1108c0f\tstep 5\tfifo_field \r\nlb\t0x41080003\tstep 5\tmissing_pop \r\nmulhsu\t"]
+[22.590597, "o", "0x02382a33\tstep 6\trepeated_pop \r\nc.slli\t0x0e52\tstep 4\tquantum_field H3\r\n"]
+[22.59098, "o", "jal\t0x014a57ef\tstep 4\tquantum_field \r\nlui\t0x014a57b7\tstep 4\tquantum_field H1\r\nlbu\t0x014ac783\tstep 4\tquantum_field BUG 2\r\n"]

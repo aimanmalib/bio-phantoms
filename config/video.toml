@@ -1,0 +1,149 @@
+# Settings for tools/video.py (`make video-record`, `make video`, `make gif`):
+# the demo video docs/media/demo.mp4 and the README GIF docs/media/demo.gif.
+# Each terminal scene is a real asciinema recording of the commands below, run in
+# the repository root; the casts are kept in cast_dir so that the video can be
+# rendered again without running the commands (ADR 0015).
+
+cast_dir = "docs/media/casts"
+video = "docs/media/demo.mp4"
+gif = "docs/media/demo.gif"
+work_dir = "build/video"
+
+# Hard limits (PRD: video at most 2:30 at 1080p, GIF at most 3 MB).
+max_video_seconds = 150
+max_gif_bytes = 3_000_000
+width = 1920
+height = 1080
+fps = 15
+crf = 26
+
+# Terminal size for the recordings.
+cols = 100
+rows = 22
+# Seconds between showing a command and running it.
+command_pause_s = 1.0
+# Seconds the screen is held after the last command of a scene.
+hold_s = 1.0
+# Shell prompt drawn before each command (printf format, %s is the command).
+prompt = "\u001b[1;32m$\u001b[0m %s\n"
+
+# Rendering of the casts with agg.
+font_family = "DejaVu Sans Mono"
+font_size = 28
+theme = "monokai"
+# Padding and card colour: the background of the agg theme above.
+background = "0x272822"
+# Waits longer than this are cut to this length (seconds); said in the corner label.
+idle_time_limit = 1.5
+# Default for scenes without their own last_frame_s.
+last_frame_s = 3.0
+
+# Caption band under the terminal (ffmpeg drawtext).
+caption_font_file = "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"
+caption_font_size = 38
+caption_band = 240
+# Room kept at the bottom of the band for the corner label.
+label_band = 40
+caption_max_lines = 3
+caption_max_chars = 88
+label = "Terminal recording of the commands shown; waits are shortened."
+label_font_size = 22
+card_font_size = 56
+card_seconds = 6.0
+
+# The README GIF: the first scene, smaller font, its own size limit.
+[gif_render]
+scene = "stuck"
+font_size = 16
+fps_cap = 10
+idle_time_limit = 1.0
+last_frame_s = 4.0
+# The README GIF repeats; the video scenes play once.
+loop = true
+
+# Scenes in order. kind "terminal" has commands; kind "card" is a text card.
+[[scene]]
+id = "stuck"
+kind = "terminal"
+# Seconds the last screen stays up (time to read the output and the caption).
+last_frame_s = 12
+commands = [
+  "python3 tools/demo_stuck.py",
+  "grep -n 'lui.*x11,0xff0' build/demo/sw/stuck/stuck.dis",
+]
+caption = [
+  "The official post-link check passes this C program, yet pin 16 never rises",
+  "in 120,000 cycles. 0x00FF0000 compiles to lui x11,0xff0: bits [19:15] = 30.",
+]
+
+[[scene]]
+id = "why"
+kind = "terminal"
+last_frame_s = 20
+commands = [
+  "python3 tools/video.py lines build/upstream/bio_sim/rtl/bio_bdma.sv 2195-2200 2199",
+  "python3 tools/video.py lines build/upstream/bio_sim/rtl/bio_bdma.sv 2128-2129 2129",
+  "python3 tools/video.py lines build/upstream/bio_sim/rtl/picorv32.v 1459-1462 1461",
+]
+caption = [
+  "Why: a register field of 20 sets quanta_rd without looking at ren1, a field of 30",
+  "waits for an event, and ren1 is high in ld_rs1 for every instruction.",
+  "So bits [19:15] of a lui act as a register read.",
+]
+
+[[scene]]
+id = "sweep"
+kind = "terminal"
+last_frame_s = 20
+commands = [
+  "python3 tools/errata_map.py --check && echo 'map and classes regenerated from results/: no difference'",
+  "cut -d'|' -f2,4,9,10 docs/ERRATA-MAP.md | sed -n '10,25p'",
+]
+caption = [
+  "Sweep: every 16-bit word in four contexts and 1,048,576 structured 32-bit words,",
+  "run on the RTL in Verilator. 0 mismatches left unexplained; the map is generated.",
+]
+
+[[scene]]
+id = "bmc"
+kind = "terminal"
+last_frame_s = 18
+commands = [
+  "python3 tools/formal.py > build/video/formal.log",
+  "jq -r '\"depth \\(.depth): \\(.find_status)\", (.covers[] | \"\\(.mnemonic)\\t\\(.word)\\tstep \\(.step)\\t\\(.mechanism) \\(.doc)\")' results/formal-find.json",
+]
+caption = [
+  "Bounded model check with SymbiYosys, depth 20: one witness per phantom class,",
+  "including the documented BUG 1 and BUG 2.",
+]
+
+[[scene]]
+id = "patched"
+kind = "terminal"
+last_frame_s = 18
+commands = [
+  "python3 upstream/run_tests.py 2>&1 | grep -E '^(Ran|OK)'",
+  "python3 tools/demo_stuck.py",
+  "sed -n '12,20p' build/demo/sw-patched/patched/patched.dis",
+]
+caption = [
+  "Patched upstream tools: the post-link check reports these words and the patcher",
+  "rewrites lui x11,0xff0. The same C program raises pin 16 at cycle 110.",
+]
+
+[[scene]]
+id = "silicon"
+kind = "card"
+text = [
+  "Not yet run on silicon.",
+  "The board replay kit (silicon/) is ready;",
+  "its expected results come from the RTL.",
+]
+
+[[scene]]
+id = "url"
+kind = "card"
+text = [
+  "github.com/aimanmalib/bio-phantoms",
+  "Apache-2.0",
+]
