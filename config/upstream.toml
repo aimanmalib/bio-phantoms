@@ -9,6 +9,8 @@ commit = "7e9c9615e1c900c7ddae1c4645a87078b217abc3"
 image_rtl_dir = "/opt/bio-sim"
 rtl_prefix = ""
 image = "ghcr.io/baochip/bio-sim@sha256:05dc63ee0b8fd1371363474871d46b238c415b60f2efb6b07f1444b6ab35af68"
+# Tag compared with the pinned digest by `make upstream-head`.
+image_tag = "latest"
 
 [baochip_1x]
 repo = "https://github.com/baochip/baochip-1x"

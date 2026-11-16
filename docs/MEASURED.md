@@ -11,6 +11,8 @@ Host for all rows unless stated: shared x86-64 Linux server, Docker, one CPU per
 | 2026-11-13 | `make repro-quick` | 4 cases (one each: control, rs1 field = 20, compressed shift amount = 20, rs1 field = 30 with event mask), 4 match |
 | 2026-11-13 | `make repro` (inside the run) | RTL inside `ghcr.io/baochip/bio-sim@sha256:05dc63ee…af68` matches the pinned SHA-256 of `rtl/picorv32.v` and `rtl/bio_bdma.sv` |
 | 2026-11-13 | `make fetch` | bio-sim, baochip-1x, xous-core and bio-loader fetched at the commits in `config/upstream.toml`; both RTL files match the pinned SHA-256 in bio-sim and in baochip-1x |
+| 2026-11-16 | `make upstream-head` | at the current upstream heads: bio-sim `HEAD`, baochip-1x `HEAD` and bio-loader `main` are the pinned commits; xous-core `dev` moved from `99bbfcc` to `4e9a990`, with 1 watched file changed (`libs/bio-lib/src/captouch.rs`, one `use` line removed; its BIO programs unchanged) and the RTL unchanged; `ghcr.io/baochip/bio-sim:latest` is the pinned digest. So the pinned `make repro` result applies to the heads; 6.0 s wall time |
+| 2026-11-16 | `make repro` | 26 cases, 26 match; 25.8 s wall time on the host, 25.1 s of it in the container; `repro/RESULTS.md` unchanged |
 
 Cases: `repro/cases.toml`. Expected cycles were first measured with the same image on 2026-11-13 and are compared
 cell by cell; any difference makes `make repro` exit 1.
