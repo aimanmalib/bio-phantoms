@@ -3,7 +3,9 @@
 Every phantom register access in the Baochip BIO: derived from the published RTL, checked two independent ways,
 replayed on a stock Dabao.
 
-(TBD-gif)
+![Terminal recording: the official post-link check passes the C demo, and the core never raises its pin](docs/media/demo.gif)
+
+Video with captions, no audio: [docs/media/demo.mp4](docs/media/demo.mp4) (rendered from terminal recordings, ADR 0015).
 
 Silicon status: RTL only so far. The board replay kit in `silicon/` has not been run on a board yet, so nothing
 below is a claim about silicon. Every number here has a row in `docs/MEASURED.md` with the command that produced it.

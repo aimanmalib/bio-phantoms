@@ -140,3 +140,11 @@ to depth 25 from reset, for every instruction stream and every FIFO, event and G
 | 2026-11-15 | `make upstream-test` | the 4 patches in `upstream/patches/` (0004: the check reports `fence` with rd 16-20 as `fence-writes-rd`) apply to a copy of bio-sim at the pinned commit; 32 tests pass there (the 18 existing ones and 14 added by the patches) |
 | 2026-11-15 | `make check-against-sweep` (`results/checker.json`, after the map changes of 2026-11-15) | 1,097,853 distinct words; 303,347 hits (class parts now include `phantom_push`); the patched check reports 397,865 words: **0 false negatives**. 2,438 more words have a hit only at a jump target and are not counted (among them the `jal`/`jalr` words of `phantom_quantum+wander`, which the check reports). The official check misses 288,632 of the 303,347 hits |
 | 2026-11-15 | same (false positives) | 94,518 words reported without a hit: 86,528 refused as 48-bit or longer encodings (unchanged behaviour; all trap), 2,056 jumps whose halt case is counted at the jump target, 4,277 words reported by the unchanged BUG 1/BUG 2 rules (`wander`, `ok`, `phantom_event`, `phantom_quantum`), 1,608 illegal words reported for a field that trap in every swept context, 49 others (groups in `results/checker.json`) |
+
+## Demo video (`make video-record`, `make video`, `make gif`, ADR 0015)
+
+| Date | Command | Result |
+|---|---|---|
+| 2026-11-16 | `make video-record` (`tools/video.py record`, asciinema 2.4.0, demo and formal images present) | five terminal scenes recorded to `docs/media/casts/`; last output at 43.3 s (`stuck`), 3.3 s (`why`), 87.1 s (`sweep`), 22.6 s (`bmc`), 44.2 s (`patched`) after the scene starts; no cast matches the forbidden patterns of `config/lint.toml` |
+| 2026-11-16 | `make video`, then `python3 tools/video.py measure` (agg 1.5.0, ffmpeg 6.1.1) | `docs/media/demo.mp4`: 115.1 s, 1920x1080 H.264, 0 audio streams, 1,181,619 bytes; waits longer than 1.5 s cut to 1.5 s; scenes 14.6 s, 23.3 s, 22.5 s, 20.5 s, 22.1 s and two 6.0 s cards; 1 min 31 s wall time on the host |
+| 2026-11-16 | `make gif`, then `python3 tools/video.py measure` | `docs/media/demo.gif`: the `stuck` scene, 979x515, 6.1 s, 16,204 bytes |
