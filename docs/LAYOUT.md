@@ -19,6 +19,7 @@ What each folder holds. How the results are produced: `docs/METHOD.md`.
 | `docs/submission/` | the text for the submission form (`SUBMISSION.md`) |
 | `docs/METHOD.md` | how each result is produced, and what it does not show |
 | `docs/MEASURED.md` | every measured number, with the command that produced it |
+| `docs/UPSTREAM.md` | the issue and the pull request sent upstream, and their state |
 
 Upstream RTL is not copied here. It is fetched at build time from the commits in `config/upstream.toml` and checked
 against the SHA-256 hashes there. To test a newer upstream, change `commit` in that file, run `make repro`, and update

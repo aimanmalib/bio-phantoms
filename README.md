@@ -93,8 +93,9 @@ Each step and its limits: `docs/METHOD.md`. Folder by folder: `docs/LAYOUT.md`. 
 
 ## Upstream
 
-Not filed yet. The patches for bio-sim's post-link check and C-to-assembly rewriter are in `upstream/patches/`
-and pass bio-sim's own tests at the pinned commit. The scan found 11 words in 9 upstream programs with a field
+Filed on 2026-11-23: issue [baochip-1x#28](https://github.com/baochip/baochip-1x/issues/28) and pull request
+[bio-sim#9](https://github.com/baochip/bio-sim/pull/9), both open (`docs/UPSTREAM.md`). The patches for bio-sim's post-link check and
+C-to-assembly rewriter are in `upstream/patches/` and pass bio-sim's own tests at the pinned commit. The scan found 11 words in 9 upstream programs with a field
 of 30 on `lui`; 8 of the 9 never write the event mask and the ninth writes 0.
 
 ## Limits

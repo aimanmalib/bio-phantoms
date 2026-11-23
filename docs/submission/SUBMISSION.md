@@ -28,8 +28,8 @@ constant 0x00FF0000 while an event mask is set stalls the core until an event ar
 
 In the repo:
 - the errata map, generated, with a one-command reproduction;
-- a fix for bio_errata_check.py and clang2rustasm.py, with tests. With it the check misses 0 of those words. Neither is
-  filed upstream yet.
+- a fix for bio_errata_check.py and clang2rustasm.py, with tests. With it the check misses 0 of those words. Filed
+  upstream as baochip-1x issue 28 and bio-sim pull request 9 (both open).
 - a replay kit for a stock Dabao: no wires, no firmware change. I have not been able to run it on a board yet; the kit
   is ready and tested against a fake console, and the RTL results are in the repo.
 

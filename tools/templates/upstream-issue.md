@@ -24,10 +24,47 @@ A small C program built with the unchanged `zig build` flow, with `LED_PINS = $d
 `$demo_hit` after the event mask is set; the post-link check reports $demo_check and the LED pin does not rise within
 $demo_limit cycles.
 
-Reproduction: $repro_url (the program words and a jsonc config per case; one command, `make repro`).
-I have a patch for the checker and the patcher with tests and can open a PR on bio-sim if that is useful.
-$silicon_sentence
-The copies in xous-core (`libs/bio-lib`, `services/dc34-console`) carry the same rule.
+Two smaller cases with the same root. `fence` is run as an ALU operation and writes rd: `fence` with rd = x16-x19
+(for example `0x0000080F`) pushes one word into that FIFO, and with rd = x20 it halts for a quantum. And in xous-core
+at `99bbfcc` I count 11 `lui` words with [19:15] = 30 in 9 `bio_code!` programs (for example `li x2, 0xFF0000` in
+`libs/xous-bio/src/bio_tests/units.rs`, and three in dc34-console `lightgenes`). None of these programs sets a mask itself: 8 never
+write x27 and `lightgenes` only writes 0 to it. They wait only when the event mask is not 0 from somewhere else.
 
-Disclosure: I found and wrote this up with the help of an AI coding agent. Every number above comes from the script in
-the link.
+I am opening a PR on bio-sim with the change to the checker and the patcher, with tests.
+The copies in xous-core (`libs/bio-lib`, `services/dc34-console`) carry the same rule; I have not touched them.
+$silicon_sentence
+
+<details>
+<summary>Reproduction in a bio-sim checkout (no other files needed)</summary>
+
+```sh
+python3 -c "import struct; open('h1.bin','wb').write(struct.pack('<6I', 0x00100293, 0x00028c13, 0x00028b13, 0x000a0337, 0x00000b93, 0x0000006f))"
+cat > h1.jsonc <<'EOF'
+{
+  "fclk_mhz": 700,
+  "firmware": "h1.bin",
+  "load_core": 0,
+  "registers": [
+    { "name": "sfr_config", "value": "0x000" },
+    { "name": "sfr_qdiv0", "value": "0x01000000" }
+  ],
+  "start": { "cores": [0], "restart": true, "clkdiv_restart": true },
+  "monitor": [ { "signal": "gpio_out", "bit": 0 } ],
+  "run": { "max_cycles": 120000, "stop_on_trap": true }
+}
+EOF
+./container-run h1.jsonc
+```
+
+The six words are `addi x5,x0,1`; `addi x24,x5,0` (output enable, pin 0); `addi x22,x5,0` (pin high); the word under
+test; `addi x23,x0,0` (pin low); `jal x0,0`. This prints `gpio_out[0]: 0 -> 1` at cycle 52 and no falling edge.
+With `0x00008337` (`lui x6,0x8`) as the fourth word the pin falls at cycle 60. For the event row, put
+`0x00028d93` (`addi x27,x5,0`) after the first word (seven words, `'<7I'`), use `0x000f0337`, and set `sfr_qdiv0` to `0x40000000`.
+
+</details>
+
+I found this while building an entry for the Dabao hackathon. The repository with the full sweep and a bounded model
+check of the same fields becomes public with the entry; I will link it here then.
+
+Disclosure: I found and wrote this up with the help of an AI coding agent (Claude Code). Every number above was
+measured in the bio-sim container image and can be run again with the steps above.

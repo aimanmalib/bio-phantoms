@@ -34,6 +34,14 @@ cell by cell; any difference makes `make repro` exit 1.
 | 2026-11-13 | `make fetch && make issue-draft` | at bio-sim `7e9c961`: `rtl/bio_bdma.sv` line 2128 (`stalling_for_event`), line 2199 (`quanta_rd = 1` for `raddr1` 20); `rtl/picorv32.v` line 1461 (`ren1`); `sw/bio_errata_check.py` line 44 (rs1 field 16-19 only), line 27 (16-bit words skipped) |
 | 2026-11-13 | same | the rule `BUG1_BAD_REGS = {16, 17, 18, 19}` is in bio-sim `sw/clang2rustasm.py` and, at xous-core `99bbfcc`, in `libs/bio-lib/erratum_check.py` and `services/dc34-console/src/bio/clang2rustasm.py` |
 
+## Upstream filing (`docs/UPSTREAM.md`)
+
+| Date (UTC) | Command | Result |
+|---|---|---|
+| 2026-11-23 | `make repro`, `make upstream-head`, `make upstream-test`, `make demo` before filing | 26 cases, 26 match; bio-sim, baochip-1x and bio-loader heads at the pins and the image digest unchanged; 32 tests pass with the patches; the demo table unchanged (stuck: none in 120,000; control: 80; patched: 110) |
+| 2026-11-23 | the steps in the issue, in a new clone of bio-sim `7e9c961` with the pinned image | `000a0337` with `sfr_qdiv0` `0x01000000`: rise at 52, no fall in 120,000; with `0x00FF0000`: fall at 806; `00008337`: fall at 60; `000f0337` with the mask word and `0x40000000`: rise at 56, no fall in 80,000; `00008337` with the mask word: fall at 64 |
+| 2026-11-23 | `gh issue create`, `gh pr create` | baochip-1x issue 28 and bio-sim pull request 9 opened; the pull request is 3 commits, 5 files, 350 lines added and 17 removed, and `python3 -m unittest` in its `sw/` runs 32 tests, all pass |
+
 ## Specification (`spec/`, `make params`)
 
 | Date (UTC) | Command | Result |
