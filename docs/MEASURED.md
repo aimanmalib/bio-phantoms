@@ -12,6 +12,7 @@ Host for all rows unless stated: shared x86-64 Linux server, Docker, one CPU per
 | 2026-11-13 | `make repro` (inside the run) | RTL inside `ghcr.io/baochip/bio-sim@sha256:05dc63ee…af68` matches the pinned SHA-256 of `rtl/picorv32.v` and `rtl/bio_bdma.sv` |
 | 2026-11-13 | `make fetch` | bio-sim, baochip-1x, xous-core and bio-loader fetched at the commits in `config/upstream.toml`; both RTL files match the pinned SHA-256 in bio-sim and in baochip-1x |
 | 2026-11-16 | `make upstream-head` | at the current upstream heads: bio-sim `HEAD`, baochip-1x `HEAD` and bio-loader `main` are the pinned commits; xous-core `dev` moved from `99bbfcc` to `4e9a990`, with 1 watched file changed (`libs/bio-lib/src/captouch.rs`, one `use` line removed; its BIO programs unchanged) and the RTL unchanged; `ghcr.io/baochip/bio-sim:latest` is the pinned digest. So the pinned `make repro` result applies to the heads; 6.0 s wall time |
+| 2026-12-05 | `make upstream-head` | bio-sim `HEAD`, baochip-1x `HEAD` and bio-loader `main` at the pins; `ghcr.io/baochip/bio-sim:latest` is the pinned digest; xous-core `dev` moved from `99bbfcc` to `96ea021`, with 2 watched files changed (`libs/bio-lib/Cargo.toml`: two dependency version bumps; `libs/bio-lib/src/captouch.rs`: one `use` line removed; its BIO programs unchanged) and the RTL unchanged. So the pinned `make repro` result applies to the heads; 8 s wall time |
 | 2026-11-16 | `make repro` | 26 cases, 26 match; 25.8 s wall time on the host, 25.1 s of it in the container; `repro/RESULTS.md` unchanged |
 
 Cases: `repro/cases.toml`. Expected cycles were first measured with the same image on 2026-11-13 and are compared
@@ -165,3 +166,9 @@ to depth 25 from reset, for every instruction stream and every FIFO, event and G
 |---|---|---|
 | 2026-11-16 | `git clone https://github.com/aimanmalib/bio-phantoms` (at `64ca940`), then `make repro` in the clone, no local `config.local.mk` | 26 cases, 26 match; 26.9 s wall time on the host, 26.6 s of it in the container, with the bio-sim image already pulled; the clone has no changed or new file afterwards |
 | 2026-11-16 | `make test lint` in the same clone | 250 tests pass (2 skipped), lint 0 problems; 11.7 s wall time |
+
+## History scan (`make history-scan`, ADR 0017)
+
+| Date (UTC) | Command | Result |
+|---|---|---|
+| 2026-12-05 | `make history-scan` | 65 commits, 305 blobs, 270 text blobs scanned over all refs; 0 problems with one commit message accepted by id (`config/history.toml`) |
