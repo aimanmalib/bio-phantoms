@@ -1,0 +1,27 @@
+# Settings for tools/history_scan.py (`make history-scan`): before the
+# repository becomes public, every blob in every commit and every commit
+# message must pass the same text checks as `make lint` (config/lint.toml),
+# and no commit may have tracked a private working-note file.
+
+lint_config = "config/lint.toml"
+
+# Path patterns (fnmatch, matched against the full path and the base name)
+# that no commit may ever have tracked: agent notes and planning files.
+forbidden_paths = [
+    "NEXT.md",
+    "CLAUDE*.md",
+    "PRD*.md",
+    "PELAN-*",
+    "[0-9][0-9]-DECISIONS.md",
+    "config.local.mk",
+    ".env",
+]
+
+# Size limit for scanned blobs in bytes; larger blobs are binary media.
+max_blob_bytes = 5_000_000
+
+# Commit messages accepted as they are (full commit id), with the reason.
+# Rewriting them would change every later commit id that the docs cite.
+# See docs/decisions/0017-history-scan.md.
+[allowed_messages]
+"e0dc0ac0d38161eb54f5634a6fd6a0e23a965a51" = "repository setup commit written by the hosting tool; it adds only .pagar/"

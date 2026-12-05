@@ -120,23 +120,40 @@ def read_text(path: Path) -> str | None:
         return None
 
 
-def check_text(root: Path, cfg: dict, files: list[str]) -> list[str]:
+def text_rules(cfg: dict) -> list[re.Pattern]:
+    """Forbidden patterns plus the internal words, as compiled expressions."""
     patterns = [re.compile(p) for p in cfg["forbidden_patterns"]]
     words = [re.compile(rf"\b{re.escape(w)}\b", re.I) for w in cfg["internal_words"]]
-    skip_prefixes = tuple(cfg.get("skip_prefixes", []))
-    skip_files = set(cfg.get("skip_files", []))
+    return patterns + words
+
+
+def skipped(cfg: dict, path: str) -> bool:
+    """True for paths the text checks leave out (config/lint.toml)."""
+    prefixes = tuple(cfg.get("skip_prefixes", []))
+    return path in set(cfg.get("skip_files", [])) or bool(prefixes and path.startswith(prefixes))
+
+
+def find_forbidden(text: str, rules: list[re.Pattern]) -> list[tuple[int, str]]:
+    """(line number, matched text) for every rule hit in `text`."""
+    out = []
+    for lineno, line in enumerate(text.splitlines(), 1):
+        for rx in rules:
+            m = rx.search(line)
+            if m:
+                out.append((lineno, m.group(0)))
+    return out
+
+
+def check_text(root: Path, cfg: dict, files: list[str]) -> list[str]:
+    rules = text_rules(cfg)
     out = []
     for f in files:
-        if f in skip_files or (skip_prefixes and f.startswith(skip_prefixes)):
+        if skipped(cfg, f):
             continue
         text = read_text(root / f)
         if text is None:
             continue
-        for lineno, line in enumerate(text.splitlines(), 1):
-            for rx in patterns + words:
-                m = rx.search(line)
-                if m:
-                    out.append(f"{f}:{lineno}: forbidden text {m.group(0)!r}")
+        out += [f"{f}:{n}: forbidden text {m!r}" for n, m in find_forbidden(text, rules)]
     return out
 
 

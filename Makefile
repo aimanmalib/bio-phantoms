@@ -64,7 +64,7 @@ PYTHON      ?= python3
 IMAGE_BUILD ?= docker build
 BUILD_DIR   ?= build
 
-.PHONY: check test lint repro repro-quick sweep-check sweep-tidy errata-map errata-map-check upstream-test check-against-sweep check-against-sweep-check upstream-scan upstream-scan-check silicon silicon-check contexts contexts-check spec-sv spec-sv-gen formal-find crosscheck demo issue-draft params fetch video-record video gif upstream-head
+.PHONY: check test lint repro repro-quick sweep-check sweep-tidy errata-map errata-map-check upstream-test check-against-sweep check-against-sweep-check upstream-scan upstream-scan-check silicon silicon-check contexts contexts-check spec-sv spec-sv-gen formal-find crosscheck demo issue-draft params fetch video-record video gif upstream-head history-scan
 
 check: test lint spec-sv sweep-check repro-quick upstream-test check-against-sweep-check silicon-check contexts-check
 
@@ -152,6 +152,9 @@ params:
 
 upstream-head:
 	$(PYTHON) tools/upstream_head.py
+
+history-scan:
+	$(PYTHON) tools/history_scan.py
 
 fetch:
 	bash tools/fetch-upstream.sh
