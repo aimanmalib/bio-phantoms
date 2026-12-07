@@ -6,7 +6,7 @@
 
 <p align="center"><b>Every phantom register access in the Baochip BIO, mapped from the published RTL, with a replay kit for a stock Dabao</b> · <i>Setiap capaian daftar hantu dalam BIO Baochip, dipetakan daripada RTL yang diterbitkan</i><br>
 <a href="docs/media/demo.mp4">▶ Video, 115.1 s</a> · <a href="#judges-in-2-minutes">Judges in 2 minutes</a> · <a href="docs/METHOD.md">Method</a> · <a href="README.ms.md">Bahasa Melayu</a><br>
-Built in Malaysia by <a href="https://aimanmalib.com">Aiman Malib</a> · <a href="https://sasateguh.com">Sasa Teguh</a></p>
+Built in Malaysia by Aiman Malib · <a href="https://aimanmalib.com">aimanmalib.com</a> · <a href="https://sasateguh.com">Sasa Teguh</a></p>
 
 Over 1,310,224 simulated cases, the official post-link check misses 288,632 of the 303,347 instruction words that hit a phantom register; with the patched tools it misses 0.
 
