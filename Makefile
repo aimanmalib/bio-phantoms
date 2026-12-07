@@ -64,15 +64,21 @@ PYTHON      ?= python3
 IMAGE_BUILD ?= docker build
 BUILD_DIR   ?= build
 
-.PHONY: check test lint repro repro-quick sweep-check sweep-tidy errata-map errata-map-check upstream-test check-against-sweep check-against-sweep-check upstream-scan upstream-scan-check silicon silicon-check contexts contexts-check spec-sv spec-sv-gen formal-find crosscheck demo issue-draft params fetch video-record video gif upstream-head history-scan
+.PHONY: check test lint repro repro-quick sweep-check sweep-tidy errata-map errata-map-check upstream-test check-against-sweep check-against-sweep-check upstream-scan upstream-scan-check silicon silicon-check contexts contexts-check spec-sv spec-sv-gen formal-find crosscheck demo issue-draft params fetch video-record video gif upstream-head history-scan logo logo-check
 
-check: test lint spec-sv sweep-check repro-quick upstream-test check-against-sweep-check silicon-check contexts-check
+check: test lint spec-sv sweep-check repro-quick upstream-test check-against-sweep-check silicon-check contexts-check logo-check
 
 test:
 	$(PYTHON) -m unittest discover -s tests -q
 
 lint:
 	$(PYTHON) tools/lint_docs.py
+
+logo:
+	$(PYTHON) tools/logo.py
+
+logo-check:
+	$(PYTHON) tools/logo.py --check
 
 repro:
 	$(PYTHON) tools/repro.py

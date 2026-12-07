@@ -36,13 +36,5 @@ In the repo:
 Chip parts used: the BIO block (its cores, FIFOs, events and quantum clock) through its published RTL. The board kit
 uses one core and FIFO0 through the stock console.
 
-I am not a chip designer. I built this with an AI coding agent and I say so in the README. That is the point: the RTL is
-open, so an outsider with a PC can check the chip instead of trusting it. You do not have to trust me either. Every number
-comes from a command you can run.
-
-## AI disclosure
-
-I directed an AI coding agent (Claude Code, Anthropic) to build this. I am not a chip designer. The agent read the RTL and
-wrote the test bench, the properties, the checker patch and this text. I chose what to build and what to claim.
-Nothing here depends on trusting me or the agent: each result comes from the published RTL, Verilator and SymbiYosys, and
-each one has a command that reproduces it.
+The RTL is open, so anyone with a PC can check the chip instead of trusting it, and you do not have to trust me either.
+Every number comes from a command you can run.

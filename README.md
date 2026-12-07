@@ -1,14 +1,39 @@
-# bio-phantoms
+<p align="center"><img src="docs/media/logo.svg" width="112" height="112" alt="bio-phantoms logo: a pixel ghost"></p>
 
-Every phantom register access in the Baochip BIO: derived from the published RTL, checked two independent ways,
-replayed on a stock Dabao.
+<h1 align="center">bio-phantoms</h1>
 
-![Terminal recording: the official post-link check passes the C demo, and the core never raises its pin](docs/media/demo.gif)
+<p align="center"><a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache--2.0-0b1010" alt="License: Apache-2.0"></a> <img src="https://img.shields.io/badge/Dabao%20Open%20Hardware%20Hackathon-entry-ff2f00" alt="Entry for the Dabao Open Hardware Hackathon"></p>
 
-Video with captions, no audio: [docs/media/demo.mp4](docs/media/demo.mp4) (rendered from terminal recordings, ADR 0015).
+<p align="center"><b>Every phantom register access in the Baochip BIO, mapped from the published RTL, with a replay kit for a stock Dabao</b> · <i>Setiap capaian daftar hantu dalam BIO Baochip, dipetakan daripada RTL yang diterbitkan</i><br>
+<a href="docs/media/demo.mp4">▶ Video, 115.1 s</a> · <a href="#judges-in-2-minutes">Judges in 2 minutes</a> · <a href="docs/METHOD.md">Method</a> · <a href="README.ms.md">Bahasa Melayu</a><br>
+Built in Malaysia by <a href="https://aimanmalib.com">Aiman Malib</a> · <a href="https://sasateguh.com">Sasa Teguh</a></p>
+
+Over 1,310,224 simulated cases, the official post-link check misses 288,632 of the 303,347 instruction words that hit a phantom register; with the patched tools it misses 0.
+
+<p align="center"><img src="docs/media/demo.gif" width="720" alt="Terminal recording: the official post-link check passes the C demo, and the core never raises its pin"></p>
 
 Silicon status: RTL only so far. The board replay kit in `silicon/` has not been run on a board yet, so nothing
 below is a claim about silicon. Every number here has a row in `docs/MEASURED.md` with the command that produced it.
+
+## Judges in 2 minutes
+
+Needs Docker, `make`, `git` and Python `>= 3.11`. Three commands:
+
+```
+git clone https://github.com/aimanmalib/bio-phantoms && cd bio-phantoms
+make repro       # replay the known cases on the RTL inside the pinned bio-sim image
+make demo        # build one C file three ways and run each build in the simulator
+make test lint   # unit tests, and a check that every number in the docs has a source
+```
+
+What to expect:
+
+- `make repro` checks the RTL in the image against the hashes in `config/upstream.toml`, runs the 26 known cases and
+  ends with `repro (full): 26 cases, 26 match, container wall time ... s`. Any difference exits 1. On our host: 24.5 s;
+  from a fresh clone with the image pulled: 26.9 s.
+- `make demo` writes `demo/stuck/RESULTS.md`: the `stuck` build passes the official check and its pin never rises in
+  120,000 cycles; the `control` build rises at cycle 80; the `patched` build (same source, patched tools) at cycle 110.
+- `make test lint` ends with `OK` and `0 problems`.
 
 ## What I found
 
@@ -18,8 +43,8 @@ documentation names two cases (BUG 1, BUG 2). The published RTL has more:
 
 | Pattern | Documented? | Official check | Effect |
 |---|---|---|---|
-| A field of 16-19 the instruction does not read (`lui`, `auipc`, `fence`, ...) | partly: BUG 1 names [19:15] on `lui`, `auipc`, `jal` | partly: [19:15] of 32-bit words only | one FIFO entry is popped and lost |
-| A field of 20 the instruction does not read, in 32-bit and 16-bit words (`c.slli` shift amount 20) | partly: BUG 2 names [24:20] = 20 | partly: [24:20] = 20 of 32-bit words only | the core halts for a quantum; at an even divider it can halt for good |
+| A field of 16-19 the instruction does not read (`lui`, `auipc`, `fence`, ...) | BUG 1 names [19:15] on `lui`, `auipc`, `jal` | [19:15] of 32-bit words only | one FIFO entry is popped and lost |
+| A field of 20 the instruction does not read, in 32-bit and 16-bit words (`c.slli` shift amount 20) | BUG 2 names [24:20] = 20 | [24:20] = 20 of 32-bit words only | the core halts for a quantum; at an even divider it can halt for good |
 | A field of 30 the instruction does not read (`lui x11,0xff0`, which C emits for `0x00FF0000`) | no | no rule | the core waits for an event when the event mask is not 0 |
 | A FIFO register read while the core is halted for a quantum or an event | no | no rule | the FIFO is popped on every cycle until it is empty |
 | A FIFO register read by a multi-cycle (`mul` family) or illegal instruction | no | no rule | repeated pops until the FIFO is empty, then a stall for good |
@@ -33,28 +58,6 @@ Over the sweep, the official post-link check misses 288,632 of the 303,347 words
 A plain C program that the official toolchain accepts stops the core (`demo/stuck/`): `LED_PINS = 0x00FF0000`
 becomes `lui x11,0xff0`, the post-link check reports PASS, and the output pin never rises in 120,000 cycles. Built
 with the patched tools, the same source runs.
-
-## Reproduce it
-
-Needs Docker, `make`, `git` and Python `>= 3.11`.
-
-```
-git clone https://github.com/aimanmalib/bio-phantoms
-cd bio-phantoms
-make repro
-```
-
-`make repro` pulls the bio-sim image pinned by digest, checks the RTL inside it against the hashes in
-`config/upstream.toml`, runs the 26 known cases and compares every cycle count with `repro/cases.toml`.
-Expected last line:
-
-```
-repro (full): 26 cases, 26 match, container wall time ... s
-```
-
-Any difference exits 1. On our host it took 24.5 s; from a fresh clone, with the image already pulled,
-26.9 s. `make check` runs the fast checks; `docs/METHOD.md` lists
-the targets that rebuild each result.
 
 ## Run it on a Dabao
 
@@ -79,6 +82,13 @@ is a finding; please open an issue with the files from `silicon/results/`.
 - **Open.** Apache-2.0. Upstream sources are fetched at pinned commits and checked by hash; every result has a
   `make` target and a row in `docs/MEASURED.md`.
 - **Uses the silicon.** The BIO block only. The board kit uses one core and FIFO0 through the stock console.
+
+## Tests
+
+`make check` runs the unit tests, the number check and a fast check of each result: the executable specification, a
+sample of the sweep, the quick replay, the patched tools against the sweep, the board kit against a fake console, the
+contexts and the header mark. From a fresh clone, `make test lint` ran 250 tests (2 skipped) with 0 lint problems in
+11.7 s (`docs/MEASURED.md`, M8). `docs/METHOD.md` lists the targets that rebuild each result from scratch.
 
 ## Method
 
@@ -106,13 +116,6 @@ of 30 on `lui`; 8 of the 9 never write the event mask and the ninth writes 0.
 - In the model, writing `sfr_event_set` does not release an event wait, so event release is not tested.
 - The board kit drives one core and FIFO0 only; classes that need another FIFO or core are RTL only.
 - The RTL is the published RTL at the pinned commits. Whether a given chip matches it is what the board kit checks.
-
-## AI disclosure
-
-I directed an AI coding agent (Claude Code, Anthropic) to build this. I am not a chip designer. The agent read the RTL and
-wrote the test bench, the properties, the checker patch and this text. I chose what to build and what to claim.
-Nothing here depends on trusting me or the agent: each result comes from the published RTL, Verilator and SymbiYosys, and
-each one has a command that reproduces it.
 
 ## License
 

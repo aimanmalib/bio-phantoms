@@ -28,13 +28,14 @@ class LintFixture(unittest.TestCase):
             shutil.copy(REPO / "config" / name, self.root / "config" / name)
         self.cfg = lint_docs.load_config(self.root, Path("config/lint.toml"))
         self.write(self.cfg["readme"], self.readme("We swept 49,152 words in 1.5 hours.\n"))
-        self.write(self.cfg["measured"], "| M2 | 49152 words | 1.5 h |\n")
+        self.write(self.cfg["measured"], "| M2 | 49152 words | 1.5 h | 2 runs |\n")
 
     def tearDown(self):
         self._tmp.cleanup()
 
     def readme(self, body: str) -> str:
-        return f"# demo\n\n{body}\n{self.cfg['ai_heading']}\n\nBuilt for the {self.cfg['event_name']}.\n"
+        headings = "\n\n".join(self.cfg["headings"])
+        return f"# demo\n\n{body}\n{headings}\n\nBuilt for the {self.cfg['event_name']}.\n"
 
     def write(self, rel: str, text: str | bytes) -> str:
         path = self.root / rel
@@ -63,10 +64,11 @@ class ReadmeTests(LintFixture):
         self.write(self.cfg["readme"], text)
         self.assertTrue(any("event name" in p for p in self.run_lint()))
 
-    def test_ai_heading_must_be_a_whole_line(self):
-        text = self.readme("text\n").replace(self.cfg["ai_heading"], self.cfg["ai_heading"] + " (draft)")
-        self.write(self.cfg["readme"], text)
-        self.assertTrue(any("heading" in p for p in self.run_lint()))
+    def test_each_heading_must_be_a_whole_line(self):
+        for heading in self.cfg["headings"]:
+            text = self.readme("text\n").replace(heading, heading + " (draft)")
+            self.write(self.cfg["readme"], text)
+            self.assertEqual(self.run_lint(), [f"{self.cfg['readme']}: heading {heading!r} not found"])
 
     def test_number_without_measured_row_fails(self):
         self.write(self.cfg["readme"], self.readme("We found 7 classes.\n"))
@@ -74,7 +76,7 @@ class ReadmeTests(LintFixture):
 
     def test_all_numbers_fail_without_measured_file(self):
         (self.root / self.cfg["measured"]).unlink()
-        self.assertEqual(len(self.run_lint()), 2)
+        self.assertEqual(len(self.run_lint()), 3)  # 49,152 and 1.5 in the body, 2 in "Judges in 2 minutes"
 
     def test_identifiers_code_and_urls_are_not_numbers(self):
         body = (
@@ -84,6 +86,11 @@ class ReadmeTests(LintFixture):
         )
         self.write(self.cfg["readme"], self.readme(body))
         self.assertEqual(self.run_lint(), [])
+
+    def test_html_attributes_are_not_numbers_but_text_between_tags_is(self):
+        body = '<p align="center"><img src="logo.svg" width="112" alt="x"></p>\n<a href="v.mp4">Video, 7 s</a>\n'
+        self.write(self.cfg["readme"], self.readme(body))
+        self.assertEqual(self.run_lint(), [f"{self.cfg['readme']}: number 7 has no row in {self.cfg['measured']}"])
 
     def test_allowed_numbers(self):
         self.write(self.cfg["readme"], self.readme("Since 2026.\n"))

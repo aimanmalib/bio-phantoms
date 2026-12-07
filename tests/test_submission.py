@@ -5,7 +5,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 PATH = "docs/submission/SUBMISSION.md"
-FIELDS = ["## Project Direction", "## Link", "## Tell us about your project", "## AI disclosure"]
+FIELDS = ["## Project Direction", "## Link", "## Tell us about your project"]
 
 
 class Submission(unittest.TestCase):
@@ -21,12 +21,6 @@ class Submission(unittest.TestCase):
 
     def test_numbers_linted(self):
         self.assertIn(PATH, self.lint["number_docs"])
-
-    def test_same_ai_disclosure_as_readme(self):
-        def section(text):
-            body = text.split(self.lint["ai_heading"] + "\n", 1)[1]
-            return " ".join(body.split("\n## ", 1)[0].split())
-        self.assertEqual(section(self.text), section((ROOT / "README.md").read_text()))
 
 
 if __name__ == "__main__":

@@ -21,5 +21,6 @@ Each design decision in this repository is recorded in its own file in `decision
 | [0015](decisions/0015-demo-video.md) | Demo video and README GIF from terminal recordings | accepted | 2026-11-16 |
 | [0016](decisions/0016-submission-text.md) | Submission text | accepted | 2026-11-16 |
 | [0017](decisions/0017-history-scan.md) | History scan before the repository is public | accepted | 2026-12-05 |
+| [0018](decisions/0018-judge-facing-readme.md) | Judge-facing README header | accepted | 2026-12-07 |
 
 A new decision adds a file in `decisions/` and a row here.

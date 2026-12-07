@@ -3,7 +3,7 @@
 
 Checks, with settings from config/lint.toml:
 
-1. The root README names the event and has the AI disclosure heading.
+1. The root README names the event and has each heading in `headings`.
 2. Every number in the prose of the README and docs/METHOD.md
    (`number_docs`) also appears in docs/MEASURED.md (or in the allow
    list), so each published figure has a source.
@@ -32,6 +32,8 @@ INLINE_CODE_RE = re.compile(r"`[^`\n]*`")
 LINK_TARGET_RE = re.compile(r"\]\([^)]*\)")
 URL_RE = re.compile(r"https?://\S+")
 COMMENT_RE = re.compile(r"<!--.*?-->", re.S)
+# An HTML tag with its attributes (image sizes, colours in badge links); the text between tags is kept.
+HTML_TAG_RE = re.compile(r"</?[A-Za-z][^<>]*>")
 
 
 def load_config(root: Path, path: Path) -> dict:
@@ -48,8 +50,8 @@ def load_config(root: Path, path: Path) -> dict:
 
 
 def prose(text: str) -> str:
-    """Markdown with code, link targets, URLs and comments removed."""
-    for rx in (FENCE_RE, COMMENT_RE, INLINE_CODE_RE, LINK_TARGET_RE, URL_RE):
+    """Markdown with code, link targets, URLs, comments and HTML tags removed."""
+    for rx in (FENCE_RE, COMMENT_RE, HTML_TAG_RE, INLINE_CODE_RE, LINK_TARGET_RE, URL_RE):
         text = rx.sub(" ", text)
     return text
 
@@ -66,8 +68,10 @@ def check_readme(root: Path, cfg: dict) -> list[str]:
     out = []
     if cfg["event_name"] not in text:
         out.append(f"{cfg['readme']}: event name {cfg['event_name']!r} not found")
-    if cfg["ai_heading"] not in text.splitlines():
-        out.append(f"{cfg['readme']}: heading {cfg['ai_heading']!r} not found")
+    lines = text.splitlines()
+    for heading in cfg["headings"]:
+        if heading not in lines:
+            out.append(f"{cfg['readme']}: heading {heading!r} not found")
     return out
 
 

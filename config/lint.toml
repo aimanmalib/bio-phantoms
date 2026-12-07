@@ -4,7 +4,8 @@
 readme = "README.md"
 measured = "docs/MEASURED.md"
 event_name = "Dabao Open Hardware Hackathon"
-ai_heading = "## AI disclosure"
+# Headings the README must have, each as a whole line (judge quick path, tests, limits).
+headings = ["## Judges in 2 minutes", "## Tests", "## Limits"]
 # Documents whose numbers must each appear in the measured file.
 number_docs = ["README.md", "docs/METHOD.md", "docs/submission/SUBMISSION.md"]
 

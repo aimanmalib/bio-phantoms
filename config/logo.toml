@@ -1,0 +1,24 @@
+# Settings for tools/logo.py (`make logo`, `make logo-check`): the mark in the README header.
+# A pixel ghost (a "phantom") on a dark tile. Change a value here, then run `make logo`.
+
+out = "docs/media/logo.svg"
+size = 64          # viewBox width and height
+radius = 14        # corner radius of the tile
+cell = 5           # side of one pixel cell
+background = "#0b1010"
+body = "#fffcf6"
+eyes = "#ff2f00"
+title = "bio-phantoms"
+
+# One string per row: "#" body, "o" eye, "." empty.
+pixels = [
+  "..####..",
+  ".######.",
+  "########",
+  "#o##o###",
+  "########",
+  "########",
+  "########",
+  "########",
+  "#.##.##.",
+]

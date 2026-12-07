@@ -1,0 +1,44 @@
+<p align="center"><img src="docs/media/logo.svg" width="96" height="96" alt="Tanda bio-phantoms: hantu piksel"></p>
+
+<h1 align="center">bio-phantoms</h1>
+
+<p align="center"><i>Setiap capaian daftar hantu dalam BIO Baochip, dipetakan daripada RTL yang diterbitkan</i><br>
+<a href="README.md">English</a> · <a href="docs/media/demo.mp4">▶ Video</a></p>
+
+## Ringkasnya
+
+Cip Baochip-1x ada blok BIO: empat teras kecil yang memetakan daftar x16 hingga x31 kepada FIFO, pemasa kuantum,
+GPIO dan talian acara. Medan bit sesuatu arahan yang tidak sepatutnya membaca daftar tetap sampai ke fail daftar, dan
+teras bertindak ke atasnya. Dokumentasi rasmi menamakan dua kes (BUG 1, BUG 2). RTL yang diterbitkan menunjukkan lebih
+banyak lagi.
+
+Contoh paling mudah: dalam C biasa, pemalar `0x00FF0000` menjadi `lui x11,0xff0`. Medan [19:15] perkataan itu ialah
+30, iaitu daftar acara. Selepas topeng acara ditetapkan, teras berhenti di baris itu dan menunggu acara yang tidak
+pernah diminta. Semakan rasmi selepas paut melaporkan PASS, tetapi pin LED tidak pernah naik dalam simulasi.
+
+## Apa yang ada dalam repo ini
+
+- Peta lengkap kesan daftar hantu, dijana daripada sapuan RTL dengan Verilator (`docs/ERRATA-MAP.md`).
+- Semakan formal terhad dengan SymbiYosys (`formal/`).
+- Tampalan untuk alat semakan rasmi dan penulis semula C ke himpunan, dengan ujian (`upstream/patches/`).
+- Kit ulang tayang untuk papan Dabao stok melalui konsol USB, tanpa tukar perisian tegar (`silicon/`).
+  Kit ini belum dijalankan pada papan; ia diuji dengan konsol palsu.
+
+Setiap angka dalam README bahasa Inggeris ada baris dalam `docs/MEASURED.md` bersama arahan yang menghasilkannya.
+
+## Cuba sendiri
+
+Perlu Docker, `make`, `git` dan Python `>= 3.11`:
+
+```
+git clone https://github.com/aimanmalib/bio-phantoms && cd bio-phantoms
+make repro       # ulang kes yang diketahui pada RTL dalam imej bio-sim yang dipin
+make demo        # bina satu fail C dengan tiga cara dan jalankan setiap satu dalam simulator
+make test lint   # ujian unit dan semakan angka dokumen
+```
+
+Butiran kaedah, had dan keputusan: [README.md](README.md) (bahasa Inggeris) dan `docs/METHOD.md`.
+
+## Lesen
+
+Apache-2.0 (`LICENSE`). Dibina di Malaysia oleh Aiman Malib untuk Dabao Open Hardware Hackathon.
