@@ -1,0 +1,128 @@
+# Settings for tools/video_film.py, which writes video/filem.json for the narrated video (ADR 0026).
+# Change a value here, then: python3 tools/video_film.py --write (needs the voice files in video/work/suara/).
+
+[film]
+# Seconds of silence before the first line and after the last one.
+lead_in = 0.6
+tail = 5.4
+# Caption groups: at most this many words; lines listed in no_captions show no caption.
+caption_words = 10
+no_captions = ["tutup"]
+
+# Lines in the order they are spoken, each with the silence before it (seconds).
+[[line]]
+id = "hook"
+gap = 0.0
+[[line]]
+id = "word"
+gap = 1.5
+[[line]]
+id = "regs"
+gap = 1.1
+[[line]]
+id = "sweep"
+gap = 1.6
+[[line]]
+id = "result"
+gap = 1.2
+[[line]]
+id = "fix"
+gap = 1.9
+[[line]]
+id = "repro"
+gap = 1.7
+[[line]]
+id = "block2"
+gap = 4.6
+[[line]]
+id = "board"
+gap = 1.9
+[[line]]
+id = "tutup"
+gap = 2.6
+
+# Cue times the template reads as {{name}}: the moment the voice starts the given word
+# (counted in the spoken text, case-insensitive, punctuation ignored; the first match at or after `after`).
+[cues]
+c_control = { line = "hook", word = "control" }
+c_never = { line = "hook", word = "never" }
+c_lui = { line = "word", word = "l" }
+c_decodes = { line = "word", word = "decodes" }
+c_thirty = { line = "word", word = "thirty" }
+c_waits = { line = "word", word = "waits" }
+c_fifos = { line = "regs", word = "fifos" }
+c_quantum = { line = "regs", word = "quantum" }
+c_gpio = { line = "regs", word = "g" }
+c_events = { line = "regs", word = "events" }
+c_verilator = { line = "sweep", word = "verilator" }
+c_cases = { line = "sweep", word = "million" }
+c_mismatch = { line = "sweep", word = "mismatch" }
+c_formal = { line = "sweep", word = "formal" }
+c_misses = { line = "result", word = "misses" }
+c_zero = { line = "fix", word = "zero" }
+c_rewriter = { line = "fix", word = "rewriter" }
+c_onetenth = { line = "fix", word = "hundred" }
+c_clone = { line = "repro", word = "clone" }
+c_make = { line = "repro", word = "make" }
+c_replays = { line = "repro", word = "replays" }
+c_ci = { line = "repro", word = "c" }
+c_writers = { line = "block2", word = "writers" }
+c_lost = { line = "block2", word = "lost" }
+c_kit = { line = "board", word = "kit" }
+c_xous = { line = "board", word = "zeus" }
+c_neither = { line = "board", word = "neither" }
+
+# Scenes: name = first line shown; a scene runs until the next scene starts.
+# Each scene starts this many seconds before their line.
+[scenes]
+lead = 0.5
+order = [
+  { name = "s1", line = "hook" },
+  { name = "s2", line = "word" },
+  { name = "s3", line = "regs" },
+  { name = "s4", line = "sweep" },
+  { name = "s4r", line = "result" },
+  { name = "s5", line = "fix" },
+  { name = "s6", line = "repro" },
+  { name = "s7", line = "block2" },
+  { name = "s8", line = "board" },
+  { name = "s9", line = "tutup" },
+]
+
+# Data the scenes show. Each value is read from the file named next to it, or checked against it by tests/test_video_film.py.
+[data]
+# demo/stuck/RESULTS.md listing: the stuck word and its assembly.
+word_hex = "00ff05b7"
+word_asm = "lui x11,0xff0"
+# docs/MEASURED.md, C demo: what the patched tools write instead.
+patched_asm = "lui x11,0xf00"
+code_line = "#define LED_PINS 0x00FF0000u"
+repo_url = "github.com/aimanmalib/bio-phantoms"
+
+# Numbers on screen; tests/test_video_film.py checks each against docs/MEASURED.md like the docs lint does.
+[text]
+n_cases = "1,310,224"
+n_unexplained = "0"
+formal_depth = "25"
+n_hits = "303,347"
+n_missed = "288,632"
+n_patches = "4"
+n_upstream_tests = "32"
+n_patched_missed = "0"
+cycle_control = "80"
+cycle_patched = "110"
+cycle_limit = "120,000"
+repro_cases = "26"
+repro_wall = "29.0"
+upstream = "bio-sim pull request 9 and baochip-1x issue 28, both open"
+ev_cases = "22,100"
+ev_dropped = "4,440"
+loss_host = "0"
+loss_c0 = "796"
+loss_c1 = "1,416"
+loss_c2 = "1,860"
+loss_c3 = "2,128"
+kit_cores = "4"
+kit_fifos = "4"
+licence = "Apache-2.0"
+credit = "Built in Malaysia by Aiman Malib"

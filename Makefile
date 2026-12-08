@@ -11,6 +11,8 @@
 #                     and config/logo.toml; make social-check (in make check) fails when stale
 #   make figures      redraw docs/media/bitfield.svg and waveform.svg from demo/stuck/RESULTS.md
 #                     and spec/bio_spec.py; make figures-check (in make check) fails when stale
+#   make video-film   rewrite video/filem.json (times, cues, on-screen data) from config/video_film.toml,
+#                     the voice timings in video/work/ and repository files; make test checks the data
 #   make spec-sv      cross-check the SystemVerilog mirror formal/bio_spec.sv against
 #                     spec/bio_spec.py on random words (Verilator in the bio-sim image)
 #   make sweep-check  build the sweep driver (sweep/) and check that the known cases
@@ -69,11 +71,11 @@
 #                     (tools/xous_plan.py, config/xous.toml); make xous-plan-check (in
 #                     make check) fails when stale
 #   make xous-test    cargo test of the app's host build (silicon/xous/; needs cargo)
-#   make video-record  run the commands of each terminal scene of config/video.toml under
+#   make video-record  run the commands of each terminal scene of config/video_film.toml under
 #                     asciinema; rewrites docs/media/casts/ (needs make fetch and the demo
 #                     and formal images; about 6 minutes)
 #   make video        render docs/media/demo.mp4 from the casts (agg, ffmpeg; captions
-#                     and text cards from config/video.toml) and check its limits
+#                     and text cards from config/video_film.toml) and check its limits
 #   make gif          render the README GIF docs/media/demo.gif from one cast
 #   make spec-sv-gen  regenerate formal/bio_spec_pkg.sv after spec/ changes
 #   make params       re-read the core parameters from the fetched RTL into
@@ -91,7 +93,7 @@ PYTHON      ?= python3
 IMAGE_BUILD ?= docker build
 BUILD_DIR   ?= build
 
-.PHONY: check test lint repro repro-quick sweep-check sweep-tidy errata-map errata-map-check upstream-test check-against-sweep check-against-sweep-check upstream-scan upstream-scan-check silicon silicon-check contexts contexts-check spec-sv spec-sv-gen formal-find crosscheck demo issue-draft params fetch video-record video gif upstream-head history-scan logo logo-check social social-check figures figures-check kit xous-plan xous-plan-check xous-test events-sweep events-check events-map events-map-check split-check
+.PHONY: check test lint repro repro-quick sweep-check sweep-tidy errata-map errata-map-check upstream-test check-against-sweep check-against-sweep-check upstream-scan upstream-scan-check silicon silicon-check contexts contexts-check spec-sv spec-sv-gen formal-find crosscheck demo issue-draft params fetch video-record video gif upstream-head history-scan logo logo-check social social-check figures figures-check video-film kit xous-plan xous-plan-check xous-test events-sweep events-check events-map events-map-check split-check
 
 check: test lint spec-sv sweep-check repro-quick upstream-test check-against-sweep-check silicon-check contexts-check logo-check social-check figures-check xous-plan-check events-check events-map-check hackathon-scan-check
 
@@ -121,6 +123,9 @@ figures:
 
 figures-check:
 	$(PYTHON) tools/figures.py --check
+
+video-film:
+	$(PYTHON) tools/video_film.py --write
 
 xous-plan:
 	$(PYTHON) tools/xous_plan.py

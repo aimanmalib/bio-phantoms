@@ -1,0 +1,146 @@
+"""tools/video_film.py and video/: the narrated video reads its numbers, data and timing from tracked sources (ADR 0026)."""
+import json
+import re
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "tools"))
+import lint_docs  # noqa: E402
+import video_film  # noqa: E402
+
+# Keys of filem.json that hold data drawn by the template, not prose numbers.
+DATA_KEYS = {"word_bits", "regs", "repro_rows", "logo_px", "word_hex", "code_line", "word_asm", "patched_asm", "repo_url"}
+# Numbers in the narration that are names, not measurements: the licence version.
+NAME_NUMBERS = {"2.0"}
+
+REPRO_FIXTURE = """# Replay results
+
+| Case | Instruction under test | Meaning | `sfr_qdiv0` | Cycle limit | Mark A | Mark B expected | Mark B observed | Match |
+|---|---|---|---|---|---|---|---|---|
+| ctrl-a | `00008337` | lui x6,0x8 (control) | `0x00FF0000` | 120000 | 52 | 60 | 60 | yes |
+| h3-b | `0452 + 0001` | c.slli x8,20 ; c.nop (shift amount = 20) | `0x01000000` | 120000 | 52 | none | none | yes |
+"""
+
+
+def timing_of(text: str, start: float = 0.0, step: float = 0.1) -> dict:
+    """Character timings for `text`, one character every `step` seconds."""
+    n = len(text)
+    return {"characters": list(text), "character_start_times_seconds": [start + i * step for i in range(n)],
+            "character_end_times_seconds": [start + (i + 1) * step for i in range(n)]}
+
+
+class Data(unittest.TestCase):
+    def test_film_data_matches_sources(self):
+        self.assertEqual(video_film.main(["--check"]), 0)
+
+    def test_stuck_word_and_assembly_are_the_demo_listing(self):
+        cfg = video_film.load_config()["data"]
+        demo = (ROOT / "demo" / "stuck" / "RESULTS.md").read_text(encoding="utf-8")
+        self.assertRegex(demo, rf"\s{cfg['word_hex']}\s+lui\s+x11,0xff0")
+        self.assertIn(cfg["word_asm"], demo)
+        self.assertIn(cfg["code_line"], (ROOT / "demo" / "stuck" / "main.c").read_text(encoding="utf-8"))
+        self.assertIn(cfg["patched_asm"], (ROOT / "docs" / "MEASURED.md").read_text(encoding="utf-8"))
+
+    def test_bits_spell_register_30(self):
+        b = video_film.bits("00ff05b7")
+        self.assertEqual(len(b), 32)
+        self.assertEqual(int(b[31 - 19:31 - 15 + 1], 2), 30)
+        self.assertEqual(b[-7:], "0110111")  # lui
+
+    def test_repro_rows_include_two_part_words(self):
+        with tempfile.TemporaryDirectory() as d:
+            p = Path(d) / "RESULTS.md"
+            p.write_text(REPRO_FIXTURE, encoding="utf-8")
+            self.assertEqual(video_film.repro_rows(p), "ctrl-a 00008337 60 60 yes;h3-b 0452+0001 none none yes")
+
+    def test_every_replay_case_is_shown(self):
+        rows = video_film.repro_rows().split(";")
+        n = int(video_film.load_config()["text"]["repro_cases"])
+        self.assertEqual(len(rows), n)
+
+    def test_logo_pixels_are_the_logo(self):
+        svg = (ROOT / "docs" / "media" / "logo.svg").read_text(encoding="utf-8")
+        px = video_film.logo_pixels().split(";")
+        self.assertEqual(len(px), len(re.findall(r'width="5" height="5"', svg)))
+        self.assertTrue(any(p.endswith(",a") for p in px))
+
+
+class Captions(unittest.TestCase):
+    PAGE = ('<div id="cap-a-0" class="clip cap" data-start="0.55" data-duration="3.00" data-track-index="30"><span>One &amp; two</span></div>\n'
+            '<div id="cap-a-1" class="clip cap" data-start="3.24" data-duration="1.35" data-track-index="30"><span>Three.</span></div>')
+
+    def test_srt_from_caption_clips(self):
+        self.assertEqual(video_film.srt(self.PAGE),
+                         "1\n00:00:00,550 --> 00:00:03,230\nOne & two\n\n2\n00:00:03,240 --> 00:00:04,590\nThree.\n")
+
+    def test_tracked_srt_has_one_entry_per_caption_line_group(self):
+        text = (ROOT / "video" / "demo.srt").read_text(encoding="utf-8")
+        self.assertEqual(text.count(" --> "), int(re.search(r"its (\d+) captions", (ROOT / "docs" / "MEASURED.md").read_text(encoding="utf-8")).group(1)))
+        for line in json.loads((ROOT / "video" / "skrip.json").read_text(encoding="utf-8"))["baris"]:
+            if line["id"] not in video_film.load_config()["film"]["no_captions"]:
+                self.assertIn(line["sari"].split()[0], text, line["id"])
+
+
+class Numbers(unittest.TestCase):
+    """Every number the video says or shows has a row in docs/MEASURED.md, as the docs lint asks of the README."""
+
+    def setUp(self):
+        self.measured = set(lint_docs.numbers((ROOT / "docs" / "MEASURED.md").read_text(encoding="utf-8")))
+
+    def missing(self, text: str) -> list[str]:
+        return [n for n in lint_docs.numbers(text) if n not in self.measured and n not in NAME_NUMBERS]
+
+    def test_captions(self):
+        for line in json.loads((ROOT / "video" / "skrip.json").read_text(encoding="utf-8"))["baris"]:
+            self.assertEqual(self.missing(line["sari"]), [], line["id"])
+
+    def test_on_screen_text(self):
+        for k, v in video_film.load_config()["text"].items():
+            self.assertEqual(self.missing(v), [], k)
+
+
+class Timing(unittest.TestCase):
+    def cfg(self):
+        return {"film": {"lead_in": 0.5, "tail": 2.0},
+                "line": [{"id": "a", "gap": 0.0}, {"id": "b", "gap": 1.0}],
+                "cues": {"c_x": {"line": "b", "word": "cycle"}},
+                "scenes": {"lead": 0.25, "order": [{"name": "s1", "line": "a"}, {"name": "s2", "line": "b"}]}}
+
+    def test_lines_cues_and_scenes(self):
+        voice = {"a": timing_of("one two"), "b": timing_of("at cycle eighty.")}
+        tm = video_film.timing(self.cfg(), voice)
+        self.assertEqual(tm["suara"], [{"id": "a", "mula": 0.5}, {"id": "b", "mula": 2.2}])
+        self.assertAlmostEqual(tm["tempoh"], 2.2 + 1.6 + 2.0, places=1)
+        self.assertAlmostEqual(tm["keys"]["c_x"], 2.2 + 0.3, places=2)
+        self.assertEqual(tm["keys"]["t_s1"], 0.0)
+        self.assertEqual(tm["keys"]["t_s2"], 1.95)
+        self.assertAlmostEqual(tm["keys"]["t_s2"] + tm["keys"]["d_s2"], tm["tempoh"], places=2)
+
+    def test_unspoken_cue_word_is_an_error(self):
+        voice = {"a": timing_of("one two"), "b": timing_of("at nothing")}
+        with self.assertRaises(ValueError):
+            video_film.timing(self.cfg(), voice)
+
+
+class Template(unittest.TestCase):
+    def test_template_keys_exist_in_the_film(self):
+        tmpl = (ROOT / "video" / "index.tmpl").read_text(encoding="utf-8")
+        film = json.loads((ROOT / "video" / "filem.json").read_text(encoding="utf-8"))
+        keys = set(film["teks"]) | {"tempoh"}
+        used = set(re.findall(r"\{\{(\w+)\}\}", tmpl))
+        self.assertEqual(used - keys, set())
+        cues = set(video_film.load_config()["cues"])
+        self.assertEqual(cues - used, set(), "a cue in config/video_film.toml is not used by the template")
+
+    def test_voice_lines_match_the_script(self):
+        film = json.loads((ROOT / "video" / "filem.json").read_text(encoding="utf-8"))
+        script = json.loads((ROOT / "video" / "skrip.json").read_text(encoding="utf-8"))
+        self.assertEqual([v["id"] for v in film["suara"]], [b["id"] for b in script["baris"]])
+        self.assertTrue(120 <= film["tempoh"] <= 180, film["tempoh"])
+
+
+if __name__ == "__main__":
+    unittest.main()

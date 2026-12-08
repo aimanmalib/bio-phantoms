@@ -9,6 +9,8 @@ explains it (`docs/decisions/`).
 
 ### Added
 
+- A narrated video, `video/demo.mp4` (143.1 s), whose numbers, data and timing come from the repository and are
+  checked by `make test`; the README links it (ADR 0026)
 - A plain-words write-up for readers who do not work on chips, with the two README figures
   (`docs/WRITEUP.md`); it is the link for the form's write-up field.
 - A scan of the BIO programs in other public entries with the official and the patched check;

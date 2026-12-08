@@ -1,0 +1,183 @@
+1
+00:00:00,550 --> 00:00:03,230
+This line of C passes the official BIO check.
+
+2
+00:00:03,240 --> 00:00:04,590
+It also freezes the core.
+
+3
+00:00:04,600 --> 00:00:07,780
+The control build lights its pin at cycle 80.
+
+4
+00:00:07,790 --> 00:00:09,080
+This one never does,
+
+5
+00:00:09,090 --> 00:00:10,930
+in 120,000 cycles.
+
+6
+00:00:12,130 --> 00:00:15,840
+The compiler turns the constant into lui x11,
+
+7
+00:00:15,850 --> 00:00:16,180
+0xff0.
+
+8
+00:00:16,190 --> 00:00:19,450
+That instruction reads no register.
+
+9
+00:00:19,460 --> 00:00:23,290
+But the BIO core decodes bits 19 to 15 anyway,
+
+10
+00:00:23,300 --> 00:00:26,890
+and here they spell 30: the event register.
+
+11
+00:00:26,900 --> 00:00:30,430
+The core waits for an event that never comes.
+
+12
+00:00:31,230 --> 00:00:31,480
+On the BIO,
+
+13
+00:00:31,490 --> 00:00:33,880
+registers 16 to 31 are FIFOs,
+
+14
+00:00:33,890 --> 00:00:35,780
+the quantum timer,
+
+15
+00:00:35,790 --> 00:00:36,340
+GPIO and events.
+
+16
+00:00:36,350 --> 00:00:38,150
+Touch one by accident,
+
+17
+00:00:38,160 --> 00:00:40,410
+and something moves.
+
+18
+00:00:41,710 --> 00:00:44,020
+So I wrote down what every word should do,
+
+19
+00:00:44,030 --> 00:00:47,920
+and ran the published RTL in Verilator against it: 1,310,224
+
+20
+00:00:47,930 --> 00:00:48,240
+cases.
+
+21
+00:00:48,250 --> 00:00:52,150
+Every mismatch is explained by a named rule,
+
+22
+00:00:52,160 --> 00:00:53,270
+none left over,
+
+23
+00:00:53,280 --> 00:00:57,210
+and a bounded formal check from reset backs the map.
+
+24
+00:00:58,110 --> 00:01:04,870
+Of 303,347 instruction words that touch a phantom register,
+
+25
+00:01:04,880 --> 00:01:09,210
+the official check misses 288,632.
+
+26
+00:01:10,810 --> 00:01:14,020
+Four small patches to the bio-sim tools change that.
+
+27
+00:01:14,030 --> 00:01:18,060
+The patched check reports every one of those words: 0
+
+28
+00:01:18,070 --> 00:01:19,650
+false negatives.
+
+29
+00:01:19,660 --> 00:01:23,420
+A rewriter turns the bad constant into a safe sequence,
+
+30
+00:01:23,430 --> 00:01:26,100
+and the same C file lights its pin at cycle
+
+31
+00:01:26,110 --> 00:01:26,710
+110.
+
+32
+00:01:28,110 --> 00:01:29,260
+You can check this yourself.
+
+33
+00:01:29,270 --> 00:01:31,670
+Clone the repository and run make repro.
+
+34
+00:01:31,680 --> 00:01:35,590
+The pinned simulator image replays 26 known cases,
+
+35
+00:01:35,600 --> 00:01:36,870
+and all 26 match.
+
+36
+00:01:36,880 --> 00:01:40,010
+The same replay runs in public CI on every push.
+
+37
+00:01:44,310 --> 00:01:46,930
+The same method covers a second block,
+
+38
+00:01:46,940 --> 00:01:49,450
+the BIO event register.
+
+39
+00:01:49,460 --> 00:01:52,120
+When two writers hit it in the same cycle,
+
+40
+00:01:52,130 --> 00:01:57,090
+one write is lost: 4,440 of 22,100 cases.
+
+41
+00:01:58,690 --> 00:02:00,640
+For the chip there is a replay kit for a
+
+42
+00:02:00,650 --> 00:02:03,130
+stock Dabao, and a Xous app for a test board
+
+43
+00:02:03,140 --> 00:02:05,680
+that runs the cases on all 4 cores and 4
+
+44
+00:02:05,690 --> 00:02:05,850
+FIFOs.
+
+45
+00:02:05,860 --> 00:02:07,770
+Neither has run on a board yet,
+
+46
+00:02:07,780 --> 00:02:10,910
+so nothing here is a claim about silicon.

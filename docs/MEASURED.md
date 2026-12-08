@@ -14,6 +14,7 @@ Host for all rows unless stated: shared x86-64 Linux server, Docker, one CPU per
 | 2026-11-16 | `make upstream-head` | at the current upstream heads: bio-sim `HEAD`, baochip-1x `HEAD` and bio-loader `main` are the pinned commits; xous-core `dev` moved from `99bbfcc` to `4e9a990`, with 1 watched file changed (`libs/bio-lib/src/captouch.rs`, one `use` line removed; its BIO programs unchanged) and the RTL unchanged; `ghcr.io/baochip/bio-sim:latest` is the pinned digest. So the pinned `make repro` result applies to the heads; 6.0 s wall time |
 | 2026-12-05 | `make upstream-head` | bio-sim `HEAD`, baochip-1x `HEAD` and bio-loader `main` at the pins; `ghcr.io/baochip/bio-sim:latest` is the pinned digest; xous-core `dev` moved from `99bbfcc` to `96ea021`, with 2 watched files changed (`libs/bio-lib/Cargo.toml`: two dependency version bumps; `libs/bio-lib/src/captouch.rs`: one `use` line removed; its BIO programs unchanged) and the RTL unchanged. So the pinned `make repro` result applies to the heads; 8 s wall time |
 | 2026-11-16 | `make repro` | 26 cases, 26 match; 25.8 s wall time on the host, 25.1 s of it in the container; `repro/RESULTS.md` unchanged |
+| 2026-12-08 | `time make repro` (for the terminal scene of the narrated video) | 26 cases, 26 match; container wall time 29.0 s, 30.0 s wall time on the shared host; `repro/RESULTS.md` unchanged |
 
 Cases: `repro/cases.toml`. Expected cycles were first measured with the same image on 2026-11-13 and are compared
 cell by cell; any difference makes `make repro` exit 1.
@@ -169,6 +170,14 @@ to depth 25 from reset, for every instruction stream and every FIFO, event and G
 | 2026-11-16 | `make video-record` (`tools/video.py record`, asciinema 2.4.0, demo and formal images present) | five terminal scenes recorded to `docs/media/casts/`; last output at 43.3 s (`stuck`), 3.3 s (`why`), 87.1 s (`sweep`), 22.6 s (`bmc`), 44.2 s (`patched`) after the scene starts; no cast matches the forbidden patterns of `config/lint.toml` |
 | 2026-11-16 | `make video`, then `python3 tools/video.py measure` (agg 1.5.0, ffmpeg 6.1.1) | `docs/media/demo.mp4`: 115.1 s, 1920x1080 H.264, 0 audio streams, 1,181,619 bytes; waits longer than 1.5 s cut to 1.5 s; scenes 14.6 s, 23.3 s, 22.5 s, 20.5 s, 22.1 s and two 6.0 s cards; 1 min 31 s wall time on the host |
 | 2026-11-16 | `make gif`, then `python3 tools/video.py measure` | `docs/media/demo.gif`: the `stuck` scene, 979x515, 6.1 s, 16,204 bytes |
+
+## Narrated video (`tools/video_film.py`, `video/`, ADR 0026)
+
+| Date (UTC) | Command | Result |
+|---|---|---|
+| 2026-12-08 | voice step of the video engine (ten lines in `video/skrip.json`) | ten voice files, 119.4 s of speech in all; `tools/video_film.py --write` places them with the gaps of `config/video_film.toml`: film length 143.1 s, ten scenes, 46 caption groups |
+| 2026-12-08 | `hyperframes render` 0.9.52 on a build machine (`--crf 20`) | `video/index.html` (from `video/index.tmpl` and `video/filem.json`) to 1920x1080, 30 fps, H.264 with AAC audio, 143.1 s, 8.8 MB; 4 min 26 s render. After the loudness pass `video/demo.mp4` is 9,222,373 bytes; `tools/video_film.py --srt` writes its 46 captions to `video/demo.srt` |
+| 2026-12-08 | loudness pass of the video engine, then its measure step on `video/demo.mp4` | video 143.1 s, audio 143.08 s; -16.5 LUFS integrated, -3.2 dBTP true peak (-14.4 LUFS and -1.2 dBTP before) |
 
 ## M8. Fresh clone (`git clone`, `make repro`)
 

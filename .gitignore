@@ -5,3 +5,8 @@ config.local.mk
 __pycache__/
 *.pyc
 /silicon/xous/target/
+video/work/
+video/out/
+video/.hyperframes/
+video/index.html
+video/garis.json
