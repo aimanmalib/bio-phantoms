@@ -20,6 +20,7 @@ What each folder holds. How the results are produced: `docs/METHOD.md`.
 | `docs/METHOD.md` | how each result is produced, and what it does not show |
 | `docs/MEASURED.md` | every measured number, with the command that produced it |
 | `docs/UPSTREAM.md` | the issue and the pull request sent upstream, and their state |
+| `docs/HACKATHON-SCAN.md` | the official and the patched check over the BIO programs of other public entries, generated from `results/hackathon-scan.json` (`make hackathon-scan`, ADR 0025) |
 | `.github/` | issue and pull request templates; `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, `SECURITY.md` and `CHANGELOG.md` are at the top level |
 
 Upstream RTL is not copied here. It is fetched at build time from the commits in `config/upstream.toml` and checked

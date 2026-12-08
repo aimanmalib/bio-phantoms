@@ -113,7 +113,7 @@ contexts and the header mark. From a fresh clone, `make test lint` ran 250 tests
 3. Every mismatch explained by one rule; 0 left unexplained (`docs/ERRATA-MAP.md`).
 4. The words that hit, in 18 more contexts, and the even-divider halt traced (`docs/CONTEXTS.md`).
 5. A bounded formal check with SymbiYosys: outside the map, no phantom strobe up to depth 25 from reset (`formal/`).
-6. Patched upstream tools and a scan of upstream BIO programs (`upstream/`, `docs/UPSTREAM-SCAN.md`).
+6. Patched upstream tools and a scan of upstream BIO programs (`upstream/`, `docs/UPSTREAM-SCAN.md`), and of 17 programs in other public entries (`docs/HACKATHON-SCAN.md`).
 
 Each step and its limits: `docs/METHOD.md`. Folder by folder: `docs/LAYOUT.md`. Decisions: `docs/DECISIONS.md`.
 

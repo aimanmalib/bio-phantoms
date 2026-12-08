@@ -1,0 +1,112 @@
+# Settings for tools/hackathon_scan.py (`make hackathon-scan`, S1): the official
+# and the patched post-link check over the BIO programs in other public entries
+# of the event, each at one pinned commit.
+#
+# The sources are read as data. Nothing from them is built or run: Rust
+# `bio_code!` programs are read by tools/rust_bio_code.py and plain assembly
+# files line by line, then assembled with our own toolchain (config/scan.toml
+# `[assemble]`) in a container without network. C sources are listed, not
+# compiled; a program generated from them is scanned when it is committed.
+
+# Generated output (tracked). The result holds the assembled bytes of every
+# instruction item, so `--check` needs neither network nor a container.
+result = "results/hackathon-scan.json"
+doc = "docs/HACKATHON-SCAN.md"
+clone_dir = "build/hackathon-scan"
+work_dir = "build/hackathon-scan-asm"
+
+# Per repository: `rust` globs (bio_code! programs), `asm` globs (assembly
+# files, one program each), `c` globs (C sources, listed only), `skip` path
+# prefixes inside the repository.
+default_rust = ["**/*.rs"]
+default_asm = ["**/*.S", "**/*.s"]
+default_c = ["**/*.c"]
+
+# Files that are a step of a build, not the program that runs: listed per
+# repository under `intermediate`, shown with this reason and not checked.
+intermediate_reason = "compiler output before clang2rustasm; the program it becomes is committed and scanned"
+
+# Assembly lines that need the C preprocessor; such a file is not assembled.
+preprocessor = '^\s*#\s*(include|define|undef|if|ifdef|ifndef|elif|else|endif)\b'
+
+# What a reported word does on the core, by check kind (the patched check
+# reports `phantom-<field>-<effect>`, the official one `BUG1 ...`/`BUG2 ...`).
+# `event` waits only while the event mask (x27) is not 0: live when the program
+# writes x27, latent otherwise (the host or an earlier program can still leave a
+# mask). The others act every time the word runs.
+[effects]
+fifo = "pops a FIFO"
+quantum = "halts until the next quantum pulse (length set by the host's divider)"
+event = "waits for an event while the event mask is not 0"
+fence = "FENCE writes its rd field"
+BUG1 = "pops a FIFO"
+BUG2 = "halts until the next quantum pulse (length set by the host's divider)"
+
+[[repos]]
+name = "baoscope"
+url = "https://github.com/v1h44n17/baoscope"
+commit = "4c2eddceff33dc610b2c29f8d2a3f67be2e36b3a"
+license = "Apache-2.0"
+
+[[repos]]
+name = "BIOScope"
+url = "https://github.com/harishkotra/BIOScope"
+commit = "20cfef0f2ea3fe3e1d1029a76afe83cdfc2e24fa"
+license = "MIT"
+skip = ["third_party/", "echokit/"]
+
+[[repos]]
+name = "chocobao"
+url = "https://github.com/The-Shreyas-M/chocobao"
+commit = "3a41501b6689fff6af5d31f172670e03d8147ae8"
+license = "Apache-2.0"
+
+[[repos]]
+name = "CrossBar_Dabao_BIOscope"
+url = "https://github.com/Tanmay-say/CrossBar_Dabao_BIOscope"
+commit = "e69c829f6222c9b9e74438df356d8766b7687c62"
+license = "none stated"
+intermediate = ["artifacts/builds/dabao_fifo_probe/dabao_fifo_probe.s",
+                "artifacts/builds/dabao_fifo_probe/zig-out/dabao_fifo_probe.s",
+                "artifacts/builds/pulselink_signal_generator/zig-out/pulselink_signal_generator.s"]
+
+[[repos]]
+name = "BaoBAB"
+url = "https://github.com/angyts/BaoBAB"
+commit = "4e76cf9226818d64f5809ab0b1252540c567fea2"
+license = "none stated"
+
+[[repos]]
+name = "baobab-hardware-tests"
+url = "https://github.com/angyts/baobab-hardware-tests"
+commit = "280f2c4370c5e3b106d41b715f5d1b202c64d76a"
+license = "none stated"
+
+[[repos]]
+name = "bao-scope"
+url = "https://github.com/angyts/bao-scope"
+commit = "1fd6b7523a94dd5b52425522c53dacea51dd459e"
+license = "none stated"
+
+[[repos]]
+name = "dabao-hardware-experiments"
+url = "https://github.com/debjit-bw/dabao-hardware-experiments"
+commit = "87e57a75903aafb9e2ee4d6e803b2b0a9254d791"
+license = "Apache-2.0"
+
+[[repos]]
+name = "bio-mirror"
+url = "https://github.com/x0rc1ph3r/bio-mirror"
+commit = "18fef18b7040e0f2a54cc2511a9eb3b59b3423ef"
+license = "Apache-2.0"
+
+[[repos]]
+name = "sealed"
+url = "https://github.com/harishkotra/sealed"
+commit = "db2f6e313d829549ca8e556c1d7514d14af912f9"
+license = "none stated"
+
+# Facts read from the sources by hand, printed under the tables.
+[[notes]]
+repo = "CrossBar_Dabao_BIOscope"
+text = "the compiler output `zig-out/pulselink_signal_generator.s` line 37 has `addi a3, a3, 596`, a word the official check reports (BUG 2); the committed program `pulselink_signal_generator.rs` has `addi a3, a3, 595` and `addi a3, a3, 1` in its place, the rewrite of the bio-sim toolchain, so the documented check does its job here."

@@ -154,28 +154,33 @@ def read_outputs(work: Path, n: str) -> tuple[bytes | None, dict, set, str]:
     return (work / f"{n}.bin").read_bytes(), syms, relocs, ""
 
 
-def scan(root: Path = ROOT, cfg: dict | None = None) -> dict:
-    cfg = cfg or load_cfg(root)
+def assemble(root: Path, cfg: dict, work: Path, jobs: list[tuple[str, list, int]]) -> str:
+    """Assemble each job (name, items, header bytes) in the toolchain container
+    without network into work/<name>.{bin,sym,rel,err}; returns the image tag."""
     a = cfg["assemble"]
-    ensure_sources(root, cfg)
-    progs = collect(root, cfg)
-    work = root / a["work_dir"]
     work.mkdir(parents=True, exist_ok=True)
-    for old in work.glob("p*.*"):
+    for old in work.glob("*.*"):
         old.unlink()
-    names = []
-    for i, p in enumerate(progs):
-        if not p["unsupported"]:
-            n = f"p{i:03d}"
-            (work / f"{n}.s").write_text(asm_text(p["items"], cfg["header_bytes"]))
-            names.append(n)
-    (work / "scan.sh").write_text(container_script(names, cfg))
+    for name, items, header in jobs:
+        (work / f"{name}.s").write_text(asm_text(items, header))
+    (work / "scan.sh").write_text(container_script([j[0] for j in jobs], cfg))
     demo_cfg = tomllib.loads((root / a["toolchain_config"]).read_text())
     tag = demo_stuck.toolchain_tag(demo_cfg)
     demo_stuck.ensure_toolchain(demo_cfg, tag, os.environ.get("IMAGE_BUILD", "docker build"))
     subprocess.run([a["docker"], "run", "--rm", f"--cpus={a['cpus']}", "--network", "none",
                     "--user", f"{os.getuid()}:{os.getgid()}", "-e", "HOME=/w/home", "-v", f"{work}:/w",
                     "--entrypoint", "sh", tag, "/w/scan.sh"], check=True, timeout=a["container_timeout_s"])
+    return tag
+
+
+def scan(root: Path = ROOT, cfg: dict | None = None) -> dict:
+    cfg = cfg or load_cfg(root)
+    a = cfg["assemble"]
+    ensure_sources(root, cfg)
+    progs = collect(root, cfg)
+    work = root / a["work_dir"]
+    tag = assemble(root, cfg, work, [(f"p{i:03d}", p["items"], cfg["header_bytes"])
+                                     for i, p in enumerate(progs) if not p["unsupported"]])
     mod = upstream_patched.load(root)
     out = []
     for i, p in enumerate(progs):

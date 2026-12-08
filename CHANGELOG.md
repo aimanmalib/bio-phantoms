@@ -9,6 +9,8 @@ explains it (`docs/decisions/`).
 
 ### Added
 
+- A scan of the BIO programs in other public entries with the official and the patched check;
+  their code is read and assembled, never built or run (`docs/HACKATHON-SCAN.md`, ADR 0025).
 - Public CI on GitHub Actions: unit tests, documentation lint and the replay of the known
   cases on every push (ADR 0024).
 - Community files: contributing guide, code of conduct, security policy, this changelog, issue

@@ -40,6 +40,12 @@
 #                     docs/UPSTREAM-SCAN.md (toolchain image of make demo; network
 #                     only to add *.rs to the xous-core sparse checkout)
 #   make upstream-scan-check  the same, exit 1 when those two files are stale
+#   make hackathon-scan  S1: the official and the patched check over the BIO programs of other
+#                     public entries at pinned commits (config/hackathon_scan.toml); their code is
+#                     read and assembled with our toolchain, never built or run; rewrites
+#                     results/hackathon-scan.json and docs/HACKATHON-SCAN.md (network for the clones)
+#   make hackathon-scan-check  (in make check) the checks and the page again from the tracked
+#                     result only, exit 1 when docs/HACKATHON-SCAN.md is stale
 #   make formal-find  bounded formal check of the core (formal/): one cover per phantom
 #                     class, witnesses to results/formal-find.json (image from
 #                     formal/Dockerfile; needs make fetch)
@@ -87,7 +93,7 @@ BUILD_DIR   ?= build
 
 .PHONY: check test lint repro repro-quick sweep-check sweep-tidy errata-map errata-map-check upstream-test check-against-sweep check-against-sweep-check upstream-scan upstream-scan-check silicon silicon-check contexts contexts-check spec-sv spec-sv-gen formal-find crosscheck demo issue-draft params fetch video-record video gif upstream-head history-scan logo logo-check social social-check figures figures-check kit xous-plan xous-plan-check xous-test events-sweep events-check events-map events-map-check split-check
 
-check: test lint spec-sv sweep-check repro-quick upstream-test check-against-sweep-check silicon-check contexts-check logo-check social-check figures-check xous-plan-check events-check events-map-check
+check: test lint spec-sv sweep-check repro-quick upstream-test check-against-sweep-check silicon-check contexts-check logo-check social-check figures-check xous-plan-check events-check events-map-check hackathon-scan-check
 
 test:
 	$(PYTHON) -m unittest discover -s tests -q
@@ -190,6 +196,12 @@ upstream-scan:
 
 upstream-scan-check:
 	IMAGE_BUILD='$(IMAGE_BUILD)' $(PYTHON) tools/upstream_scan.py --check
+
+hackathon-scan:
+	IMAGE_BUILD='$(IMAGE_BUILD)' $(PYTHON) tools/hackathon_scan.py --scan
+
+hackathon-scan-check:
+	$(PYTHON) tools/hackathon_scan.py --check
 
 formal-find:
 	IMAGE_BUILD='$(IMAGE_BUILD)' $(PYTHON) tools/formal.py

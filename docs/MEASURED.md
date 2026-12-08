@@ -128,6 +128,15 @@ explains all of them (next section), so the M2 target of 0 is met.
 | 2026-11-15 | same (event mask) | 8 of the 9 programs never write x27; the ninth (dc34-console `lightgenes`, 3 words) writes it once, with 0 (`set_event_mask(0)`) |
 | 2026-11-15 | `time make upstream-scan-check` | 34.3 s on the host (toolchain image present, sources fetched) |
 
+## Hackathon scan (`make hackathon-scan`, `docs/HACKATHON-SCAN.md`, ADR 0025)
+
+| Date (UTC) | Command | Result |
+|---|---|---|
+| 2026-12-08 | `make hackathon-scan` (`results/hackathon-scan.json`) | 10 public repositories of other entries at pinned commits, 7 with BIO programs; 37 programs found: 14 with the same bytes as an upstream bio-sim program, 3 repeats of an earlier program, 3 compiler outputs before clang2rustasm not checked, 17 distinct programs scanned with 420 instruction items; 24 C sources counted, not compiled |
+| 2026-12-08 | same (checks) | the official check reports 0 words; the patched check reports 2 words, both latent: `li x9, 1000000` (`lui` with bits [19:15] = 30) in two assembly programs that never write x27 |
+| 2026-12-08 | same (by hand) | one compiler output has `addi a3, a3, 596` (BUG 2); the committed program built from it has the bio-sim toolchain rewrite `addi a3, a3, 595` + `addi a3, a3, 1` |
+| 2026-12-08 | `time make hackathon-scan-check` | 0.33 s (tracked result only); `make hackathon-scan` 98 s on the host with the toolchain image present |
+
 ## M3. Formal check (`make formal-find`, `results/formal-find.json`)
 
 | Date (UTC) | Command | Result |
