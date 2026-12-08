@@ -1,0 +1,101 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 498" width="800" height="498" role="img" aria-label="One C constant, one instruction word: lui x11,0xff0" font-family="Geist Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">
+<title>One C constant, one instruction word: lui x11,0xff0</title>
+<rect x="0.5" y="0.5" width="799" height="497" rx="18" fill="#0b1010" stroke="#282c2c"/>
+<text x="40" y="60" font-size="30" fill="#fafafa" text-anchor="start" font-weight="700">One C constant, one instruction word</text>
+<text x="40" y="98" font-size="21" fill="#a9b0b0" text-anchor="start">LED_PINS = 0x00FF0000 → 0x00ff05b7 lui x11,0xff0</text>
+<rect x="40" y="136" width="22.5" height="44" fill="#0b1010" stroke="#282c2c"/>
+<text x="51.25" y="166" font-size="19" fill="#fafafa" text-anchor="middle">0</text>
+<rect x="62.5" y="136" width="22.5" height="44" fill="#0b1010" stroke="#282c2c"/>
+<text x="73.75" y="166" font-size="19" fill="#fafafa" text-anchor="middle">0</text>
+<rect x="85" y="136" width="22.5" height="44" fill="#0b1010" stroke="#282c2c"/>
+<text x="96.25" y="166" font-size="19" fill="#fafafa" text-anchor="middle">0</text>
+<rect x="107.5" y="136" width="22.5" height="44" fill="#0b1010" stroke="#282c2c"/>
+<text x="118.75" y="166" font-size="19" fill="#fafafa" text-anchor="middle">0</text>
+<rect x="130" y="136" width="22.5" height="44" fill="#0b1010" stroke="#282c2c"/>
+<text x="141.25" y="166" font-size="19" fill="#fafafa" text-anchor="middle">0</text>
+<rect x="152.5" y="136" width="22.5" height="44" fill="#0b1010" stroke="#282c2c"/>
+<text x="163.75" y="166" font-size="19" fill="#fafafa" text-anchor="middle">0</text>
+<rect x="175" y="136" width="22.5" height="44" fill="#0b1010" stroke="#282c2c"/>
+<text x="186.25" y="166" font-size="19" fill="#fafafa" text-anchor="middle">0</text>
+<rect x="197.5" y="136" width="22.5" height="44" fill="#0b1010" stroke="#282c2c"/>
+<text x="208.75" y="166" font-size="19" fill="#fafafa" text-anchor="middle">0</text>
+<rect x="220" y="136" width="22.5" height="44" fill="#0b1010" stroke="#282c2c"/>
+<text x="231.25" y="166" font-size="19" fill="#fafafa" text-anchor="middle">1</text>
+<rect x="242.5" y="136" width="22.5" height="44" fill="#0b1010" stroke="#282c2c"/>
+<text x="253.75" y="166" font-size="19" fill="#fafafa" text-anchor="middle">1</text>
+<rect x="265" y="136" width="22.5" height="44" fill="#0b1010" stroke="#282c2c"/>
+<text x="276.25" y="166" font-size="19" fill="#fafafa" text-anchor="middle">1</text>
+<rect x="287.5" y="136" width="22.5" height="44" fill="#0b1010" stroke="#282c2c"/>
+<text x="298.75" y="166" font-size="19" fill="#fafafa" text-anchor="middle">1</text>
+<rect x="310" y="136" width="22.5" height="44" fill="#ff2f00" stroke="#282c2c"/>
+<text x="321.25" y="166" font-size="19" fill="#0b1010" text-anchor="middle">1</text>
+<rect x="332.5" y="136" width="22.5" height="44" fill="#ff2f00" stroke="#282c2c"/>
+<text x="343.75" y="166" font-size="19" fill="#0b1010" text-anchor="middle">1</text>
+<rect x="355" y="136" width="22.5" height="44" fill="#ff2f00" stroke="#282c2c"/>
+<text x="366.25" y="166" font-size="19" fill="#0b1010" text-anchor="middle">1</text>
+<rect x="377.5" y="136" width="22.5" height="44" fill="#ff2f00" stroke="#282c2c"/>
+<text x="388.75" y="166" font-size="19" fill="#0b1010" text-anchor="middle">1</text>
+<rect x="400" y="136" width="22.5" height="44" fill="#ff2f00" stroke="#282c2c"/>
+<text x="411.25" y="166" font-size="19" fill="#0b1010" text-anchor="middle">0</text>
+<rect x="422.5" y="136" width="22.5" height="44" fill="#0b1010" stroke="#282c2c"/>
+<text x="433.75" y="166" font-size="19" fill="#fafafa" text-anchor="middle">0</text>
+<rect x="445" y="136" width="22.5" height="44" fill="#0b1010" stroke="#282c2c"/>
+<text x="456.25" y="166" font-size="19" fill="#fafafa" text-anchor="middle">0</text>
+<rect x="467.5" y="136" width="22.5" height="44" fill="#0b1010" stroke="#282c2c"/>
+<text x="478.75" y="166" font-size="19" fill="#fafafa" text-anchor="middle">0</text>
+<rect x="490" y="136" width="22.5" height="44" fill="#0b1010" stroke="#282c2c"/>
+<text x="501.25" y="166" font-size="19" fill="#fafafa" text-anchor="middle">0</text>
+<rect x="512.5" y="136" width="22.5" height="44" fill="#0b1010" stroke="#282c2c"/>
+<text x="523.75" y="166" font-size="19" fill="#fafafa" text-anchor="middle">1</text>
+<rect x="535" y="136" width="22.5" height="44" fill="#0b1010" stroke="#282c2c"/>
+<text x="546.25" y="166" font-size="19" fill="#fafafa" text-anchor="middle">0</text>
+<rect x="557.5" y="136" width="22.5" height="44" fill="#0b1010" stroke="#282c2c"/>
+<text x="568.75" y="166" font-size="19" fill="#fafafa" text-anchor="middle">1</text>
+<rect x="580" y="136" width="22.5" height="44" fill="#0b1010" stroke="#282c2c"/>
+<text x="591.25" y="166" font-size="19" fill="#fafafa" text-anchor="middle">1</text>
+<rect x="602.5" y="136" width="22.5" height="44" fill="#0b1010" stroke="#282c2c"/>
+<text x="613.75" y="166" font-size="19" fill="#fafafa" text-anchor="middle">0</text>
+<rect x="625" y="136" width="22.5" height="44" fill="#0b1010" stroke="#282c2c"/>
+<text x="636.25" y="166" font-size="19" fill="#fafafa" text-anchor="middle">1</text>
+<rect x="647.5" y="136" width="22.5" height="44" fill="#0b1010" stroke="#282c2c"/>
+<text x="658.75" y="166" font-size="19" fill="#fafafa" text-anchor="middle">1</text>
+<rect x="670" y="136" width="22.5" height="44" fill="#0b1010" stroke="#282c2c"/>
+<text x="681.25" y="166" font-size="19" fill="#fafafa" text-anchor="middle">0</text>
+<rect x="692.5" y="136" width="22.5" height="44" fill="#0b1010" stroke="#282c2c"/>
+<text x="703.75" y="166" font-size="19" fill="#fafafa" text-anchor="middle">1</text>
+<rect x="715" y="136" width="22.5" height="44" fill="#0b1010" stroke="#282c2c"/>
+<text x="726.25" y="166" font-size="19" fill="#fafafa" text-anchor="middle">1</text>
+<rect x="737.5" y="136" width="22.5" height="44" fill="#0b1010" stroke="#282c2c"/>
+<text x="748.75" y="166" font-size="19" fill="#fafafa" text-anchor="middle">1</text>
+<text x="51.25" y="127" font-size="15" fill="#a9b0b0" text-anchor="middle">31</text>
+<text x="208.75" y="127" font-size="15" fill="#a9b0b0" text-anchor="middle">24</text>
+<text x="321.25" y="127" font-size="15" fill="#a9b0b0" text-anchor="middle">19</text>
+<text x="433.75" y="127" font-size="15" fill="#a9b0b0" text-anchor="middle">14</text>
+<text x="501.25" y="127" font-size="15" fill="#a9b0b0" text-anchor="middle">11</text>
+<text x="613.75" y="127" font-size="15" fill="#a9b0b0" text-anchor="middle">6</text>
+<text x="748.75" y="127" font-size="15" fill="#a9b0b0" text-anchor="middle">0</text>
+<text x="40" y="220" font-size="19" fill="#a9b0b0" text-anchor="start">What the instruction reads: no register</text>
+<rect x="40" y="230" width="450" height="48" fill="#0b1010" stroke="#282c2c"/>
+<text x="265" y="262" font-size="21" fill="#fafafa" text-anchor="middle">imm 0xff0</text>
+<rect x="490" y="230" width="112.5" height="48" fill="#0b1010" stroke="#282c2c"/>
+<text x="546.25" y="262" font-size="21" fill="#fafafa" text-anchor="middle">rd 11</text>
+<rect x="602.5" y="230" width="157.5" height="48" fill="#0b1010" stroke="#282c2c"/>
+<text x="681.25" y="262" font-size="21" fill="#fafafa" text-anchor="middle">lui</text>
+<text x="40" y="312" font-size="19" fill="#a9b0b0" text-anchor="start">What the BIO core decodes</text>
+<rect x="40" y="322" width="157.5" height="48" fill="#0b1010" stroke="#282c2c"/>
+<text x="118.75" y="354" font-size="21" fill="#fafafa" text-anchor="middle"></text>
+<rect x="197.5" y="322" width="112.5" height="48" fill="#0b1010" stroke="#282c2c"/>
+<text x="253.75" y="354" font-size="21" fill="#fafafa" text-anchor="middle">rs2 15</text>
+<rect x="310" y="322" width="112.5" height="48" fill="#ff2f00" stroke="#282c2c"/>
+<text x="366.25" y="354" font-size="21" fill="#0b1010" text-anchor="middle" font-weight="700">rs1 30</text>
+<rect x="422.5" y="322" width="67.5" height="48" fill="#0b1010" stroke="#282c2c"/>
+<text x="456.25" y="354" font-size="21" fill="#fafafa" text-anchor="middle"></text>
+<rect x="490" y="322" width="112.5" height="48" fill="#0b1010" stroke="#282c2c"/>
+<text x="546.25" y="354" font-size="21" fill="#fafafa" text-anchor="middle">rd 11</text>
+<rect x="602.5" y="322" width="157.5" height="48" fill="#0b1010" stroke="#282c2c"/>
+<text x="681.25" y="354" font-size="21" fill="#fafafa" text-anchor="middle">lui</text>
+<rect x="40" y="370" width="720" height="88" fill="#2d140e"/>
+<rect x="310" y="370" width="112.5" height="5" fill="#ff2f00"/>
+<text x="60" y="408" font-size="22" fill="#fafafa" text-anchor="start" font-weight="700">x30 = halt to event</text>
+<text x="60" y="440" font-size="21" fill="#fafafa" text-anchor="start">so the core stops and waits for an event</text>
+</svg>

@@ -10,7 +10,8 @@ Built in Malaysia by Aiman Malib · <a href="https://aimanmalib.com">aimanmalib.
 
 Over 1,310,224 simulated cases, the official post-link check misses 288,632 of the 303,347 instruction words that hit a phantom register; with the patched tools it misses 0.
 
-<p align="center"><img src="docs/media/demo.gif" width="720" alt="Terminal recording: the official post-link check passes the C demo, and the core never raises its pin"></p>
+<p align="center"><img src="docs/media/bitfield.svg" width="720" alt="Bit diagram of the word lui x11,0xff0: the instruction reads no register, but the BIO core decodes bits 19 to 15 as register 30, halt to event, and waits"><br>
+<img src="docs/media/waveform.svg" width="720" alt="LED pin traces from the demo: the control build rises at cycle 80, the patched build at cycle 110, the stuck build never rises in 120,000 cycles"></p>
 
 Silicon status: RTL only so far. The board replay kit in `silicon/` has not been run on a board yet, so nothing
 below is a claim about silicon. Every number here has a row in `docs/MEASURED.md` with the command that produced it.
@@ -58,6 +59,8 @@ Over the sweep, the official post-link check misses 288,632 of the 303,347 words
 A plain C program that the official toolchain accepts stops the core (`demo/stuck/`): `LED_PINS = 0x00FF0000`
 becomes `lui x11,0xff0`, the post-link check reports PASS, and the output pin never rises in 120,000 cycles. Built
 with the patched tools, the same source runs.
+
+<p align="center"><img src="docs/media/demo.gif" width="720" alt="Terminal recording: the official post-link check passes the C demo, and the core never raises its pin"></p>
 
 ## Run it on a Dabao
 

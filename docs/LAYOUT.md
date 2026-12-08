@@ -14,7 +14,7 @@ What each folder holds. How the results are produced: `docs/METHOD.md`.
 | `demo/stuck/` | a plain C program that the official toolchain accepts and that stops the core (`make demo`) |
 | `tools/` | helper scripts (`fetch-upstream.sh`, `repro.py`, `demo_stuck.py`, `issue_draft.py` for the upstream issue text, `spec_sv.py` for the mirror check, `upstream_head.py` to compare the pins with the upstream heads, `history_scan.py` to check every commit before the repository is public, `logo.py` for the README header mark, documentation lint) |
 | `tests/` | unit tests (`make check`) |
-| `docs/media/` | the demo video and README GIF, rendered by `tools/video.py` (`make video`, `make gif`) from the terminal recordings in `casts/` (`make video-record`, ADR 0015), and the header mark `logo.svg` (`make logo`, ADR 0018) |
+| `docs/media/` | the demo video and README GIF, rendered by `tools/video.py` (`make video`, `make gif`) from the terminal recordings in `casts/` (`make video-record`, ADR 0015), the header mark `logo.svg` (`make logo`, ADR 0018), and the README figures `bitfield.svg` and `waveform.svg`, drawn by `tools/figures.py` from the demo results and `spec/bio_spec.py` (`make figures`) |
 | `docs/decisions/` | design decisions |
 | `docs/submission/` | the text for the submission form (`SUBMISSION.md`) |
 | `docs/METHOD.md` | how each result is produced, and what it does not show |

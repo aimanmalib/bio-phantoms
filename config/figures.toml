@@ -1,0 +1,36 @@
+# Settings for tools/figures.py (`make figures`, `make figures-check`): the two figures
+# under the README header. Every value drawn (the word, its fields, the cycles) is read from
+# `source` and `spec/bio_spec.py`; this file holds only where to look, the words and the look.
+# Change a value here, then run `make figures`.
+
+source = "demo/stuck/RESULTS.md"   # written by `make demo`
+build = "stuck"                    # the build whose phantom word is drawn
+lanes = ["control", "patched", "stuck"]   # waveform rows, top to bottom
+
+[look]
+font = "Geist Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace"
+background = "#0b1010"
+text = "#fafafa"
+muted = "#a9b0b0"      # secondary text; 8:1 on the background
+border = "#282c2c"
+accent = "#ff2f00"
+accent_soft = "#2d140e"
+radius = 18
+
+[bitfield]
+out = "docs/media/bitfield.svg"
+width = 800
+title = "One C constant, one instruction word"
+isa_row = "What the instruction reads"
+bio_row = "What the BIO core decodes"
+effect = "so the core stops and waits for an event"
+reads_none = "no register"
+
+[waveform]
+out = "docs/media/waveform.svg"
+width = 800
+title = "The LED pin, cycle by cycle"
+linear_cycles = 160      # cycles drawn to scale before the axis break
+tick_step = 40
+never = "never rises"
+rises = "rises at cycle"

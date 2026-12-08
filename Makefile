@@ -7,6 +7,8 @@
 #                     simulate it and rewrite demo/stuck/RESULTS.md (needs make fetch)
 #   make issue-draft  fill the upstream issue draft (build/issue-draft.md) from the
 #                     replay cases, the demo results and the fetched sources (needs make fetch)
+#   make figures      redraw docs/media/bitfield.svg and waveform.svg from demo/stuck/RESULTS.md
+#                     and spec/bio_spec.py; make figures-check (in make check) fails when stale
 #   make spec-sv      cross-check the SystemVerilog mirror formal/bio_spec.sv against
 #                     spec/bio_spec.py on random words (Verilator in the bio-sim image)
 #   make sweep-check  build the sweep driver (sweep/) and check that the known cases
@@ -64,9 +66,9 @@ PYTHON      ?= python3
 IMAGE_BUILD ?= docker build
 BUILD_DIR   ?= build
 
-.PHONY: check test lint repro repro-quick sweep-check sweep-tidy errata-map errata-map-check upstream-test check-against-sweep check-against-sweep-check upstream-scan upstream-scan-check silicon silicon-check contexts contexts-check spec-sv spec-sv-gen formal-find crosscheck demo issue-draft params fetch video-record video gif upstream-head history-scan logo logo-check
+.PHONY: check test lint repro repro-quick sweep-check sweep-tidy errata-map errata-map-check upstream-test check-against-sweep check-against-sweep-check upstream-scan upstream-scan-check silicon silicon-check contexts contexts-check spec-sv spec-sv-gen formal-find crosscheck demo issue-draft params fetch video-record video gif upstream-head history-scan logo logo-check figures figures-check
 
-check: test lint spec-sv sweep-check repro-quick upstream-test check-against-sweep-check silicon-check contexts-check logo-check
+check: test lint spec-sv sweep-check repro-quick upstream-test check-against-sweep-check silicon-check contexts-check logo-check figures-check
 
 test:
 	$(PYTHON) -m unittest discover -s tests -q
@@ -79,6 +81,12 @@ logo:
 
 logo-check:
 	$(PYTHON) tools/logo.py --check
+
+figures:
+	$(PYTHON) tools/figures.py
+
+figures-check:
+	$(PYTHON) tools/figures.py --check
 
 repro:
 	$(PYTHON) tools/repro.py

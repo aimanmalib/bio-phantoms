@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 460" width="800" height="460" role="img" aria-label="The LED pin, cycle by cycle" font-family="Geist Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">
+<title>The LED pin, cycle by cycle</title>
+<rect x="0.5" y="0.5" width="799" height="459" rx="18" fill="#0b1010" stroke="#282c2c"/>
+<text x="40" y="60" font-size="30" fill="#fafafa" text-anchor="start" font-weight="700">The LED pin, cycle by cycle</text>
+<text x="40" y="134" font-size="23" fill="#fafafa" text-anchor="start" font-weight="700">control</text>
+<text x="40" y="160" font-size="16" fill="#a9b0b0" text-anchor="start">gpio_out[20]</text>
+<polyline points="196,154 398.76,154 398.76,114 601.52,114" fill="none" stroke="#fafafa" stroke-width="3" stroke-linejoin="miter"/>
+<polyline points="635.52,114 744,114" fill="none" stroke="#fafafa" stroke-width="3" stroke-linejoin="miter"/>
+<text x="388.76" y="142" font-size="18" fill="#a9b0b0" text-anchor="end">rises at cycle 80</text>
+<line x1="40" y1="182" x2="760" y2="182" stroke="#282c2c"/>
+<text x="40" y="230" font-size="23" fill="#fafafa" text-anchor="start" font-weight="700">patched</text>
+<text x="40" y="256" font-size="16" fill="#a9b0b0" text-anchor="start">gpio_out[16]</text>
+<polyline points="196,250 474.795,250 474.795,210 601.52,210" fill="none" stroke="#fafafa" stroke-width="3" stroke-linejoin="miter"/>
+<polyline points="635.52,210 744,210" fill="none" stroke="#fafafa" stroke-width="3" stroke-linejoin="miter"/>
+<text x="464.795" y="238" font-size="18" fill="#a9b0b0" text-anchor="end">rises at cycle 110</text>
+<line x1="40" y1="278" x2="760" y2="278" stroke="#282c2c"/>
+<text x="40" y="326" font-size="23" fill="#fafafa" text-anchor="start" font-weight="700">stuck</text>
+<text x="40" y="352" font-size="16" fill="#a9b0b0" text-anchor="start">gpio_out[16]</text>
+<polyline points="196,346 601.52,346" fill="none" stroke="#ff2f00" stroke-width="3" stroke-linejoin="miter"/>
+<polyline points="635.52,346 744,346" fill="none" stroke="#ff2f00" stroke-width="3" stroke-linejoin="miter"/>
+<text x="593.52" y="334" font-size="18" fill="#ff2f00" text-anchor="end">never rises in 120,000 cycles</text>
+<line x1="40" y1="374" x2="760" y2="374" stroke="#282c2c"/>
+<line x1="196" y1="390" x2="196" y2="398" stroke="#a9b0b0"/>
+<text x="196" y="420" font-size="17" fill="#a9b0b0" text-anchor="middle">0</text>
+<line x1="297.38" y1="390" x2="297.38" y2="398" stroke="#a9b0b0"/>
+<text x="297.38" y="420" font-size="17" fill="#a9b0b0" text-anchor="middle">40</text>
+<line x1="398.76" y1="390" x2="398.76" y2="398" stroke="#a9b0b0"/>
+<text x="398.76" y="420" font-size="17" fill="#a9b0b0" text-anchor="middle">80</text>
+<line x1="500.14" y1="390" x2="500.14" y2="398" stroke="#a9b0b0"/>
+<text x="500.14" y="420" font-size="17" fill="#a9b0b0" text-anchor="middle">120</text>
+<line x1="601.52" y1="390" x2="601.52" y2="398" stroke="#a9b0b0"/>
+<text x="601.52" y="420" font-size="17" fill="#a9b0b0" text-anchor="middle">160</text>
+<line x1="608.52" y1="92" x2="618.52" y2="390" stroke="#282c2c" stroke-width="2"/>
+<line x1="618.52" y1="92" x2="628.52" y2="390" stroke="#282c2c" stroke-width="2"/>
+<line x1="744" y1="390" x2="744" y2="398" stroke="#a9b0b0"/>
+<text x="744" y="420" font-size="17" fill="#a9b0b0" text-anchor="end">120,000</text>
+<text x="40" y="420" font-size="17" fill="#a9b0b0" text-anchor="start">cycle</text>
+</svg>
