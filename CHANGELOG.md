@@ -9,6 +9,8 @@ explains it (`docs/decisions/`).
 
 ### Added
 
+- A plain-words write-up for readers who do not work on chips, with the two README figures
+  (`docs/WRITEUP.md`); it is the link for the form's write-up field.
 - A scan of the BIO programs in other public entries with the official and the patched check;
   their code is read and assembled, never built or run (`docs/HACKATHON-SCAN.md`, ADR 0025).
 - Public CI on GitHub Actions: unit tests, documentation lint and the replay of the known

@@ -17,6 +17,7 @@ What each folder holds. How the results are produced: `docs/METHOD.md`.
 | `docs/media/` | the demo video and README GIF, rendered by `tools/video.py` (`make video`, `make gif`) from the terminal recordings in `casts/` (`make video-record`, ADR 0015), the header mark `logo.svg` (`make logo`, ADR 0018), the link preview card `social.png` (`make social`), and the README figures `bitfield.svg` and `waveform.svg`, drawn by `tools/figures.py` from the demo results and `spec/bio_spec.py` (`make figures`) |
 | `docs/decisions/` | design decisions |
 | `docs/submission/` | the text for the submission form (`SUBMISSION.md`) |
+| `docs/WRITEUP.md` | the project in plain words for readers who do not work on chips, with the two README figures |
 | `docs/METHOD.md` | how each result is produced, and what it does not show |
 | `docs/MEASURED.md` | every measured number, with the command that produced it |
 | `docs/UPSTREAM.md` | the issue and the pull request sent upstream, and their state |

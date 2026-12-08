@@ -72,7 +72,7 @@ The unlisted YouTube link of the demo video.
 
 ## Write-up or blog post
 
-https://github.com/aimanmalib/bio-phantoms/blob/main/docs/METHOD.md
+https://github.com/aimanmalib/bio-phantoms/blob/main/docs/WRITEUP.md
 
 ## Open-source license
 

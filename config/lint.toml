@@ -7,7 +7,7 @@ event_name = "Dabao Open Hardware Hackathon"
 # Headings the README must have, each as a whole line (judge quick path, tests, limits).
 headings = ["## Judges in 2 minutes", "## Tests", "## Limits"]
 # Documents whose numbers must each appear in the measured file.
-number_docs = ["README.md", "docs/METHOD.md", "docs/submission/SUBMISSION.md"]
+number_docs = ["README.md", "docs/METHOD.md", "docs/submission/SUBMISSION.md", "docs/WRITEUP.md"]
 
 # Placeholder slots like "(TBD-name)" are allowed until the feature freeze.
 tbd_marker = "(TBD-"
@@ -30,3 +30,12 @@ internal_words_file = "config/lint-internal.txt"
 skip_prefixes = [".pagar/"]
 # Files skipped by the text checks (exact path); the word list names itself.
 skip_files = ["config/lint-internal.txt", "config/lint.toml"]
+
+# The plain-words write-up for the "Write-up or blog post" form field (tests/test_writeup.py).
+[writeup]
+path = "docs/WRITEUP.md"
+min_words = 600
+max_words = 1000
+# Images it must show, relative to the write-up, and the files that must link to it.
+figures = ["media/bitfield.svg", "media/waveform.svg"]
+linked_from = ["README.md", "docs/submission/SUBMISSION.md"]
