@@ -58,6 +58,10 @@ pub struct Plan {
     pub min_firmware: String,
     pub sentinel: u32,
     pub rx_timeout_ms: u32,
+    /// Seconds the board app waits after boot before it starts.
+    pub start_delay_s: u32,
+    /// Seconds between the board app's copies of the result file.
+    pub print_every_s: u32,
     pub words_per_clause: u32,
     pub cores: Vec<u8>,
     pub fifos: Vec<u8>,
@@ -127,6 +131,8 @@ pub fn parse(text: &str) -> Result<Plan, String> {
             "min_firmware" => p.min_firmware = arg(1)?.to_string(),
             "sentinel" => p.sentinel = num(arg(1)?).map_err(at)?,
             "rx_timeout_ms" => p.rx_timeout_ms = num(arg(1)?).map_err(at)?,
+            "start_delay_s" => p.start_delay_s = num(arg(1)?).map_err(at)?,
+            "print_every_s" => p.print_every_s = num(arg(1)?).map_err(at)?,
             "words_per_clause" => p.words_per_clause = num(arg(1)?).map_err(at)?,
             "cores" => p.cores = parts[1..].iter().map(|s| small(s)).collect::<Result<_, _>>().map_err(at)?,
             "fifos" => p.fifos = parts[1..].iter().map(|s| small(s)).collect::<Result<_, _>>().map_err(at)?,

@@ -173,6 +173,8 @@ def build(root: Path = ROOT) -> str:
         f"min_firmware {expected['console']['min_firmware']}",
         f"sentinel {int(expected['sentinel'], 16):#x}",
         f"rx_timeout_ms {xcfg['rx_timeout_ms']}",
+        f"start_delay_s {xcfg['start_delay_s']}",
+        f"print_every_s {xcfg['print_every_s']}",
         f"words_per_clause {xcfg['words_per_clause']}",
         "cores " + " ".join(str(c) for c in xcfg["cores"]),
         "fifos " + " ".join(str(f) for f in xcfg["fifos"]),

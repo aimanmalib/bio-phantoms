@@ -84,7 +84,7 @@ lint:
 	$(PYTHON) tools/lint_docs.py
 
 kit:
-	$(PYTHON) tools/kit_zip.py --out-dir $(BUILD_DIR)/kit
+	$(PYTHON) tools/kit_zip.py --out-dir $(BUILD_DIR)/kit $(if $(XOUS_IMAGE),--image-dir $(XOUS_IMAGE))
 
 logo:
 	$(PYTHON) tools/logo.py

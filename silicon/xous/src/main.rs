@@ -3,8 +3,8 @@
 //!
 //!   bio-phantoms-check [--plan FILE] [--seed N] [--out FILE] [--only NAME]
 //!
-//! The board build replaces `FakeBio`, `FixedSeed` and `Sha256` with the chip's
-//! BIO block, TRNG and hash engine (see README.md).
+//! The board build (board/) replaces `FakeBio` and `FixedSeed` with the chip's
+//! BIO block and its TRNG seed (see README.md).
 
 use std::time::{SystemTime, UNIX_EPOCH};
 

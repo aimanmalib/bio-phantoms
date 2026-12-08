@@ -4,10 +4,8 @@ The stock Dabao console reaches BIO core 0 and FIFO0 only, so the replay kit (`s
 board test there. This crate runs the same tests, and random words of the same kinds, on all four cores and all
 four FIFOs, and writes a result file in the replay kit's schema (`silicon/result.schema.json`).
 
-Status: host build only. The crate has no dependencies and builds and tests on any host. The chip side (the
-BIO block through bao1x-hal, the TRNG for the seed, the hash engine for the transcript digest, the app as its
-own Xous process) is added inside the xous-core tree pinned in `config/upstream.toml` and has not been built yet.
-There are no chip results from this app.
+Status: the library builds and tests on any host; the board build (`board/`) builds into a Dabao image at the
+xous-core commit pinned in `config/upstream.toml` (ADR 0020). There are no chip results from this app yet.
 
 ## What it runs
 
@@ -31,9 +29,11 @@ other than the plan's.
 
 ## Seed and transcript
 
-The run takes one 64-bit seed (on the chip: from the TRNG) and draws every clause word from SplitMix64 on that
-seed, so a host can draw the same words again with `--seed`. Each reading is one transcript line; the result
-file has the SHA-256 of the transcript and names the engine that computed it.
+The run takes one 64-bit seed and draws every clause word from SplitMix64 on that seed, so a host can draw the
+same words again with `--seed`. On the board the seed comes from the kernel's TRNG pool. Each reading is one
+transcript line; the result file has the SHA-256 of the transcript and names the engine that computed it (the
+library's software SHA-256 on the board too: the chip's hash engine has no driver for a Xous process at the
+pinned commit, see ADR 0020).
 
 ## Host build
 
@@ -43,6 +43,20 @@ file has the SHA-256 of the transcript and names the engine that computed it.
 
 The host build answers every program with the plan's own RTL words (`src/fake.rs`): it tests the run logic,
 the clause words and the result file, not the chip.
+
+## Board build
+
+`board/` is the crate `bio-phantoms-board`. It implements `Bio` with bao1x-hal (all four cores and FIFOs
+claimed through the BIO server, programs loaded with `init_core` and the plan's quantum divider, one FIFO
+handle each), takes the seed from the kernel TRNG pool and runs as its own Xous process. It builds only inside
+the xous-core tree:
+
+    silicon/xous/board/build-image.sh OUT_DIR
+
+writes `loader.uf2`, `xous.uf2`, `apps.uf2`, `SHA256SUMS` and `BUILD-INFO.txt`. The app waits
+`start_delay_s` seconds after boot, runs the plan once and then prints the result file between marker lines
+every `print_every_s` seconds; `capture.py` saves one copy. The image is a developer image: read `FLASH.md`
+before putting it on a board.
 
 ## Layout
 
@@ -55,3 +69,7 @@ the clause words and the result file, not the chip.
 | `src/json.rs` | the result file |
 | `src/fake.rs` | the host stand-in for the BIO block |
 | `src/main.rs` | the host command |
+| `board/src/main.rs` | the chip side: BIO block, TRNG seed, serial output |
+| `board/build-image.sh` | builds the Dabao image in the pinned xous-core tree |
+| `capture.py` | saves the result file from the USB serial console |
+| `FLASH.md` | putting the image on a dedicated test board, and going back |

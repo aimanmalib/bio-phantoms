@@ -7,6 +7,8 @@ rtl rtl/picorv32.v e6429e05c7e4e0914d6c577d38c67cdc04b393f5bc6fddb535ab651234f80
 min_firmware v0.10.2
 sentinel 0x5a5a0001
 rx_timeout_ms 20
+start_delay_s 10
+print_every_s 30
 words_per_clause 2
 cores 0 1 2 3
 fifos 0 1 2 3

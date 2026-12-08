@@ -1,0 +1,23 @@
+PAPAN UJIAN KHAS - aplikasi Xous bio-phantoms (pilihan, BUKAN langkah biasa)
+
+Langkah biasa kit ini ialah JALANKAN.bat: ia tidak menukar firmware. Fail ini untuk papan KEDUA yang
+disimpan untuk ujian sahaja. Panduan penuh (Inggeris): xous/FLASH.md.
+
+AMARAN: imej dalam folder xous-image ditandatangani dengan kunci pembangun awam. Menurut dokumen Baochip
+sendiri, cip yang menerima imej pembangun MEMADAM rahsia kilangnya dan ditanda kekal sebagai papan
+pembangun. Kembali ke firmware rasmi tidak memulihkannya. Jangan guna papan yang anda perlukan untuk
+perkara lain.
+
+1. Semak fail: xous-image/SHA256SUMS mesti sama dengan loader.uf2, xous.uf2 dan apps.uf2
+   (Windows: certutil -hashfile apps.uf2 SHA256).
+2. Tekan dan tahan butang PROG (paling dekat dengan penyambung USB) sambil memasang kabel USB.
+   Pemacu bernama BAOCHIP muncul.
+3. Salin ketiga-tiga fail .uf2 ke pemacu itu. Tekan PROG sekali lagi; papan menjalankan imej.
+4. Aplikasi menunggu 10 saat selepas but, menjalankan semua ujian sekali, kemudian mencetak
+   keputusan berulang kali, setiap 30 saat. Dari folder kit: python xous\capture.py (atau
+   --port COM5). Fail disimpan dalam folder results, nama berakhir -xous.json. Baris terakhir
+   ialah kad skor "N of M readings match the RTL".
+5. Rakam 60-90 saat: papan dan skrin dalam satu bingkai, dari pasang kabel hingga kad skor muncul.
+6. Kirim balik fail -xous.json sebagai FAIL. "differs" ialah dapatan, bukan kerosakan; jangan ubah apa-apa.
+7. Kembali ke firmware rasmi: masuk pemacu BAOCHIP dengan cara yang sama dan salin fail .uf2 keluaran
+   rasmi Dabao (https://ci.betrusted.io/releases/latest/baochip/). Tanda pembangun kekal.

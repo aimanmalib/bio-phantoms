@@ -1,6 +1,7 @@
 //! SHA-256 (FIPS 180-4) for the transcript digest when no hash engine is present.
 
-/// A hash of the run transcript. The board build uses the chip's hash engine.
+/// A hash of the run transcript. The board build uses this software SHA-256 too
+/// (no hash engine driver for a Xous process at the pinned commit, ADR 0020).
 pub trait Digest {
     fn update(&mut self, data: &[u8]);
     fn finish(self: Box<Self>) -> [u8; 32];

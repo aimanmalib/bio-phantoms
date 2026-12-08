@@ -23,5 +23,6 @@ Each design decision in this repository is recorded in its own file in `decision
 | [0017](decisions/0017-history-scan.md) | History scan before the repository is public | accepted | 2026-12-05 |
 | [0018](decisions/0018-judge-facing-readme.md) | Judge-facing README header | accepted | 2026-12-07 |
 | [0019](decisions/0019-xous-self-test-app.md) | A Xous app for every BIO core and FIFO | accepted | 2026-12-08 |
+| [0020](decisions/0020-xous-board-image.md) | Board build of the Xous app: developer image, kernel TRNG seed, software digest | accepted | 2026-12-08 |
 
 A new decision adds a file in `decisions/` and a row here.

@@ -9,8 +9,8 @@
 //!   level triggers, push and read FIFO words.
 //! * [`rng::Entropy`]: where the 64-bit seed comes from (the chip's TRNG on the
 //!   board). The seed is recorded; every random word comes from it.
-//! * [`sha256::Digest`]: the transcript digest (the chip's hash engine on the
-//!   board, [`sha256::Sha256`] on a host).
+//! * [`sha256::Digest`]: the transcript digest ([`sha256::Sha256`] on a host and,
+//!   for now, on the board too; see ADR 0020).
 
 pub mod fake;
 pub mod json;

@@ -17,6 +17,13 @@ words_per_clause = 2
 # How long the app waits for a FIFO word in each `rx` step (milliseconds).
 rx_timeout_ms = 20
 
+# Seconds the board app waits after boot before it starts, so there is time to
+# open the USB serial console and see the whole result file.
+start_delay_s = 10
+# After the run the app prints the result file again every this many seconds,
+# so silicon/xous/capture.py can be started at any time.
+print_every_s = 30
+
 # FIFO level events: FIFO k, trigger slot s sets event bit
 # event_bit_base + 2k + s (bio_bdma.sv, generate block event_levels_hookup).
 event_bit_base = 24
