@@ -1,8 +1,10 @@
 //! A host stand-in for the BIO block. It answers each program with the words the
 //! plan says the RTL gives, so the run logic, the clause words and the result file
-//! are tested without a chip. It is not a model of the chip.
+//! are tested without a chip. It is not a model of the chip. Event cases see every
+//! core's write applied (the specification's `merge` reading), unless a test sets
+//! `event_status` to answer with a fixed value.
 
-use crate::plan::{Case, Plan, Trigger};
+use crate::plan::{Case, Plan, Trigger, EVENT_FREE_MASK};
 use crate::run::Bio;
 
 pub struct FakeBio {
@@ -16,6 +18,9 @@ pub struct FakeBio {
     pub silent: Vec<(String, u8)>,
     /// Quantum frequency to report instead of the plan's.
     pub report_hz: Option<u32>,
+    events: u32,
+    /// SFR_EVENT_STATUS to report instead of the merged writes.
+    pub event_status: Option<u32>,
 }
 
 impl FakeBio {
@@ -29,6 +34,8 @@ impl FakeBio {
             ms: 0,
             silent: Vec::new(),
             report_hz: None,
+            events: 0,
+            event_status: None,
         }
     }
 
@@ -99,4 +106,37 @@ impl Bio for FakeBio {
     }
 
     fn now_ms(&self) -> u64 { self.ms }
+
+    fn host_event(&mut self, set: bool, mask: u32) -> Result<(), String> {
+        let m = mask & EVENT_FREE_MASK;
+        self.events = if set { self.events | m } else { self.events & !m };
+        Ok(())
+    }
+
+    fn start_together(&mut self, qdiv: u32, programs: &[Vec<u32>]) -> Result<(), String> {
+        if !self.plan.clocks.iter().any(|c| c.qdiv == qdiv) {
+            return Err("divider not in the plan".into());
+        }
+        let (mut set, mut clear) = (0, 0);
+        for p in programs {
+            // `addi x28|x29, x0, mask`: the only programs event cases load.
+            let w = *p.first().ok_or("empty program")?;
+            match (w & 0x000f_ffff, w >> 20) {
+                (0x00e13, m) => set |= m,
+                (0x00e93, m) => clear |= m,
+                _ => return Err(format!("not an event program: {w:#010x}")),
+            }
+        }
+        self.events = (self.events | set) & !clear;
+        Ok(())
+    }
+
+    fn stop_all(&mut self) -> Result<(), String> {
+        self.running = None;
+        Ok(())
+    }
+
+    fn event_status(&mut self) -> u32 { self.event_status.unwrap_or(self.events) }
+
+    fn wait_ms(&mut self, ms: u32) { self.ms += u64::from(ms); }
 }

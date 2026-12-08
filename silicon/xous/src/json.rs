@@ -2,6 +2,7 @@
 //! (`silicon/result.schema.json`), with an `app` object for what only the app has.
 
 use crate::plan::Plan;
+use crate::events::{self, EventReading};
 use crate::run::{Outcome, Reading, Verdict};
 
 pub const SCHEMA: &str = "bio-phantoms.board-result.v1";
@@ -55,9 +56,37 @@ fn reading(r: &Reading) -> String {
     format!("{{{}}}", fields.iter().map(|(k, v)| format!("{}: {v}", string(k))).collect::<Vec<_>>().join(", "))
 }
 
-/// Exit code of a finished run: 0 when every reading matches the RTL, else 1
-/// (the codes `silicon/replay.py` uses).
-pub fn exit_code(o: &Outcome) -> i32 { if o.readings.iter().all(|r| r.verdict == Verdict::Match) { 0 } else { 1 } }
+fn event_reading(r: &EventReading) -> String {
+    format!(
+        "{{\"test\": {}, \"clock\": {}, \"repeat\": {}, \"start\": {}, \"status\": {}, \"verdict\": {}, \"elapsed_ms\": {}}}",
+        string(&r.test),
+        string(&r.clock),
+        r.repeat,
+        word(&r.start),
+        word(&r.status),
+        string(r.verdict.as_str()),
+        r.elapsed_ms
+    )
+}
+
+fn event_list(rs: &[EventReading]) -> String {
+    if rs.is_empty() {
+        return "[]".into();
+    }
+    let items = rs.iter().map(|r| format!("      {}", event_reading(r))).collect::<Vec<_>>().join(",\n");
+    format!("[\n{items}\n    ]")
+}
+
+/// Exit code of a finished run: 0 when every reading matches the RTL and every
+/// event reading is one the specification permits, else 1 (the codes
+/// `silicon/replay.py` uses).
+pub fn exit_code(o: &Outcome) -> i32 {
+    if o.readings.iter().all(|r| r.verdict == Verdict::Match) && o.events_permitted() {
+        0
+    } else {
+        1
+    }
+}
 
 pub struct Meta<'a> {
     pub started: &'a str,
@@ -79,6 +108,8 @@ pub fn document(plan: &Plan, o: &Outcome, m: &Meta) -> String {
         ("cores", arr(&plan.cores, |c| c.to_string())),
         ("fifos", arr(&plan.fifos, |f| f.to_string())),
         ("skipped_clauses", arr(&plan.skipped, |s| string(s))),
+        ("events_summary", string(&events::summary(&o.events))),
+        ("events", event_list(&o.events)),
     ];
     let app = app.iter().map(|(k, v)| format!("    {}: {v}", string(k))).collect::<Vec<_>>().join(",\n");
     let results = o.readings.iter().map(|r| format!("    {}", reading(r))).collect::<Vec<_>>().join(",\n");

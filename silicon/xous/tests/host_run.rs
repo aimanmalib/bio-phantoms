@@ -1,5 +1,6 @@
 //! The run logic against the stand-in BIO block and the repository plan.
 
+use bio_phantoms_check::events::EventVerdict;
 use bio_phantoms_check::fake::FakeBio;
 use bio_phantoms_check::json::{document, exit_code, Meta};
 use bio_phantoms_check::plan::{parse, Plan, Step};
@@ -110,9 +111,45 @@ fn result_document_has_the_board_schema_fields() {
     for key in [
         "schema", "started", "finished", "status", "exit", "score", "port", "firmware", "min_firmware", "host",
         "expected_sha256", "rtl_sha256", "results", "transcript", "seed", "transcript_sha256", "digest_engine",
+        "events_summary", "events",
     ] {
         assert!(doc.contains(&format!("\"{key}\": ")), "missing {key}");
     }
     assert!(doc.contains("\"schema\": \"bio-phantoms.board-result.v1\""));
-    assert_eq!(doc.matches("\"verdict\": ").count(), o.readings.len());
+    assert_eq!(doc.matches("\"verdict\": ").count(), o.readings.len() + o.events.len());
+}
+
+#[test]
+fn every_event_case_runs_on_every_clock_and_repeat() {
+    let p = plan();
+    let o = run(&p, &mut FakeBio::new(&p), 3);
+    assert_eq!(o.events.len(), p.events.len() * p.clocks.len() * p.event_repeats as usize);
+    // The stand-in applies every write, so each reading is the merged value.
+    assert!(o.events.iter().all(|r| r.verdict == EventVerdict::Merged));
+    assert_eq!(exit_code(&o), 0);
+    let lines = o.transcript.iter().filter(|l| l.starts_with("event ")).count();
+    assert_eq!(lines, o.events.len());
+}
+
+#[test]
+fn an_event_status_outside_the_specification_fails_the_run() {
+    let p = plan();
+    let mut bio = FakeBio::new(&p);
+    // A bit no case writes or starts with.
+    bio.event_status = Some(0x0080_0000);
+    let o = run(&p, &mut bio, 3);
+    assert!(o.events.iter().all(|r| r.verdict == EventVerdict::Outside));
+    assert!(!o.events_permitted());
+    assert_eq!(exit_code(&o), 1);
+    assert_eq!(o.matched(), o.readings.len());
+}
+
+#[test]
+fn event_cases_start_from_the_cleared_register() {
+    let p = plan();
+    let mut bio = FakeBio::new(&p);
+    bio.host_event(true, 0x00ff_ffff).unwrap();
+    let o = run(&p, &mut bio, 3);
+    // Stale bits from before the run are cleared by each case.
+    assert!(o.events.iter().all(|r| r.verdict == EventVerdict::Merged));
 }

@@ -6,12 +6,14 @@
 //! traits, so the same run logic is tested on a host against [`fake::FakeBio`]:
 //!
 //! * [`run::Bio`]: load a program on a core, set the quantum divider and the FIFO
-//!   level triggers, push and read FIFO words.
+//!   level triggers, push and read FIFO words, start the four cores together and
+//!   read and write the event register ([`events`]).
 //! * [`rng::Entropy`]: where the 64-bit seed comes from (the chip's TRNG on the
 //!   board). The seed is recorded; every random word comes from it.
 //! * [`sha256::Digest`]: the transcript digest ([`sha256::Sha256`] on a host and,
 //!   for now, on the board too; see ADR 0020).
 
+pub mod events;
 pub mod fake;
 pub mod json;
 pub mod plan;

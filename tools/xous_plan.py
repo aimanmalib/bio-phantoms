@@ -19,7 +19,13 @@ The plan has two kinds of entries, both for every FIFO in config/xous.toml:
   expected words stay the case's.
 
 Clauses no case exercises are listed as `skip`: there are no simulated words
-for them yet. Standard library only; deterministic.
+for them yet.
+
+The plan also has `event` entries (config/xous.toml [[event]], ADR 0027): one
+two-word program per core that sets or clears event bits once, and the values
+of the free event bits spec/events_spec.py permits after the four writes, when
+concurrent writes merge and when any one writer's mask may take effect.
+Standard library only; deterministic.
 """
 from __future__ import annotations
 
@@ -35,11 +41,14 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "spec"))
 sys.path.insert(0, str(ROOT / "tools"))
 from bio_spec import decode, effects  # noqa: E402
+from events_spec import Write, step  # noqa: E402
 from formal_predicate import candidates, kind, label  # noqa: E402
 
 SCHEMA = "bio-phantoms.xous-plan.v1"
 FIELD_LO = {4: {"f1": 15, "f2": 20}, 2: {"f1": 7, "f2": 2}}
 NO_EFFECT_REGS = frozenset(range(1, 16))
+EVENT_REG = {"set": 28, "clear": 29}   # x28 sets event bits, x29 clears them
+SPIN = 0x0000006F                       # jal x0, 0: stay here
 
 
 class PlanError(Exception):
@@ -153,6 +162,30 @@ def free_mask(word: int, lab: str, group: str, field: str, ecfg: dict, xcfg: dic
     return sum(1 << f for f in free)
 
 
+def addi(rd: int, imm: int) -> int:
+    """`addi rd, x0, imm` for 0 <= imm < 0x800."""
+    if not 0 <= imm < 0x800:
+        raise PlanError(f"event mask {imm:#x} does not fit one addi immediate")
+    return (imm << 20) | (rd << 7) | 0x13
+
+
+def permitted(start: int, writes: list[Write], merge: bool) -> str:
+    p = step(start, writes, merge=merge)
+    return f"{p.may1:#08x}:{p.may0:#08x}"
+
+
+def event_lines(xcfg: dict) -> list[str]:
+    lines = [f"event_repeats {xcfg['event_repeats']}", f"event_wait_ms {xcfg['event_wait_ms']}"]
+    for ev in xcfg.get("event", []):
+        if len(ev["writes"]) != len(xcfg["cores"]):
+            raise PlanError(f"{ev['id']}: one write per core")
+        writes = [Write(f"core{c}", op, mask) for c, (op, mask) in zip(xcfg["cores"], ev["writes"])]
+        progs = "|".join(f"{addi(EVENT_REG[w.op], w.mask):#010x},{SPIN:#010x}" for w in writes)
+        lines.append(f"event {ev['id']} start={ev['start']:#08x} programs={progs} "
+                     f"merge={permitted(ev['start'], writes, True)} one={permitted(ev['start'], writes, False)}")
+    return lines
+
+
 def fmt_reads(reads: list[list[str]]) -> str:
     return "|".join(",".join(f"{int(w, 16):#x}" for w in r) or "-" for r in reads)
 
@@ -205,6 +238,7 @@ def build(root: Path = ROOT) -> str:
                                         f"fixed={w & ~free:#010x} free={free:#010x}")
     lines += clause_lines
     lines += [f"skip {lab} no-simulated-case" for lab in sorted(set(clauses) - set(used))]
+    lines += event_lines(xcfg)
     return "\n".join(lines) + "\n"
 
 

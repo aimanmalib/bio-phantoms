@@ -41,8 +41,9 @@ folder:
     python3 xous/capture.py --port COM5      # or name the port
 
 It saves one copy to `results/<time>-xous.json` and prints the score line ("N of M readings match the
-RTL"). Exit status 0 means every reading matched, 1 means at least one reading differs, which is a
-finding: send the file as it is and do not change anything to make it match.
+RTL") and the event register line ("N merged, N one-writer, N outside"). Exit status 0 means every
+reading matched and no event reading was outside what the specification permits; 1 means at least one
+was, which is a finding: send the file as it is and do not change anything to make it match.
 
 To record a video, film the board and the screen together for 60 to 90 seconds, from plugging the board
 in until the score line appears.

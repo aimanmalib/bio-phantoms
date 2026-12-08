@@ -22,8 +22,17 @@ nothing else. `make xous-plan-check` (part of `make check`) fails when it is sta
   phantom field, and has no effect the specification (`spec/bio_spec.py`) permits; the generator checks every
   combination up to 2^14 and a fixed sample above that.
 - `skip`: clauses no board test exercises yet, so there are no simulated words to compare with.
+- `event`: an event register case (`[[event]]` in `config/xous.toml`, ADR 0027). The host clears event bits
+  [23:0], sets the case's start value, loads one two-word program per core (core k writes its mask once to x28
+  to set bits or to x29 to clear them, then spins) and starts the four cores with one write of SFR_CTRL, so
+  the four writes land in the same cycles. It then reads SFR_EVENT_STATUS. The plan holds the bits
+  `spec/events_spec.py` permits when concurrent writes merge and when any one writer's mask may take effect;
+  a reading is `merged`, `one-writer` or `outside` (neither: a finding, exit status 1). The event sweep found
+  that in the RTL only the lowest-numbered writer's mask applies in such a cycle, which would read
+  `one-writer` for the distinct-bit cases; the board decides.
 
-Each case and clause word runs on every core, FIFO and clock of the plan. A reading is `match` when the FIFO
+Each case and clause word runs on every core, FIFO and clock of the plan. Each event case runs `event_repeats` times on every clock; the readings
+are in `app.events` of the result file, with a one-line summary in `app.events_summary`. A reading is `match` when the FIFO
 words equal the RTL's, `differs` when they do not, and `other-clock` when the chip reports a quantum frequency
 other than the plan's.
 
@@ -41,8 +50,8 @@ pinned commit, see ADR 0020).
     cargo test --offline --locked
     cargo run --offline -- --seed 0x2a --out run.json
 
-The host build answers every program with the plan's own RTL words (`src/fake.rs`): it tests the run logic,
-the clause words and the result file, not the chip.
+The host build answers every program with the plan's own RTL words and every event case with the merged
+value (`src/fake.rs`): it tests the run logic, the clause words and the result file, not the chip.
 
 ## Board build
 

@@ -37,3 +37,30 @@ fifo_reg_base = 16
 exhaustive_bits = 14
 samples = 2048
 seed = 1
+
+# Event register cases (ADR 0027). For each case the host clears event bits
+# [23:0] and sets `start` through FIFO0's register page, loads one two-word
+# program on each core (core k writes its mask to x28 to set bits, or to x29 to
+# clear them, once, then spins) and starts the four cores with one write, so the
+# four writes land in the same cycles. After `event_wait_ms` the host reads
+# SFR_EVENT_STATUS. tools/xous_plan.py writes the values spec/events_spec.py
+# permits: when all concurrent writes apply (merge) and when any one writer's
+# mask may be the one that takes effect. Each case runs `event_repeats` times
+# on every clock of the plan. Masks are below 0x800 (one addi immediate).
+event_repeats = 8
+event_wait_ms = 2
+
+[[event]]
+id = "ev-set-distinct"
+start = 0x000000
+writes = [["set", 0x001], ["set", 0x002], ["set", 0x004], ["set", 0x008]]
+
+[[event]]
+id = "ev-clear-distinct"
+start = 0x0000F0
+writes = [["clear", 0x010], ["clear", 0x020], ["clear", 0x040], ["clear", 0x080]]
+
+[[event]]
+id = "ev-set-same"
+start = 0x000000
+writes = [["set", 0x100], ["set", 0x100], ["set", 0x100], ["set", 0x100]]

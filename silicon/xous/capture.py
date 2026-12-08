@@ -110,6 +110,8 @@ def main(argv: list | None = None) -> int:
         path = out / out_name(doc, time.time())
         path.write_text(json.dumps(doc, indent=2) + "\n")
         print(f"Score: {doc.get('score')}")
+        if doc.get("app", {}).get("events_summary"):
+            print(f"Event register: {doc['app']['events_summary']}")
         print(f"Saved: {path}")
         return 0 if doc.get("exit") == 0 else 1
     print("No result seen. The app prints it again and again once its run is over: check that the"

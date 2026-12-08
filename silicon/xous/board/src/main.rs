@@ -5,6 +5,9 @@
 //! * BIO block: `bao1x_hal::bio::Bio`. The app claims all four cores and all four
 //!   FIFOs, loads each program with `init_core` (quantum divider from the plan's
 //!   `sfr_qdiv` value) and reads and writes the FIFOs through one handle per FIFO.
+//!   Event cases write SFR_EVENT_SET / SFR_EVENT_CLR and read SFR_EVENT_STATUS
+//!   through FIFO0's page (the RTL aliases them there) and start the four cores
+//!   with one `set_core_state` request, which is one write of SFR_CTRL.
 //! * Seed: the kernel's TRNG pool (`xous::create_server_id`, the source the Dabao
 //!   TRNG service seeds from).
 //! * Digest: the software SHA-256 of the library. The hash engine has no driver for
@@ -17,6 +20,7 @@ use std::time::{Duration, Instant};
 use bao1x_api::bio::*;
 use bao1x_api::bio_resources::*;
 use bao1x_hal::bio::{Bio as HalBio, CoreCsr};
+use bio_phantoms_check::events;
 use bio_phantoms_check::json::{document, exit_code, Meta};
 use bio_phantoms_check::plan::{parse, Plan, Trigger};
 use bio_phantoms_check::rng::Entropy;
@@ -90,6 +94,23 @@ impl ChipBio {
         }
     }
 
+    fn load(&mut self, core: u8, words: &[u32], qdiv: u32) -> Result<(), String> {
+        let i = core as usize;
+        if self.loaded[i] {
+            self.hal.de_init_core(CORES[i]).map_err(err("release core"))?;
+            self.loaded[i] = false;
+        }
+        let code: Vec<u8> = words.iter().flat_map(|w| w.to_le_bytes()).collect();
+        // sfr_qdiv holds the integer divider in bits 31:16 and the fraction in bits 15:8.
+        let divider = ClockMode::FixedDivider((qdiv >> 16) as u16, ((qdiv >> 8) & 0xff) as u8);
+        self.hz[i] = self
+            .hal
+            .init_core(CORES[i], (&code, None), CoreConfig { clock_mode: divider })
+            .map_err(err("load program"))?;
+        self.loaded[i] = true;
+        Ok(())
+    }
+
     fn run_state(&mut self, core: Option<u8>, setting: CoreRunSetting) -> Result<(), String> {
         let mut which = [CoreRunSetting::Unchanged; 4];
         match core {
@@ -120,19 +141,7 @@ impl Bio for ChipBio {
     }
 
     fn start(&mut self, core: u8, words: &[u32]) -> Result<(), String> {
-        let i = core as usize;
-        if self.loaded[i] {
-            self.hal.de_init_core(CORES[i]).map_err(err("release core"))?;
-            self.loaded[i] = false;
-        }
-        let code: Vec<u8> = words.iter().flat_map(|w| w.to_le_bytes()).collect();
-        // sfr_qdiv holds the integer divider in bits 31:16 and the fraction in bits 15:8.
-        let divider = ClockMode::FixedDivider((self.qdiv >> 16) as u16, ((self.qdiv >> 8) & 0xff) as u8);
-        self.hz[i] = self
-            .hal
-            .init_core(CORES[i], (&code, None), CoreConfig { clock_mode: divider })
-            .map_err(err("load program"))?;
-        self.loaded[i] = true;
+        self.load(core, words, self.qdiv)?;
         self.run_state(Some(core), CoreRunSetting::Start)
     }
 
@@ -184,6 +193,29 @@ impl Bio for ChipBio {
     fn quantum_hz(&self, core: u8) -> Option<u32> { self.hz[core as usize] }
 
     fn now_ms(&self) -> u64 { self.t0.elapsed().as_millis() as u64 }
+
+    fn host_event(&mut self, set: bool, mask: u32) -> Result<(), String> {
+        let c = &mut self.csrs[0].csr;
+        if set {
+            c.wo(bio_bdma::SFR_EVENT_SET, mask);
+        } else {
+            c.wo(bio_bdma::SFR_EVENT_CLR, mask);
+        }
+        Ok(())
+    }
+
+    fn start_together(&mut self, qdiv: u32, programs: &[Vec<u32>]) -> Result<(), String> {
+        for (k, words) in programs.iter().enumerate() {
+            self.load(k as u8, words, qdiv)?;
+        }
+        self.run_state(None, CoreRunSetting::Start)
+    }
+
+    fn stop_all(&mut self) -> Result<(), String> { self.run_state(None, CoreRunSetting::Stop) }
+
+    fn event_status(&mut self) -> u32 { self.csrs[0].csr.r(bio_bdma::SFR_EVENT_STATUS) }
+
+    fn wait_ms(&mut self, ms: u32) { std::thread::sleep(Duration::from_millis(ms as u64)); }
 }
 
 impl Drop for ChipBio {
@@ -240,6 +272,7 @@ fn run_once(plan: &Plan) -> Result<Vec<String>, String> {
     lines.extend(document(plan, &outcome, &meta).lines().map(str::to_string));
     lines.push(END.to_string());
     lines.push(format!("Score: {} (exit {})", outcome.score(), exit_code(&outcome)));
+    lines.push(format!("Event register: {}", events::summary(&outcome.events)));
     Ok(lines)
 }
 

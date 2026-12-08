@@ -73,3 +73,5 @@ set or `c` clear, and the mask in hex. The number after `@` is the clock cycle t
 - The FIFO level flags in bits [31:24] and the DMA event sources are not driven.
 - A core waiting on x30 is not part of this sweep: the cores write events, none waits for one.
 - RTL only. The board kit drives one core through the stock console and cannot time two writers into one cycle.
+  The Xous app for a test board has event cases that start the four cores together (`silicon/xous/`, ADR 0027);
+  it has not run on a board yet.

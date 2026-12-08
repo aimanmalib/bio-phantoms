@@ -9,6 +9,8 @@ explains it (`docs/decisions/`).
 
 ### Added
 
+- Event register cases in the Xous app for a test board: the four cores write the event register in the same
+  cycles and the app reads what is left, judged against the values the specification permits (ADR 0027).
 - The C demo in the board kit: `silicon/pin_demo.py` loads its three builds through the stock console and names the
   Dabao header pin to watch, taken from the board's official pinout (`config/board_demo.toml`, `make board-demo`);
   `make board-demo-sim` watches every pin it claims in the RTL.

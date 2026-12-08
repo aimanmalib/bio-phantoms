@@ -52,6 +52,7 @@ fn main() {
         None => print!("{doc}"),
     }
     eprintln!("Score: {}", outcome.score());
+    eprintln!("Event register: {}", bio_phantoms_check::events::summary(&outcome.events));
     std::process::exit(exit_code(&outcome));
 }
 

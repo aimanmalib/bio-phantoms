@@ -1,5 +1,6 @@
 //! The run: every case and clause of the plan on every core, FIFO and clock.
 
+use crate::events::{self, EventReading, EventVerdict};
 use crate::plan::{Case, Plan, Step, Trigger};
 use crate::rng::{Entropy, SplitMix64};
 use crate::sha256::{hex, Digest};
@@ -22,6 +23,17 @@ pub trait Bio {
     fn quantum_hz(&self, core: u8) -> Option<u32>;
     /// A millisecond clock, for elapsed times.
     fn now_ms(&self) -> u64;
+    /// Write `mask` to the host's event set port (`set`) or clear port.
+    fn host_event(&mut self, set: bool, mask: u32) -> Result<(), String>;
+    /// Load `programs[k]` on core k with the quantum divider `qdiv` and start all
+    /// the cores with one write of the control register.
+    fn start_together(&mut self, qdiv: u32, programs: &[Vec<u32>]) -> Result<(), String>;
+    /// Stop every core.
+    fn stop_all(&mut self) -> Result<(), String>;
+    /// SFR_EVENT_STATUS as the host reads it.
+    fn event_status(&mut self) -> u32;
+    /// Wait `ms` milliseconds.
+    fn wait_ms(&mut self, ms: u32);
 }
 
 #[derive(Clone, Debug, PartialEq)]
@@ -62,6 +74,7 @@ pub struct Reading {
 
 pub struct Outcome {
     pub readings: Vec<Reading>,
+    pub events: Vec<EventReading>,
     pub seed: u64,
     pub seed_source: &'static str,
     pub transcript: Vec<String>,
@@ -75,6 +88,9 @@ impl Outcome {
     pub fn score(&self) -> String {
         format!("{} of {} readings match the RTL", self.matched(), self.readings.len())
     }
+
+    /// True when no event reading is outside what the specification permits.
+    pub fn events_permitted(&self) -> bool { self.events.iter().all(|r| r.verdict != EventVerdict::Outside) }
 }
 
 /// A clause word: the clause's fixed bits with its free bits from the generator.
@@ -191,9 +207,23 @@ pub fn run_plan(
             }
         }
     }
+    let mut event_readings = Vec::new();
+    for clock in 0..plan.clocks.len() {
+        for case in plan.events.iter().filter(|e| only(&e.id)) {
+            for n in 0..plan.event_repeats {
+                let r = events::run_one(plan, bio, case, clock, n)?;
+                let l = events::line(&r);
+                digest.update(l.as_bytes());
+                digest.update(b"\n");
+                transcript.push(l);
+                event_readings.push(r);
+            }
+        }
+    }
     let digest_engine = digest.engine();
     Ok(Outcome {
         readings,
+        events: event_readings,
         seed,
         seed_source: entropy.source(),
         transcript,

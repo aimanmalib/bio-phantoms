@@ -166,7 +166,9 @@ assume the order.
 
 Limits: two start values and five masks, not every value; the FIFO level flags and DMA sources are not driven; no
 core waits on x30 in this sweep. The board kit does not cover this block: the stock console drives one core and
-cannot time two writers into one cycle.
+cannot time two writers into one cycle. The Xous app for a test board can: it starts all four cores with one
+write and reads the event register after each core has written it once
+([ADR 0027](decisions/0027-xous-event-cases.md)). It has not run on a board yet.
 
 ## What this does not cover
 

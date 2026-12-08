@@ -51,6 +51,36 @@ pub struct Clause {
     pub free: u32,
 }
 
+/// Free event bits [23:0] a value may have: 1 where `may1`, 0 where `may0`.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Permitted {
+    pub may1: u32,
+    pub may0: u32,
+}
+
+impl Permitted {
+    pub fn allows(&self, value: u32) -> bool {
+        let v = value & EVENT_FREE_MASK;
+        v & !self.may1 == 0 && !v & EVENT_FREE_MASK & !self.may0 == 0
+    }
+}
+
+/// Event register bits [23:0], the ones hosts and cores can set and clear.
+pub const EVENT_FREE_MASK: u32 = 0x00ff_ffff;
+
+/// An event register case: one program per core, all started together, and the
+/// free event bits the specification permits afterwards.
+#[derive(Clone, Debug)]
+pub struct EventCase {
+    pub id: String,
+    pub start: u32,
+    pub programs: Vec<Vec<u32>>,
+    /// Permitted when every concurrent write applies.
+    pub merge: Permitted,
+    /// Permitted when any one writer's mask may be the one that takes effect.
+    pub one: Permitted,
+}
+
 #[derive(Clone, Debug, Default)]
 pub struct Plan {
     pub expected_sha256: String,
@@ -70,6 +100,9 @@ pub struct Plan {
     pub cases: Vec<Case>,
     pub clauses: Vec<Clause>,
     pub skipped: Vec<String>,
+    pub event_repeats: u32,
+    pub event_wait_ms: u32,
+    pub events: Vec<EventCase>,
 }
 
 impl Plan {
@@ -103,6 +136,11 @@ fn reads(s: &str) -> Result<Vec<Vec<u32>>, String> {
     s.split('|')
         .map(|g| if g == "-" { Ok(vec![]) } else { g.split(',').map(num).collect() })
         .collect()
+}
+
+fn permitted(s: &str) -> Result<Permitted, String> {
+    let (a, b) = s.split_once(':').ok_or_else(|| format!("not may1:may0: {s}"))?;
+    Ok(Permitted { may1: num(a)?, may0: num(b)? })
 }
 
 fn flag(parts: &[&str], key: &str) -> Result<bool, String> { Ok(num(kv(parts, key)?)? != 0) }
@@ -186,6 +224,26 @@ pub fn parse(text: &str) -> Result<Plan, String> {
                 p.clauses.push(c);
             }
             "skip" => p.skipped.push(arg(1)?.to_string()),
+            "event_repeats" => p.event_repeats = num(arg(1)?).map_err(at)?,
+            "event_wait_ms" => p.event_wait_ms = num(arg(1)?).map_err(at)?,
+            "event" => {
+                let programs = kv(&parts, "programs")
+                    .map_err(at)?
+                    .split('|')
+                    .map(|g| g.split(',').map(num).collect::<Result<Vec<_>, _>>())
+                    .collect::<Result<Vec<_>, _>>()
+                    .map_err(at)?;
+                if programs.len() != p.cores.len() {
+                    return Err(at("one program per core".into()));
+                }
+                p.events.push(EventCase {
+                    id: arg(1)?.to_string(),
+                    start: num(kv(&parts, "start").map_err(at)?).map_err(at)?,
+                    programs,
+                    merge: permitted(kv(&parts, "merge").map_err(at)?).map_err(at)?,
+                    one: permitted(kv(&parts, "one").map_err(at)?).map_err(at)?,
+                });
+            }
             other => return Err(at(format!("unknown entry {other}"))),
         }
     }
@@ -214,6 +272,22 @@ mod tests {
             assert!(p.case(&c.case, c.fifo).is_some());
         }
         assert_eq!(p.triggers_for(3).len(), p.triggers.len() / p.fifos.len());
+        // Event cases: one program per core, and the merged value is always permitted
+        // when one writer's mask may be the one that takes effect.
+        assert!(!p.events.is_empty() && p.event_repeats > 0);
+        for e in &p.events {
+            assert_eq!(e.programs.len(), p.cores.len());
+            assert!(e.merge.may1 & !e.one.may1 == 0 && e.merge.may0 & !e.one.may0 == 0);
+        }
+    }
+
+    #[test]
+    fn permitted_values_follow_both_masks() {
+        let p = Permitted { may1: 0x00000f, may0: 0xfffff0 };
+        assert!(p.allows(0x0f) && p.allows(0xff00_000f));
+        assert!(!p.allows(0x0e) && !p.allows(0x1f));
+        let any4 = Permitted { may1: 0x00000f, may0: 0xffffff };
+        assert!(any4.allows(0x1) && any4.allows(0x0) && !any4.allows(0x10));
     }
 
     #[test]
@@ -224,5 +298,7 @@ mod tests {
         assert!(parse(&bad).unwrap_err().contains("one word list per rx step"));
         let bad = format!("schema {SCHEMA}\nwhat 1\n");
         assert!(parse(&bad).unwrap_err().contains("line 2"));
+        let bad = format!("schema {SCHEMA}\ncores 0 1\nevent e start=0 programs=0x13,0x6f merge=0:0 one=0:0\n");
+        assert!(parse(&bad).unwrap_err().contains("one program per core"));
     }
 }
