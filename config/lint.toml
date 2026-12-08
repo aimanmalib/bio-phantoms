@@ -14,7 +14,7 @@ tbd_marker = "(TBD-"
 tbd_forbidden_after = "2026-12-10T22:00:00+08:00"
 
 # Numbers in the number_docs that need no row in MEASURED.md (years, versions).
-allowed_numbers = []
+allowed_numbers = ["3.11"]
 # Names that contain a number but are not a measurement (exact phrases).
 allowed_phrases = ["BUG 1", "BUG 2", "Devcon 8"]
 # Regular expressions for numbered names (decision records), not measurements.

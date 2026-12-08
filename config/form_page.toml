@@ -1,0 +1,87 @@
+# Settings for tools/form_page.py: the copy-and-paste page made from docs/submission/SUBMISSION.md.
+# The field labels are the labels of the live submission form; each one must be a "## " heading of
+# SUBMISSION.md, in this order. Limits are the form's own (checked by tests/test_submission.py).
+# The page text is Malay: it is the guide for the person who fills in the form.
+
+source = "docs/submission/SUBMISSION.md"
+logo = "docs/media/logo.svg"
+lang = "ms"
+# A source line at least this long was wrapped by hand: the next line continues it on the page.
+wrap_min = 100
+fonts_css = "https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&family=Geist+Mono:wght@400;500&display=swap"
+
+[page]
+brand = "bio-phantoms"
+title = "Borang bio-phantoms"
+heading = "Teks borang Dabao, sedia ditampal"
+lead = "Setiap kotak di bawah ialah satu medan borang, dengan label Inggeris yang sama seperti dalam borang. Tekan Salin, kemudian tampal."
+steps = [
+  "Tunggu repo dibuka kepada umum (Selasa 15 Dis, dari 10:00 waktu Malaysia). Buka pautan repo dalam tetingkap inkognito untuk memastikan ia boleh dilihat.",
+  "Buka borang CrossBar dari pelayar anda sendiri dan log masuk dengan e-mel akaun Luma.",
+  "Untuk setiap kotak: tekan Salin, kemudian tampal ke medan yang sama labelnya.",
+  "Tekan Submit sebelum Selasa 15 Dis, 22:00 waktu Malaysia. Borang boleh disunting semula sehingga tutup.",
+  "Selepas Submit, tulis nota portal: dabao dihantar.",
+]
+copy = "Salin"
+copied = "Disalin"
+copy_failed = "Tekan Ctrl+C"
+chars = "aksara"
+words = "patah"
+limit = "had"
+over = "melebihi had"
+under = "kurang daripada had"
+footer = "Dijana daripada docs/submission/SUBMISSION.md. Jangan sunting halaman ini; ubah fail itu dan jana semula."
+
+[[field]]
+label = "Project Name"
+hint = "Nama projek."
+
+[[field]]
+label = "One-line pitch"
+hint = "Satu ayat; dipapar di laman pameran."
+max_chars = 140
+
+[[field]]
+label = "Track"
+hint = "Dalam borang ini kotak pilihan: tandakan ketiga-tiga yang disenarai di sini."
+copy = false
+
+[[field]]
+label = "What does it do and how does it work?"
+hint = "Huraian utama projek."
+min_words = 150
+max_words = 400
+
+[[field]]
+label = "Which parts of the Baochip silicon does it use?"
+hint = "Tandakan BIO cores. Jika ada kotak teks, tampal teks ini. Jangan tandakan TRNG atau MMU sebelum papan berjalan."
+
+[[field]]
+label = "What did you build during the hackathon?"
+hint = "Apa yang dibina semasa acara, dan apa yang diambil daripada orang lain."
+
+[[field]]
+label = "Public source repo"
+hint = "Pautan repo. Mesti terbuka kepada umum semasa Submit."
+
+[[field]]
+label = "Demo video, 2-3min"
+hint = "Tampal pautan YouTube Unlisted video demo (2 hingga 3 minit), bukan teks ini."
+copy = false
+
+[[field]]
+label = "Write-up or blog post"
+hint = "Pautan tulisan kaedah."
+
+[[field]]
+label = "Open-source license"
+hint = "Lesen repo."
+
+[[field]]
+label = "How to build & run"
+hint = "Cara juri membina dan menjalankan projek."
+
+[[field]]
+label = "Tested on"
+hint = "Pilih jawapan ini dalam senarai borang."
+copy = false
