@@ -9,6 +9,8 @@ explains it (`docs/decisions/`).
 
 ### Added
 
+- Public CI on GitHub Actions: unit tests, documentation lint and the replay of the known
+  cases on every push (ADR 0024).
 - Community files: contributing guide, code of conduct, security policy, this changelog, issue
   and pull request templates, and a link preview card (`make social`).
 - The BIO event register as a second block: specification (ADR 0021), RTL sweep (ADR 0022),

@@ -27,5 +27,6 @@ Each design decision in this repository is recorded in its own file in `decision
 | [0021](decisions/0021-second-block-event-register.md) | Second block: the BIO event register | accepted | 2026-12-08 |
 | [0022](decisions/0022-event-register-sweep.md) | Event register sweep: lined-up writes, a verdict per cycle, the dropped-write class | accepted | 2026-12-08 |
 | [0023](decisions/0023-event-register-split-var.md) | Event register writes in the Verilator models: measure the split_var artifact, keep the old results | accepted | 2026-12-08 |
+| [0024](decisions/0024-public-ci.md) | Public CI on GitHub Actions | accepted | 2026-12-08 |
 
 A new decision adds a file in `decisions/` and a row here.

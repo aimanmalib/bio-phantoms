@@ -2,7 +2,7 @@
 
 <h1 align="center">bio-phantoms</h1>
 
-<p align="center"><a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache--2.0-0b1010" alt="License: Apache-2.0"></a> <img src="https://img.shields.io/badge/Dabao%20Open%20Hardware%20Hackathon-entry-ff2f00" alt="Entry for the Dabao Open Hardware Hackathon"></p>
+<p align="center"><a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache--2.0-0b1010" alt="License: Apache-2.0"></a> <a href="https://github.com/aimanmalib/bio-phantoms/actions/workflows/ci.yml"><img src="https://github.com/aimanmalib/bio-phantoms/actions/workflows/ci.yml/badge.svg" alt="CI: tests, lint and replay"></a> <img src="https://img.shields.io/badge/Dabao%20Open%20Hardware%20Hackathon-entry-ff2f00" alt="Entry for the Dabao Open Hardware Hackathon"></p>
 
 <p align="center"><b>Every phantom register access in the Baochip BIO, mapped from the published RTL, with a replay kit for a stock Dabao</b> · <i>Setiap capaian daftar hantu dalam BIO Baochip, dipetakan daripada RTL yang diterbitkan</i><br>
 <a href="docs/media/demo.mp4">▶ Video, 115.1 s</a> · <a href="#judges-in-2-minutes">Judges in 2 minutes</a> · <a href="docs/METHOD.md">Method</a> · <a href="README.ms.md">Bahasa Melayu</a><br>
@@ -35,6 +35,8 @@ What to expect:
 - `make demo` writes `demo/stuck/RESULTS.md`: the `stuck` build passes the official check and its pin never rises in
   120,000 cycles; the `control` build rises at cycle 80; the `patched` build (same source, patched tools) at cycle 110.
 - `make test lint` ends with `OK` and `0 problems`.
+- The same `make test`, `make lint` and `make repro` run on every push in the public CI
+  (`.github/workflows/ci.yml`, ADR 0024).
 
 ## What I found
 
