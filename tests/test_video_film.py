@@ -144,3 +144,24 @@ class Template(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class Tracked(unittest.TestCase):
+    """Only the inputs and the output of the video are tracked; the engine's run receipt is local (ADR 0026)."""
+
+    def test_only_inputs_and_output_are_tracked(self):
+        import shutil
+        import subprocess
+        if not (ROOT / ".git").exists() or not shutil.which("git"):
+            self.skipTest("not a git checkout")
+        files = subprocess.run(["git", "-C", str(ROOT), "ls-files", "video"], capture_output=True, text=True,
+                               check=True).stdout.split()
+        allowed = {"video/demo.mp4", "video/demo.srt", "video/filem.json", "video/hyperframes.json",
+                   "video/index.tmpl", "video/skrip.json"}
+        extra = [f for f in files if f not in allowed and not f.startswith("video/assets/fonts/")]
+        self.assertEqual(extra, [])
+
+    def test_line_ids_are_english_words(self):
+        ids = [line["id"] for line in json.loads((ROOT / "video" / "skrip.json").read_text(encoding="utf-8"))["baris"]]
+        self.assertIn("close", ids)
+        self.assertNotIn("tutup", ids)

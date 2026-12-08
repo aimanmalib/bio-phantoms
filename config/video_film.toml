@@ -7,7 +7,7 @@ lead_in = 0.6
 tail = 5.4
 # Caption groups: at most this many words; lines listed in no_captions show no caption.
 caption_words = 10
-no_captions = ["tutup"]
+no_captions = ["close"]
 
 # Lines in the order they are spoken, each with the silence before it (seconds).
 [[line]]
@@ -38,7 +38,7 @@ gap = 4.6
 id = "board"
 gap = 1.9
 [[line]]
-id = "tutup"
+id = "close"
 gap = 2.6
 
 # Cue times the template reads as {{name}}: the moment the voice starts the given word
@@ -86,7 +86,7 @@ order = [
   { name = "s6", line = "repro" },
   { name = "s7", line = "block2" },
   { name = "s8", line = "board" },
-  { name = "s9", line = "tutup" },
+  { name = "s9", line = "close" },
 ]
 
 # Data the scenes show. Each value is read from the file named next to it, or checked against it by tests/test_video_film.py.

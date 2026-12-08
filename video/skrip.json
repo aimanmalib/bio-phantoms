@@ -28,7 +28,7 @@
   {"id": "board",
    "sari": "For the chip there is a replay kit for a stock Dabao, and a Xous app for a test board that runs the cases on all 4 cores and 4 FIFOs. Neither has run on a board yet, so nothing here is a claim about silicon.",
    "baca": "For the chip, there is a replay kit for a stock Dabao, and a Zeus app for a test board that runs the cases on all four cores and four FIFOs. Neither has run on a board yet, so nothing here is a claim about silicon."},
-  {"id": "tutup",
+  {"id": "close",
    "sari": "bio-phantoms. Apache 2.0. Built in Malaysia by Aiman Malib.",
    "baca": "bio phantoms. Apache two point oh. Built in Malaysia by Aiman Malib."}
  ]

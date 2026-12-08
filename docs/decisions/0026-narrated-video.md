@@ -25,7 +25,14 @@ version could not see the problem in the first seconds and had no narration to f
 - The terminal scene shows the output of a real `make repro` run with the waits shortened, and says so on
   screen. The board scene says the kit has not run on silicon.
 - `docs/media/demo.mp4` stays as it is; the README links the narrated video.
-- The voice files, the generated `video/index.html` and the render cache are not tracked.
+- The voice files, the generated `video/index.html` and the render cache are not tracked, and neither is the
+  run receipt the engine writes next to the video (`video/JANA.json`: hashes, loudness and voice settings of
+  one build machine). `tests/test_video_film.py` checks that only the inputs and `demo.mp4`/`demo.srt` are tracked.
+
+- The input files keep the names the video engine reads, which are Malay words: `skrip.json` (script),
+  `filem.json` (film), and the keys `baris` (lines), `sari` (caption), `baca` (read aloud), `tempoh` (length),
+  `suara` (voice lines), `mula` (start), `teks` (text keys), `maks_perkataan` (most words per caption) and
+  `tanpa` (lines without a caption). Line ids are English words.
 
 ## Consequences
 

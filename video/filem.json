@@ -4,7 +4,7 @@
  "sari": {
   "maks_perkataan": 10,
   "tanpa": [
-   "tutup"
+   "close"
   ]
  },
  "suara": [
@@ -45,7 +45,7 @@
    "mula": 118.74
   },
   {
-   "id": "tutup",
+   "id": "close",
    "mula": 133.26
   }
  ],
