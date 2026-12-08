@@ -13,6 +13,11 @@
 #                     spec/bio_spec.py on random words (Verilator in the bio-sim image)
 #   make sweep-check  build the sweep driver (sweep/) and check that the known cases
 #                     get their class from it (Verilator in the bio-sim image)
+#   make events-sweep  sweep the BIO event register (the second block) in the RTL: spaces
+#                     `one` and `two` of config/events.toml; rewrites results/events-*.csv.gz
+#                     and results/events-classes.json (tools/events_sweep.py; resumes)
+#   make events-check  the known event-register cases through the driver, and
+#                     results/events-classes.json against the committed csv files
 #   make sweep-tidy   list the old driver builds and finished raw sweep files that
 #                     `tools/sweep.py tidy --apply` would remove or compress (ADR 0014)
 #   make errata-map   explain the sweep mismatches (tools/explain.py) and regenerate
@@ -73,9 +78,9 @@ PYTHON      ?= python3
 IMAGE_BUILD ?= docker build
 BUILD_DIR   ?= build
 
-.PHONY: check test lint repro repro-quick sweep-check sweep-tidy errata-map errata-map-check upstream-test check-against-sweep check-against-sweep-check upstream-scan upstream-scan-check silicon silicon-check contexts contexts-check spec-sv spec-sv-gen formal-find crosscheck demo issue-draft params fetch video-record video gif upstream-head history-scan logo logo-check figures figures-check kit xous-plan xous-plan-check xous-test
+.PHONY: check test lint repro repro-quick sweep-check sweep-tidy errata-map errata-map-check upstream-test check-against-sweep check-against-sweep-check upstream-scan upstream-scan-check silicon silicon-check contexts contexts-check spec-sv spec-sv-gen formal-find crosscheck demo issue-draft params fetch video-record video gif upstream-head history-scan logo logo-check figures figures-check kit xous-plan xous-plan-check xous-test events-sweep events-check
 
-check: test lint spec-sv sweep-check repro-quick upstream-test check-against-sweep-check silicon-check contexts-check logo-check figures-check xous-plan-check
+check: test lint spec-sv sweep-check repro-quick upstream-test check-against-sweep-check silicon-check contexts-check logo-check figures-check xous-plan-check events-check
 
 test:
 	$(PYTHON) -m unittest discover -s tests -q
@@ -118,6 +123,14 @@ spec-sv:
 
 sweep-check:
 	$(PYTHON) tools/sweep.py check
+
+events-sweep:
+	$(PYTHON) tools/events_sweep.py run one
+	$(PYTHON) tools/events_sweep.py run two
+
+events-check:
+	$(PYTHON) tools/events_sweep.py check
+	$(PYTHON) tools/events_sweep.py classes --check
 
 sweep-tidy:
 	$(PYTHON) tools/sweep.py tidy

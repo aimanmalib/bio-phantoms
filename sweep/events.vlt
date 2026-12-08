@@ -1,0 +1,19 @@
+`verilator_config
+// Read-only probes for sweep/events_main.cpp: the inputs of the two event
+// aggregators (bio_bdma.sv), sampled every aclk cycle, and the core state used
+// to tell when a case has finished. The verdict comes from SFR_EVENT_STATUS,
+// read over APB. The RTL is not modified (no /*verilator public*/ comments).
+public_flat_rd -module "bio_bdma" -var "event_set"
+public_flat_rd -module "bio_bdma" -var "event_set_valid"
+public_flat_rd -module "bio_bdma" -var "event_clr"
+public_flat_rd -module "bio_bdma" -var "event_clr_valid"
+public_flat_rd -module "bio_bdma" -var "host_event_set_p"
+public_flat_rd -module "bio_bdma" -var "host_event_set_valid_p"
+public_flat_rd -module "bio_bdma" -var "host_event_clr_p"
+public_flat_rd -module "bio_bdma" -var "host_event_clr_valid_p"
+public_flat_rd -module "bio_bdma" -var "dbg_pc"
+public_flat_rd -module "bio_bdma" -var "trap"
+// aggregated_events has two drivers: bits [23:0] from the event_aggregator
+// cell, bits [31:24] from an always_ff. Unsplit, the generated code writes the
+// whole word back from the always_ff's delayed copy and the new [23:0] is lost.
+split_var -module "bio_bdma" -var "aggregated_events"

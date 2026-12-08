@@ -1,0 +1,39 @@
+{
+  "priority": [
+    "host",
+    "core0",
+    "core1",
+    "core2",
+    "core3"
+  ],
+  "spaces": {
+    "one": {
+      "cases": 22100,
+      "aligned": 22100,
+      "ok": 17660,
+      "dropped_write": 4440,
+      "mismatch_unexplained": 0
+    },
+    "two": {
+      "cases": 5000,
+      "aligned": 5000,
+      "ok": 5000,
+      "dropped_write": 0,
+      "mismatch_unexplained": 0
+    }
+  },
+  "dropped_write": {
+    "lost_writes_by_source": {
+      "host": 0,
+      "core0": 796,
+      "core1": 1416,
+      "core2": 1860,
+      "core3": 2128
+    },
+    "permitted_with_merge_false": true
+  },
+  "examples": {
+    "dropped_write": "000000/hs1+0s2",
+    "ok": "000000/hs1"
+  }
+}

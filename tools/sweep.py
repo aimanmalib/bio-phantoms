@@ -154,7 +154,7 @@ def build_dir(cfg: dict) -> Path:
     h = hashlib.sha256(image().encode())
     for part in (b["flags"], b["cflags"], b["top"]):
         h.update(repr(part).encode())
-    for src in b["sources"]:
+    for src in b["sources"] + b.get("headers", []):
         h.update((ROOT / src).read_bytes())
     return ROOT / cfg["work_dir"] / f"obj-{h.hexdigest()[:12]}"
 

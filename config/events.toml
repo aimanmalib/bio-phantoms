@@ -42,9 +42,68 @@ rtl_anchors = [
   ".q(aggregated_events[23:0])",
 ]
 
-# Sweep space for W4: writers, masks and steps per case.
+# The RTL sweep (tools/events_sweep.py, sweep/events_main.cpp). A case is a
+# start value and one or two slots of writes meant to arrive in one aclk cycle.
 [sweep]
+work_dir = "build/sweep"
+results_dir = "results"
+# A run stops starting new cases after this many seconds; run again to resume.
+chunk_seconds = 2400
+# aclk cycles per pclk cycle at fclk_mhz (bio-sim: 16 at 700 MHz).
+pclk_div = 16
 sources = ["host", "core0", "core1", "core2", "core3"]
+# Values written to SFR_EVENT_SET before the cores start.
+starts = [0x000000, 0xFFFFFF]
 masks = [0x000001, 0x000002, 0x000003, 0x800000, 0xFFFFFF]
 max_writes_per_step = 3
-steps_per_case = 2
+
+[sweep.sim]
+fclk_mhz = 700
+reset_pclk = 16
+settle_cycles = 8
+tail_cycles = 64
+max_cycles = 20000
+
+[sweep.build]
+sources = ["sweep/events_main.cpp", "sweep/events.vlt"]
+headers = ["sweep/apb_harness.h"]
+
+[sweep.program]
+registers = [6, 7]   # mask of slot i is loaded into registers[i]
+set_rd = 28
+clear_rd = 29
+filler_rd = 5        # same instruction, no event write: a slot the core sits out
+# beq x0,x0,+4: a taken branch to the next word. It takes 7 cycles where a nop
+# takes 4, so copies of it move core writes onto the cycles host writes reach.
+phase = 0x00000263
+
+# Known cases run by `make events-check` (tools/events_sweep.py check): each must
+# line up as planned and give the class listed. Id: start/slot/slot, a write is
+# <source h|0-3><op s|c><mask hex>, writes of one slot joined by +.
+[[sweep.check]]
+id = "000000/hs1"
+class = "ok"
+[[sweep.check]]
+id = "ffffff/3c800000"
+class = "ok"
+[[sweep.check]]
+id = "000000/0s1+1s2"          # two cores set different bits in one cycle
+class = "dropped_write"
+[[sweep.check]]
+id = "000000/hs1+3s2"          # the host path wins over a core
+class = "dropped_write"
+[[sweep.check]]
+id = "ffffff/0c1+1c2"          # the same for clears
+class = "dropped_write"
+[[sweep.check]]
+id = "000000/1s1+2s2+3s800000"
+class = "dropped_write"
+[[sweep.check]]
+id = "000000/0s1+1c1"          # set and clear of one bit in one cycle: the bit keeps its value
+class = "ok"
+[[sweep.check]]
+id = "000000/0s3/1c1"          # two cycles apart: applied in order
+class = "ok"
+[[sweep.check]]
+id = "000000/2s3/hs800000"
+class = "ok"

@@ -41,6 +41,8 @@ flags = [
 ]
 cflags = "-std=c++17 -O2"
 sources = ["sweep/sweep_main.cpp", "sweep/sweep.vlt"]
+# Included by the sources: hashed into the build directory name, not passed to Verilator.
+headers = ["sweep/apb_harness.h"]
 
 # Simulator settings passed to sweep_main for every case.
 [sim]
