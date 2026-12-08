@@ -1,0 +1,69 @@
+{
+  "schema": "bio-phantoms.pin-demo-kit.v1",
+  "clock_hz": 2745098,
+  "pinout_source": "https://github.com/baochip/dabao/blob/f1957a9f21be79f1a6c26d6807d0411eed38d357/docs/pinout/pins.csv",
+  "builds": [
+    {
+      "id": "stuck",
+      "bin": "stuck.bin",
+      "bytes": 38,
+      "sha256": "9d3e31e8708d381363d08ce6e78f6d6f63db925642e43d9b1c9a8e84b8c57b13",
+      "led_pins": "0x00FF0000",
+      "claim": [
+        16,
+        17,
+        18,
+        19,
+        23
+      ],
+      "expect": "low",
+      "meaning": "unchanged toolchain: the core stops at lui x11,0xff0 before it drives any pin",
+      "probe": {
+        "gpio": 16,
+        "name": "PC0",
+        "header_pin": 14,
+        "ground_pin": 13
+      }
+    },
+    {
+      "id": "control",
+      "bin": "control.bin",
+      "bytes": 38,
+      "sha256": "d33d238fd7a969e159ea32176ad74757577c5014286504226ad47023602466cb",
+      "led_pins": "0x00F00000",
+      "claim": [
+        23
+      ],
+      "expect": "high",
+      "meaning": "same source with the LEDs on GPIO 20-23: the constant has no phantom field",
+      "probe": {
+        "gpio": 23,
+        "name": "PC7",
+        "header_pin": 9,
+        "ground_pin": 8
+      }
+    },
+    {
+      "id": "patched",
+      "bin": "patched.bin",
+      "bytes": 54,
+      "sha256": "026ab4e3af707063f3d86076fb9e37145a123916bf057f5219b481f076e9c581",
+      "led_pins": "0x00FF0000",
+      "claim": [
+        16,
+        17,
+        18,
+        19,
+        23
+      ],
+      "expect": "high",
+      "meaning": "unchanged source built with the patched toolchain: the LED pins rise",
+      "probe": {
+        "gpio": 16,
+        "name": "PC0",
+        "header_pin": 14,
+        "ground_pin": 13
+      }
+    }
+  ]
+}

@@ -84,6 +84,8 @@ No firmware change and no flashing: the kit talks to the stock console over USB 
    `silicon/results/`: per run, what the board read from FIFO0, what the RTL read (`silicon/expected.json`), the
    host time of each reading in ms and the full console transcript. The last line is the score card
    ("N of M readings match the RTL"); a console older than the version in `silicon/README_BOARD.txt` stops it first.
+4. Optional, with one LED: `silicon/pin_demo.py` loads the three builds of the C demo the same way and names the
+   header pin to watch: PC0 stays dark with the unchanged tools and lights with the patched tools (control: PC7).
 
 Status: tested against a fake console only (`tests/fake_console.py`). A board result that differs from the RTL
 is a finding; please open an issue with the files from `silicon/results/`.

@@ -1,0 +1,77 @@
+# The C demo (demo/stuck/) on a stock Dabao: tools/board_demo.py copies the
+# three binaries `make demo` builds into silicon/demo/ and writes
+# silicon/demo/demo.json (pins, probe point, what to expect);
+# silicon/pin_demo.py loads them through the console's own `bio` commands.
+# No firmware is built or flashed.
+
+# Where the binaries go (relative to the repository root), and the file that
+# describes them for silicon/pin_demo.py (which reads JSON only).
+out_dir = "silicon/demo"
+manifest = "silicon/demo/demo.json"
+
+# `bio clk` target for every build: 700 MHz / 255, the same quantum divider the
+# demo simulation uses (sfr_qdiv0 = 0x00FF0000 in config/demo.toml).
+clock_hz = 2745098
+
+# Pins the stock console lets a BIO program claim with `bio pin`
+# (ALLOWED_PINS in apps-dabao/dabao-console/src/cmds/bio.rs at the xous-core
+# commit in config/upstream.toml). Any other pin is dropped by the console.
+console_allowed = [1, 2, 3, 4, 5, 11, 12, 16, 17, 18, 19, 23, 24, 26, 27, 28, 29]
+
+# Dabao header, from the board's own pinout table (docs/pinout/pins.csv).
+# BIO20-22 (PC4-PC6) are not routed to the header.
+pinout_source = "https://github.com/baochip/dabao/blob/f1957a9f21be79f1a6c26d6807d0411eed38d357/docs/pinout/pins.csv"
+ground_pins = [3, 8, 13, 25, 28, 33, 38]
+
+[[header]]
+bio = 16
+name = "PC0"
+pin = 14
+
+[[header]]
+bio = 17
+name = "PC1"
+pin = 12
+
+[[header]]
+bio = 18
+name = "PC2"
+pin = 11
+
+[[header]]
+bio = 19
+name = "PC3"
+pin = 10
+
+[[header]]
+bio = 23
+name = "PC7"
+pin = 9
+
+# The three builds, in the order they are shown. `source` is the output of
+# `make demo`; `probe` is the BIO pin to watch (it must be one of the build's
+# LED pins, routed and allowed). `expect` is the level after loading: the
+# program sets its LED pins once and then waits for an event nobody sends, so
+# a pin that rises stays high. The demo simulation watches GPIO 20 for the
+# control build; on the Dabao it is not routed, and GPIO 23 is set by the same
+# instruction.
+[[build]]
+id = "stuck"
+source = "build/demo/sw/stuck/stuck.bin"
+probe = 16
+expect = "low"
+meaning = "unchanged toolchain: the core stops at lui x11,0xff0 before it drives any pin"
+
+[[build]]
+id = "control"
+source = "build/demo/sw/control/control.bin"
+probe = 23
+expect = "high"
+meaning = "same source with the LEDs on GPIO 20-23: the constant has no phantom field"
+
+[[build]]
+id = "patched"
+source = "build/demo/sw-patched/patched/patched.bin"
+probe = 16
+expect = "high"
+meaning = "unchanged source built with the patched toolchain: the LED pins rise"

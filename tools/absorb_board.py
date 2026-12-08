@@ -30,6 +30,9 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent
 SCHEMA_FILE = REPO / "silicon" / "result.schema.json"
+# Files in the same folder that are not replay runs: silicon/pin_demo.py
+# records what a person saw on a header pin, not FIFO words.
+OTHER_SCHEMAS = ("bio-phantoms.pin-demo.v1",)
 BEGIN, END = "<!-- board-runs:begin -->", "<!-- board-runs:end -->"
 HEADING = "## Board runs (`silicon/replay.py`, `tools/absorb_board.py`)"
 TABLE_HEAD = "| Date (UTC) | Command | Result |\n|---|---|---|"
@@ -69,6 +72,8 @@ def load(results_dir: Path, schema: dict) -> tuple:
             doc = json.loads(f.read_text())
         except (OSError, ValueError) as e:
             bad[f.name] = [str(e)]
+            continue
+        if isinstance(doc, dict) and doc.get("schema") in OTHER_SCHEMAS:
             continue
         problems = check(doc, schema)
         if problems:

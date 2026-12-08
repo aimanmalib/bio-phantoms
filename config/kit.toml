@@ -6,7 +6,8 @@ root = "bio-phantoms-kit"
 # Files from silicon/ in both zips (paths relative to silicon/); folders take
 # every file in them.
 files = ["README_BOARD.txt", "replay.py", "expected.json", "result.schema.json",
-         "run.bat", "run.sh", "bins", "xous/FLASH.md", "xous/capture.py"]
+         "run.bat", "run.sh", "bins", "pin_demo.py", "demo", "xous/FLASH.md",
+         "xous/capture.py"]
 # Malay launcher, read-me and recording guide, added at the top level of the
 # Malay zip only.
 ms_dir = "ms"

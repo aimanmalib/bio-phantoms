@@ -9,6 +9,9 @@ explains it (`docs/decisions/`).
 
 ### Added
 
+- The C demo in the board kit: `silicon/pin_demo.py` loads its three builds through the stock console and names the
+  Dabao header pin to watch, taken from the board's official pinout (`config/board_demo.toml`, `make board-demo`);
+  `make board-demo-sim` watches every pin it claims in the RTL.
 - A script for the 10-minute live demo (`docs/LIVE-DEMO.md`) and `make live-demo`, which runs its
   terminal steps with their times and fails when a step fails or the run is over its time budget.
 - A narrated video, `video/demo.mp4` (143.1 s), whose numbers, data and timing come from the repository and are

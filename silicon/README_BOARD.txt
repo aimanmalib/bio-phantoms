@@ -38,6 +38,24 @@ Reading the result
 Exit status: 0 all match, 1 finished with a difference, 2 no board or the
 port went away, 3 firmware too old, 130 stopped with Ctrl-C.
 
+Stuck-LED demo on the header pins (optional, about one minute)
+  The C program from demo/stuck/ in three builds, loaded with the same
+  console commands; nothing is flashed. You need one LED and a 330 ohm to
+  1 kohm resistor in series (long LED leg to the signal pin), or a meter.
+  Pin numbers are the physical pins of the official Dabao pinout:
+  https://github.com/baochip/dabao/tree/f1957a9f21be79f1a6c26d6807d0411eed38d357/docs/pinout
+  Run (after run.bat or run.sh has installed pyserial once):
+       Windows        python pin_demo.py
+       Linux, macOS   python3 pin_demo.py
+  For each build it names the pin, says what the RTL simulation predicts,
+  and asks what you saw (on, off or skip):
+    stuck    PC0, pin 14, LED to GND pin 13   stays dark: the core stops
+                                              before it drives the pin
+    control  PC7, pin 9,  LED to GND pin 8    lights
+    patched  PC0, pin 14, LED to GND pin 13   lights
+  Your answers go in results/*-pins.json and .txt. --hold 10 waits ten
+  seconds per build and asks nothing (for filming).
+
 Second board for tests only (optional): xous/FLASH.md puts a developer image
 with an app that runs the tests on all four BIO cores and FIFOs. It erases
 the chip's factory secrets; read the warning there first.

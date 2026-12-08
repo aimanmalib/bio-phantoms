@@ -230,6 +230,14 @@ to depth 25 from reset, for every instruction stream and every FIFO, event and G
 | 2026-12-08 | `tools/split_check.py sweep`, first sweep driver built as committed (with the `armed_` fix of ADR 0023) | 2,736 cases: every case where the driver wrote `sfr_event_set` in space a (139, 139, 413, 413 in m0q255, m0q256, m1q255, m1q256), 1,496 of the 294,610 such cases of b-m1q255 at a fixed step, all 130 cases of c-m1q255, and the controls. Host columns and classes equal `results/` in every case; 196 s plus a 54 s build |
 | 2026-12-08 | the same 2,736 cases, driver built with `sweep/split.vlt` (`wb_events` = host read of `SFR_EVENT_STATUS`) | Event mask off (m0q255, m0q256) and space c: no difference. a-m1q255 and a-m1q256, each: 245 of 413 cases now released by the write (before: 0), host columns differ in 258, class changed in 18 (10 `phantom_event` and 4 `ok` trap after the release and become `mismatch_unexplained`, 4 `mismatch_unexplained` become `ok`). b-m1q255 sample: 31 released; of the 1,446 illegal words, 258 waited on an event and 224 of them now trap as the specification says (34 do not); the 1,188 that did not wait are unchanged (944 never trap, 244 trap in both builds); class changed in 229 (224 to `trap`, 5 to `mismatch_unexplained`); 217 s |
 
+## C demo on the board header (`make board-demo`, `silicon/pin_demo.py`)
+
+| Date (UTC) | Command | Result |
+|---|---|---|
+| 2026-12-08 | `make demo`, then `time make board-demo-check` | the rebuilt `stuck.bin` (38 bytes), `control.bin` (38 bytes) and `patched.bin` (54 bytes) are byte for byte the files in `silicon/demo/`, and `demo.json` is current; 0.1 s. With one byte appended to `silicon/demo/stuck.bin`: `demo.json` stale and the build output different, exit 1 |
+| 2026-12-08 | `time make board-demo-sim` | 11 of 11 claimed pins as expected in the pinned bio-sim image (demo settings, 120,000 cycles): `stuck` GPIO 16, 17, 18, 19 and 23 never rise; `control` GPIO 23 (PC7) first rises at cycle 80, the same cycle as GPIO 20 in the demo results; `patched` GPIO 16, 17, 18, 19 and 23 first rise at cycle 110; 11.6 s wall time |
+| 2026-12-08 | `python3 -m unittest tests.test_board_demo` | 14 tests pass: `stuck.bin` and `patched.bin` equal the listings in `demo/stuck/RESULTS.md`; every probe is one of its build's LED pins, allowed by the console (`ALLOWED_PINS`, 17 pins) and on the header (BIO 20 to 22 are not routed); `pin_demo.py` against the fake console sends `bio pin` with the claimed pins and the demo clock before each `bio reload`, records the answers next to the RTL prediction and ends with `bio clear`, also when input ends; `tools/absorb_board.py` leaves its result files alone |
+
 ## Live demo (`make live-demo`, `docs/LIVE-DEMO.md`)
 
 | Date (UTC) | Command | Result |

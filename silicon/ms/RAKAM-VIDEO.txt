@@ -10,5 +10,12 @@ pegun (sandar pada sesuatu), cahaya dari depan. Tiada muzik; suara anda boleh, t
 60-80 s  Skrin: jadual akhir dan baris "Score: N of M readings match the RTL". Pegun 5 saat.
 80-90 s  Fail .txt yang dibuka sendiri, tatal perlahan ke bahagian transcript.
 
+Demo LED (pilihan, 20-30 s, selepas bahagian di atas): satu LED + perintang 330 ohm - 1 kohm.
+  Taip: python pin_demo.py --hold 10   (Linux/macOS: python3)
+  stuck    LED pada PC0 (pin 14) ke GND pin 13: LED KEKAL GELAP
+  control  pindah LED ke PC7 (pin 9) ke GND pin 8: LED MENYALA
+  patched  LED kembali ke PC0 (pin 14): LED MENYALA
+  Tunjuk skrin (nama build) dan LED dalam bingkai yang sama setiap kali.
+
 Jangan tunjuk: nama pengguna Windows, e-mel, tab pelayar lain, notifikasi. Matikan notifikasi dahulu.
 Kirim: video asal (bukan dimampat WhatsApp) + fail .json dan .txt dari folder results.

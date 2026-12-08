@@ -38,9 +38,14 @@ OLD_VERSION = "v0.10.1-fake"
 
 
 class FakeConsole:
-    def __init__(self, expected: dict, bins_dir, mode: str = "pass"):
+    def __init__(self, expected: dict, bins_dir, mode: str = "pass", programs: dict | None = None):
         self.exp, self.mode = expected, mode
         self.bins = {t["id"]: (bins_dir / t["bin"]).read_bytes() for t in expected["tests"]}
+        # Other programs `bio reload` accepts (name -> bytes): they start and
+        # push nothing, like the demo binaries in silicon/demo/.
+        self.programs = programs or {}
+        self.pins: list[int] = []
+        self.loaded: list[tuple[str, int, list[int]]] = []  # (program, clk, pins) per reload
         cfg = expected["console"]
         self.idx_bytes, self.data_bytes = cfg["chunk_index_bytes"], cfg["chunk_data_bytes"]
         self.received: list[str] = []
@@ -104,8 +109,11 @@ class FakeConsole:
         elif verb != "bio" or self.mode == "nobio":
             self._say("Commands: ver, echo, test")
         elif args == "clear":
-            self.chunks, self.clk, self.running = {}, 0, None
+            self.chunks, self.clk, self.running, self.pins = {}, 0, None, []
             self._say("CLEAR")
+        elif args.startswith("pin"):
+            self.pins = [int(p) for p in args.split()[1:]]
+            self._say("OK")
         elif args.startswith("clk"):
             self.clk = int(args.split()[1])
             self._say("OK")
@@ -139,6 +147,11 @@ class FakeConsole:
             code[i * self.data_bytes:(i + 1) * self.data_bytes] = data
         test = next((t for t in self.exp["tests"]
                      if code.startswith(self.bins[t["id"]]) and not any(code[len(self.bins[t["id"]]):])), None)
+        other = next((n for n, b in self.programs.items() if code.startswith(b) and not any(code[len(b):])), None)
+        if other is not None:
+            self.loaded.append((other, self.clk, list(self.pins)))
+            self._log(f"Finalized pin spec {self.pins}")
+            return self._say("BIO load successful")
         clock = next((k for k, c in self.exp["clocks"].items() if c["target_hz"] == self.clk), None)
         if test is None or clock is None:
             return self._say("ERR NoCode")
