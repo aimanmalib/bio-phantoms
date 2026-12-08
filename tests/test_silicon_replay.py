@@ -1,6 +1,8 @@
 """silicon/replay.py against the fake console (tests/fake_console.py): the
-passing path, a differing board, a core that never resumes, old firmware, a
-port that goes away, Ctrl-C, and port discovery."""
+passing path, a differing board, a core that never resumes, old firmware (no
+`bio rx`, or a version below min_firmware), a port that goes away, Ctrl-C,
+port discovery, the host timing of each reading, the score card and the
+result schema (silicon/result.schema.json)."""
 from __future__ import annotations
 
 import base64
@@ -32,6 +34,10 @@ try:
     from fake_console import FakeConsole
 except ImportError:  # pragma: no cover
     replay = None
+sys.path.insert(0, str(REPO / "tools"))
+import absorb_board  # noqa: E402
+
+SCHEMA = json.loads((SILICON / "result.schema.json").read_text())
 
 
 @unittest.skipIf(replay is None, "pyserial is not installed")
@@ -60,7 +66,9 @@ class ReplayEndToEnd(unittest.TestCase):
         files = sorted(self.out.glob("*.json"))
         self.assertEqual(len(files), 1, "one results file per run")
         self.assertTrue(files[0].with_suffix(".txt").is_file())
-        return json.loads(files[0].read_text())
+        doc = json.loads(files[0].read_text())
+        self.assertEqual(absorb_board.check(doc, SCHEMA), [], "result follows the schema")
+        return doc
 
     def test_passing_board(self):
         rc, out, received, res = self.replay("pass")
@@ -72,6 +80,13 @@ class ReplayEndToEnd(unittest.TestCase):
         self.assertEqual(sum(1 for x in received if x == "bio reload"), N_RUNS)
         self.assertTrue(res["cleared"])
         self.assertEqual(res["firmware"], "Xous version: v0.10.2-fake")
+        self.assertEqual(res["schema"], replay.SCHEMA)
+        self.assertEqual(res["score"], f"{N_RUNS} of {N_RUNS} readings match the RTL")
+        self.assertIn(f"Score: {N_RUNS} of {N_RUNS} readings match the RTL", out)
+        for r in res["results"]:
+            self.assertEqual(len(r["rx_ms"]), len(r["expected"]))
+            self.assertTrue(all(isinstance(ms, int) and ms >= 0 for ms in r["rx_ms"]))
+            self.assertGreaterEqual(r["elapsed_ms"], sum(r["rx_ms"]))
         # Every run starts and ends with bio clear, the clock before the upload.
         first = received.index("bio clear")
         self.assertTrue(received[first + 1].startswith("bio clk "))
@@ -82,6 +97,9 @@ class ReplayEndToEnd(unittest.TestCase):
         verdicts = {r["test"]: r["verdict"] for r in res["results"] if r["clock"] == "odd"}
         self.assertEqual(verdicts["t0-control"], "differs")
         self.assertIn("differs", out)
+        n_match = sum(1 for r in res["results"] if r["verdict"] == "match")
+        self.assertEqual(res["score"], f"{n_match} of {N_RUNS} readings match the RTL")
+        self.assertLess(n_match, N_RUNS)
 
     def test_core_that_never_resumes(self):
         rc, out, received, res = self.replay("halt")
@@ -104,6 +122,15 @@ class ReplayEndToEnd(unittest.TestCase):
                 self.assertFalse(any(x.startswith("bio clk") for x in received))
                 self.assertEqual(res["status"], "old-firmware")
                 self.assertEqual(received[-1], "bio clear")
+
+    def test_firmware_below_min_version_exits_3_before_any_bio_command(self):
+        rc, out, received, res = self.replay("oldver")
+        self.assertEqual(rc, replay.EXIT_FIRMWARE, out)
+        self.assertIn(EXPECTED["console"]["min_firmware"], out)
+        self.assertIn("v0.10.1", out)
+        self.assertEqual([x for x in received if x.startswith("bio")], ["bio clear"])
+        self.assertEqual(res["status"], "old-firmware")
+        self.assertEqual(res["score"], "0 of 0 readings match the RTL")
 
     def test_port_that_goes_away(self):
         rc, out, _, res = self.replay("vanish")
@@ -147,6 +174,14 @@ class ReplayPieces(unittest.TestCase):
         log = "INFO:dabao_console::cmds::bio: {} (apps-dabao/dabao-console/src/cmds/bio.rs:451)"
         lines = [log.format(x) for x in ("1", "5a5a0001", "timeout", "0")] + ["OK-ish noise"]
         self.assertEqual(replay.parse_rx(lines), (["0x00000001", "0x5A5A0001"], 3))
+
+    def test_version_compare(self):
+        self.assertEqual(replay.version_tuple("Xous version: v0.10.2-fake"), (0, 10, 2))
+        self.assertIsNone(replay.version_tuple("Xous version: unknown"))
+        self.assertTrue(replay.firmware_too_old("Xous version: v0.9.16", "v0.10.2"))
+        self.assertFalse(replay.firmware_too_old("Xous version: v0.10.10", "v0.10.2"))
+        self.assertFalse(replay.firmware_too_old("Xous version: v0.10.2", "v0.10.2"))
+        self.assertFalse(replay.firmware_too_old(None, "v0.10.2"))
 
     def test_no_port_found(self):
         with tempfile.TemporaryDirectory() as tmp, \

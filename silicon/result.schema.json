@@ -1,0 +1,44 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "bio-phantoms.board-result.v1",
+  "title": "One run of silicon/replay.py on a Dabao",
+  "type": "object",
+  "required": ["schema", "started", "finished", "status", "exit", "score", "port", "firmware",
+               "min_firmware", "host", "expected_sha256", "rtl_sha256", "results", "transcript"],
+  "properties": {
+    "schema": {"const": "bio-phantoms.board-result.v1"},
+    "started": {"type": "string"},
+    "finished": {"type": "string"},
+    "status": {"enum": ["finished", "no-port", "old-firmware", "port-lost", "no-reply", "interrupted"]},
+    "exit": {"type": "integer"},
+    "score": {"type": "string"},
+    "port": {"type": ["string", "null"]},
+    "firmware": {"type": ["string", "null"]},
+    "min_firmware": {"type": "string"},
+    "host": {"type": "string"},
+    "expected_sha256": {"type": "string"},
+    "rtl_sha256": {"type": "object"},
+    "transcript": {"type": "array", "items": {"type": "string"}},
+    "results": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["test", "clock", "target_hz", "expected", "observed", "reads", "rx_ms",
+                     "quantum_hz", "core", "verdict", "elapsed_ms"],
+        "properties": {
+          "test": {"type": "string"},
+          "clock": {"type": "string"},
+          "target_hz": {"type": "integer"},
+          "expected": {"type": "array"},
+          "observed": {"type": "array"},
+          "reads": {"type": "array", "items": {"type": "integer"}},
+          "rx_ms": {"type": "array", "items": {"type": "integer"}},
+          "quantum_hz": {"type": ["integer", "null"]},
+          "core": {"type": ["integer", "null"]},
+          "verdict": {"enum": ["match", "differs", "unread", "other-clock"]},
+          "elapsed_ms": {"type": "integer"}
+        }
+      }
+    }
+  }
+}

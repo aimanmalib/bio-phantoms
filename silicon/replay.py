@@ -9,14 +9,16 @@ or later). For every test in expected.json and every `bio clk` value:
   -> the test's rx/tx steps -> compare the FIFO0 words with the RTL -> bio clear
 
 The board is always left with `bio clear`, also after an error or Ctrl-C.
-Results go to results/<UTC time>-<id>.json and .txt next to this file.
+Results go to results/<UTC time>-<id>.json and .txt next to this file; the
+.json follows result.schema.json and every reading carries its host time in ms.
 
 The upload chunk format (2-byte index, 64 data bytes, CRC-32, base64) is the
 one of baochip bio-loader (bio_loader.py, Apache-2.0).
 
 Exit status: 0 every reading matches the RTL; 1 the run finished and at least
 one reading differs or could not be read (a finding, see the .txt); 2 no Dabao
-found or the port went away; 3 the firmware has no `bio rx`; 130 interrupted.
+found or the port went away; 3 the firmware is older than the console's
+min_firmware in expected.json or has no `bio rx`; 130 interrupted.
 
   python3 replay.py                      find the board and run every test
   python3 replay.py --port COM5          use this port
@@ -28,6 +30,7 @@ import argparse
 import base64
 import hashlib
 import json
+import platform
 import re
 import struct
 import sys
@@ -43,12 +46,14 @@ except ImportError:  # pragma: no cover - message for a machine without pyserial
     sys.exit("pyserial is required: python -m pip install --user pyserial")
 
 HERE = Path(__file__).resolve().parent
+SCHEMA = "bio-phantoms.board-result.v1"
 EXIT_MATCH, EXIT_DIFFER, EXIT_PORT, EXIT_FIRMWARE, EXIT_INTERRUPT = 0, 1, 2, 3, 130
 LOG_RE = re.compile(r"^(?:INFO|WARN|ERR |DBG |TRCE):(\S+): (.*) \((\S+)\)$")
 WORD_RE = re.compile(r"^[0-9a-f]{1,8}$")
 QUANTUM_RE = re.compile(r"Actual quantum frequency: (\d+)\s*Hz")
 CORE_RE = re.compile(r"Set core to run .*?Core(\d+)")
 VERSION_PREFIX = "Xous version"
+VERSION_RE = re.compile(r"v(\d+)\.(\d+)\.(\d+)")
 TIMEOUT_WORD = "timeout"
 ERR_REPLY = "ERR"
 NO_COMMAND_REPLY = "Commands:"
@@ -211,6 +216,19 @@ def find_port(cfg: dict, explicit: str | None):
     return None, None
 
 
+def version_tuple(text):
+    """(major, minor, patch) of the first vX.Y.Z in `text`, else None."""
+    m = VERSION_RE.search(text or "")
+    return tuple(int(x) for x in m.groups()) if m else None
+
+
+def firmware_too_old(version, minimum: str) -> bool:
+    """True only when both versions parse and the board's is lower; an
+    unreadable version is left to the `bio rx` probe."""
+    have, need = version_tuple(version), version_tuple(minimum)
+    return have is not None and need is not None and have < need
+
+
 def check_firmware(con: Console) -> None:
     """`bio rx 0` reads nothing and answers OK on v0.10.2+; older consoles
     answer ERR (no rx subcommand) or list their commands (no bio at all)."""
@@ -219,10 +237,15 @@ def check_firmware(con: Console) -> None:
         raise OldFirmware(reply)
 
 
+def ms_since(t0: float) -> int:
+    return round((time.monotonic() - t0) * 1000)
+
+
 def run_one(con: Console, test: dict, clock_id: str, exp: dict) -> dict:
     cfg, clock = con.cfg, exp["clocks"][clock_id]
     res = {"test": test["id"], "clock": clock_id, "target_hz": clock["target_hz"],
-           "expected": test["rx"][clock_id], "observed": [], "reads": []}
+           "expected": test["rx"][clock_id], "observed": [], "reads": [], "rx_ms": []}
+    t0 = time.monotonic()
     con.expect("bio clear", ("CLEAR",))
     con.expect(f"bio clk {clock['target_hz']}", ("OK",))
     res.update(upload(con, (HERE / test["bin"]).read_bytes()))
@@ -233,13 +256,16 @@ def run_one(con: Console, test: dict, clock_id: str, exp: dict) -> dict:
             continue
         n = len(test["rx"][clock_id][rx_i]) + cfg["rx_extra_reads"]
         wait = cfg["reply_timeout_s"] + n * cfg["rx_timeout_s"]
+        t_rx = time.monotonic()
         lines = con.expect(f"bio rx {n} {cfg['rx_timeout_s']}", ("OK",), wait)
+        res["rx_ms"].append(ms_since(t_rx))
         words, reads = parse_rx(lines)
         res["observed"].append(words)
         res["reads"].append(reads)
         rx_i += 1
     con.expect("bio clear", ("CLEAR",))
     res["verdict"] = verdict(res, clock, cfg["rx_extra_reads"])
+    res["elapsed_ms"] = ms_since(t0)
     return res
 
 
@@ -253,15 +279,22 @@ def verdict(res: dict, clock: dict, extra: int) -> str:
     return "match" if res["observed"] == res["expected"] else "differs"
 
 
+def score(results: list) -> dict:
+    """The score card: how many test x clock readings match the RTL."""
+    n = sum(1 for r in results if r.get("verdict") == "match")
+    return {"match": n, "total": len(results), "line": f"{n} of {len(results)} readings match the RTL"}
+
+
 def fmt_words(reads: list) -> str:
     return " | ".join(" ".join(w[-4:] if w.startswith("0x0000") else w for w in r) or "-" for r in reads)
 
 
 def table(results: list) -> str:
-    rows = [("test", "clock", "core", "quantum Hz", "RTL", "board", "verdict")]
+    rows = [("test", "clock", "core", "quantum Hz", "RTL", "board", "ms", "verdict")]
     for r in results:
         rows.append((r["test"], r["clock"], str(r.get("core")), str(r.get("quantum_hz")),
-                     fmt_words(r["expected"]), fmt_words(r["observed"]), r.get("verdict", "stopped")))
+                     fmt_words(r["expected"]), fmt_words(r["observed"]), str(r.get("elapsed_ms", "-")),
+                     r.get("verdict", "stopped")))
     widths = [max(len(row[i]) for row in rows) for i in range(len(rows[0]))]
     return "\n".join("  ".join(c.ljust(w) for c, w in zip(row, widths)).rstrip() for row in rows)
 
@@ -269,7 +302,7 @@ def table(results: list) -> str:
 def write_results(out_dir: Path, run_id: str, meta: dict, results: list, transcript: list) -> Path:
     out_dir.mkdir(parents=True, exist_ok=True)
     stem = out_dir / f"{meta['started'].replace(':', '').replace('-', '')}-{run_id}"
-    doc = dict(meta, results=results, transcript=transcript)
+    doc = dict(meta, schema=SCHEMA, results=results, transcript=transcript)
     stem.with_suffix(".json").write_text(json.dumps(doc, indent=2) + "\n")
     head = [f"{k}: {v}" for k, v in meta.items()]
     text = "\n".join(head + ["", table(results), "", "transcript:"] + transcript) + "\n"
@@ -302,6 +335,8 @@ def run(args, exp: dict, meta: dict, results: list, transcript: list) -> int:
     longest = max(len(r) for t in exp["tests"] for c in t["rx"].values() for r in c)
     clear_wait = cfg["reply_timeout_s"] + cfg["rx_timeout_s"] * (longest + cfg["rx_extra_reads"])
     try:
+        if firmware_too_old(version, cfg["min_firmware"]):
+            raise OldFirmware(version)
         check_firmware(con)
         for test in exp["tests"]:
             if args.test and test["id"] not in args.test:
@@ -311,11 +346,11 @@ def run(args, exp: dict, meta: dict, results: list, transcript: list) -> int:
                     continue
                 r = run_one(con, test, clock_id, exp)
                 results.append(r)
-                print(f"{r['test']:<12} {clock_id:<5} {r['verdict']}")
+                print(f"{r['test']:<12} {clock_id:<5} {r['verdict']:<11} {r['elapsed_ms']} ms")
         meta["status"] = "finished"
         return EXIT_MATCH if all(r["verdict"] == "match" for r in results) else EXIT_DIFFER
     except OldFirmware as e:
-        print(f"This console has no `bio rx` (reply {e}). Update the board to the official dabao-console "
+        print(f"This console is too old for the replay ({e}). Update the board to the official dabao-console "
               f"firmware {cfg['min_firmware']} or later ({cfg['firmware_help']}); do not use a "
               "self-built image. Nothing was changed on the board.")
         meta["status"] = "old-firmware"
@@ -354,7 +389,9 @@ def main(argv: list | None = None) -> int:
     exp = json.loads(raw)
     meta = {"started": now(), "expected": Path(args.expected).name,
             "expected_sha256": hashlib.sha256(raw).hexdigest(),
-            "fclk_hz_assumed": exp["fclk_hz"], "rtl_sha256": exp["rtl_sha256"]}
+            "fclk_hz_assumed": exp["fclk_hz"], "rtl_sha256": exp["rtl_sha256"],
+            "min_firmware": exp["console"]["min_firmware"],
+            "host": f"{platform.system()} {platform.machine()}, Python {platform.python_version()}"}
     results, transcript = [], []
     try:
         rc = run(args, exp, meta, results, transcript)
@@ -362,8 +399,10 @@ def main(argv: list | None = None) -> int:
         meta["status"], rc = "interrupted", EXIT_INTERRUPT
     meta["finished"] = now()
     meta["exit"] = rc
+    meta["score"] = score(results)["line"]
     print()
     print(table(results))
+    print(f"\nScore: {meta['score']}")
     txt = write_results(Path(args.out), args.id, meta, results, transcript)
     print(f"\nResults: {txt}")
     return rc

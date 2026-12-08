@@ -70,8 +70,9 @@ No firmware change and no flashing: the kit talks to the stock console over USB 
 2. Run `silicon/run.sh` (Linux, macOS) or `silicon/run.bat` (Windows). It needs Python `>= 3.9`
    and installs `pyserial` for your user if it is missing.
 3. It runs 9 short test programs at two `bio clk` values and writes a `.txt` and a `.json` file to
-   `silicon/results/`: per run, what the board read from FIFO0, what the RTL read (`silicon/expected.json`) and
-   the full console transcript.
+   `silicon/results/`: per run, what the board read from FIFO0, what the RTL read (`silicon/expected.json`), the
+   host time of each reading in ms and the full console transcript. The last line is the score card
+   ("N of M readings match the RTL"); a console older than the version in `silicon/README_BOARD.txt` stops it first.
 
 Status: tested against a fake console only (`tests/fake_console.py`). A board result that differs from the RTL
 is a finding; please open an issue with the files from `silicon/results/`.

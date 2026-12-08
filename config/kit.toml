@@ -1,0 +1,15 @@
+# Board kit zips (tools/kit_zip.py, `make kit`). Both are built from the
+# committed tree at a git ref (default HEAD), never from the working folder.
+
+# Folder every file sits in inside the zip.
+root = "bio-phantoms-kit"
+# Files from silicon/ in both zips (paths relative to silicon/); folders take
+# every file in them.
+files = ["README_BOARD.txt", "replay.py", "expected.json", "result.schema.json",
+         "run.bat", "run.sh", "bins"]
+# Malay launcher, read-me and recording guide, added at the top level of the
+# Malay zip only.
+ms_dir = "ms"
+# Output names (in --out-dir).
+en_zip = "bio-phantoms-KIT-EN.zip"
+ms_zip = "bio-phantoms-KIT.zip"

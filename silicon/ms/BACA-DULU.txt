@@ -1,0 +1,17 @@
+KIT ULANGAN PAPAN DABAO (bio-phantoms) - baca dahulu (2 minit)
+
+1. Sambung Dabao ke laptop Windows dengan kabel USB. Tutup program lain yang memakai port
+   (terminal, bio-loader).
+2. Ekstrak zip ini ke satu folder, kemudian klik dua kali JALANKAN.bat. Tiada Python? Ia beri arahan
+   pasang dari Microsoft Store.
+3. Apa yang berlaku: skrip mencari papan, memuat 9 atur cara ujian kecil melalui arahan konsol "bio"
+   sedia ada, dan membaca jawapan papan. Kira-kira 2-5 minit. Setiap baris menunjukkan masa (ms).
+   Baris terakhir ialah kad skor, contohnya "18 of 18 readings match the RTL". Fail .txt dibuka sendiri.
+4. Apa yang TIDAK berlaku: tiada firmware dipasang atau ditukar, tiada wayar, tiada pateri. Di hujung,
+   skrip menghantar arahan "bio clear" supaya papan kembali seperti asal (juga jika anda tekan Ctrl-C).
+5. Mesej "firmware lama" (kod 3) = kemas kini papan dengan firmware RASMI dabao-console v0.10.2 atau
+   lebih baharu (https://baochip.com/dabao-intro/), kemudian ulang. Jangan pasang firmware bina sendiri.
+6. Kirim balik: fail .json DAN .txt dalam folder results, sebagai FAIL (bukan tangkapan skrin).
+   Video: ikut RAKAM-VIDEO.txt.
+7. "differs" dalam jadual bukan kerosakan - itu dapatan yang mahu kita lihat. Kirim fail itu seperti biasa,
+   jangan ubah expected.json.

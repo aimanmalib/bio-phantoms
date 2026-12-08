@@ -44,6 +44,9 @@
 #                     results/contexts.*, results/h4*.* and docs/CONTEXTS.md
 #   make contexts-check  exit 1 when those json files or docs/CONTEXTS.md do not follow
 #                     from the committed csv files (no simulation)
+#   make kit          build the two board kit zips (English, and with the Malay
+#                     launcher and guides) from the committed silicon/ at HEAD into
+#                     build/kit (tools/kit_zip.py, config/kit.toml)
 #   make video-record  run the commands of each terminal scene of config/video.toml under
 #                     asciinema; rewrites docs/media/casts/ (needs make fetch and the demo
 #                     and formal images; about 6 minutes)
@@ -66,7 +69,7 @@ PYTHON      ?= python3
 IMAGE_BUILD ?= docker build
 BUILD_DIR   ?= build
 
-.PHONY: check test lint repro repro-quick sweep-check sweep-tidy errata-map errata-map-check upstream-test check-against-sweep check-against-sweep-check upstream-scan upstream-scan-check silicon silicon-check contexts contexts-check spec-sv spec-sv-gen formal-find crosscheck demo issue-draft params fetch video-record video gif upstream-head history-scan logo logo-check figures figures-check
+.PHONY: check test lint repro repro-quick sweep-check sweep-tidy errata-map errata-map-check upstream-test check-against-sweep check-against-sweep-check upstream-scan upstream-scan-check silicon silicon-check contexts contexts-check spec-sv spec-sv-gen formal-find crosscheck demo issue-draft params fetch video-record video gif upstream-head history-scan logo logo-check figures figures-check kit
 
 check: test lint spec-sv sweep-check repro-quick upstream-test check-against-sweep-check silicon-check contexts-check logo-check figures-check
 
@@ -75,6 +78,9 @@ test:
 
 lint:
 	$(PYTHON) tools/lint_docs.py
+
+kit:
+	$(PYTHON) tools/kit_zip.py --out-dir $(BUILD_DIR)/kit
 
 logo:
 	$(PYTHON) tools/logo.py

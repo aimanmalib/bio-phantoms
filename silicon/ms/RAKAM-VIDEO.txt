@@ -1,0 +1,14 @@
+PANDUAN RAKAM VIDEO PAPAN (60-90 saat, telefon melintang)
+
+Sebelum mula: bersihkan meja, buka folder kit di skrin, papan BELUM disambung. Telefon melintang,
+pegun (sandar pada sesuatu), cahaya dari depan. Tiada muzik; suara anda boleh, tidak wajib.
+
+0-10 s   Papan Dabao dekat kamera (cip dan label kelihatan), kemudian sambung kabel USB ke laptop.
+10-20 s  Skrin: klik dua kali JALANKAN.bat. Baris "Dabao on COM..." kelihatan.
+20-60 s  Skrin: baris ujian bergerak (test, clock, verdict, ms). Boleh potong bahagian menunggu;
+         tunjuk sekurang-kurangnya tiga baris dan papan dengan kabel dalam satu bingkai sekali.
+60-80 s  Skrin: jadual akhir dan baris "Score: N of M readings match the RTL". Pegun 5 saat.
+80-90 s  Fail .txt yang dibuka sendiri, tatal perlahan ke bahagian transcript.
+
+Jangan tunjuk: nama pengguna Windows, e-mel, tab pelayar lain, notifikasi. Matikan notifikasi dahulu.
+Kirim: video asal (bukan dimampat WhatsApp) + fail .json dan .txt dari folder results.

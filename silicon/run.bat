@@ -12,7 +12,7 @@ if errorlevel 1 (
 python -c "import serial" >nul 2>nul || python -m pip install --user pyserial
 python replay.py %*
 set RC=%ERRORLEVEL%
-for /f "delims=" %%f in (dir /b /o-d results\*.txt 2^>nul) do (
+for /f "delims=" %%f in ('dir /b /o-d results\*.txt 2^>nul') do (
   start "" "results\%%f"
   goto opened
 )

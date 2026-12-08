@@ -1,0 +1,248 @@
+{
+  "started": "2026-12-08T00:25:41Z",
+  "expected": "expected.json",
+  "expected_sha256": "18cc0decbf7792568f42e5461c202088b2c6537d7be9cc2d0b8393c2ec41e3bc",
+  "fclk_hz_assumed": 700000000,
+  "rtl_sha256": {
+    "rtl/picorv32.v": "e6429e05c7e4e0914d6c577d38c67cdc04b393f5bc6fddb535ab651234f80b6a",
+    "rtl/bio_bdma.sv": "40c0e91f5d55050c6f029da52b155959560bb1b4268b9bd7f7a63bb85b8d2ecd"
+  },
+  "min_firmware": "v0.10.2",
+  "host": "Linux x86_64, Python 3.12.3",
+  "port": "/dev/pts/23",
+  "firmware": "Xous version: v0.10.2-fake",
+  "status": "finished",
+  "cleared": true,
+  "finished": "2026-12-08T00:25:41Z",
+  "exit": 0,
+  "score": "4 of 4 readings match the RTL",
+  "schema": "bio-phantoms.board-result.v1",
+  "results": [
+    {
+      "test": "t0-control",
+      "clock": "odd",
+      "target_hz": 2745098,
+      "expected": [
+        [
+          "0x00000001",
+          "0x00000002"
+        ]
+      ],
+      "observed": [
+        [
+          "0x00000001",
+          "0x00000002"
+        ]
+      ],
+      "reads": [
+        3
+      ],
+      "rx_ms": [
+        0
+      ],
+      "quantum_hz": 2745098,
+      "core": 0,
+      "verdict": "match",
+      "elapsed_ms": 53
+    },
+    {
+      "test": "t0-control",
+      "clock": "even",
+      "target_hz": 2734375,
+      "expected": [
+        [
+          "0x00000001",
+          "0x00000002"
+        ]
+      ],
+      "observed": [
+        [
+          "0x00000001",
+          "0x00000002"
+        ]
+      ],
+      "reads": [
+        3
+      ],
+      "rx_ms": [
+        0
+      ],
+      "quantum_hz": 2734375,
+      "core": 0,
+      "verdict": "match",
+      "elapsed_ms": 108
+    },
+    {
+      "test": "t2-h1",
+      "clock": "odd",
+      "target_hz": 2745098,
+      "expected": [
+        [
+          "0x00000001",
+          "0x00000002"
+        ]
+      ],
+      "observed": [
+        [
+          "0x00000001",
+          "0x00000002"
+        ]
+      ],
+      "reads": [
+        3
+      ],
+      "rx_ms": [
+        0
+      ],
+      "quantum_hz": 2745098,
+      "core": 0,
+      "verdict": "match",
+      "elapsed_ms": 95
+    },
+    {
+      "test": "t2-h1",
+      "clock": "even",
+      "target_hz": 2734375,
+      "expected": [
+        [
+          "0x00000001"
+        ]
+      ],
+      "observed": [
+        [
+          "0x00000001"
+        ]
+      ],
+      "reads": [
+        2
+      ],
+      "rx_ms": [
+        0
+      ],
+      "quantum_hz": 2734375,
+      "core": 0,
+      "verdict": "match",
+      "elapsed_ms": 107
+    }
+  ],
+  "transcript": [
+    "> bio rx 0",
+    "< [console] bio rx 0",
+    "< INFO:dabao_console::cmds::bio: BIO core 0 debug (apps-dabao/dabao-console/src/cmds/bio.rs:1)",
+    "< OK",
+    "> bio clear",
+    "< [console] bio clear",
+    "< CLEAR",
+    "> bio clk 2745098",
+    "< [console] bio clk 2745098",
+    "< OK",
+    "> bio AAATCBAAN4MAABMIIABvAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAxV6ZjA==",
+    "< [console] bio AAATCBAAN4MAABMIIABvAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAxV6ZjA==",
+    "< OK",
+    "> bio pad",
+    "< [console] bio pad",
+    "< SUCCESS",
+    "> bio reload",
+    "< [console] bio reload",
+    "< INFO:dabao_console::cmds::bio: Actual quantum frequency: 2745098Hz (apps-dabao/dabao-console/src/cmds/bio.rs:1)",
+    "< INFO:dabao_console::cmds::bio: Set core to run ResourceGrant { grant_id: 1, cores: [Core0], fifos: [Fifo0] } (apps-dabao/dabao-console/src/cmds/bio.rs:1)",
+    "< BIO load successful",
+    "> bio rx 3 2",
+    "< [console] bio rx 3 2",
+    "< INFO:dabao_console::cmds::bio: BIO core 0 debug (apps-dabao/dabao-console/src/cmds/bio.rs:1)",
+    "< INFO:dabao_console::cmds::bio: 1 (apps-dabao/dabao-console/src/cmds/bio.rs:1)",
+    "< INFO:dabao_console::cmds::bio: 2 (apps-dabao/dabao-console/src/cmds/bio.rs:1)",
+    "< INFO:dabao_console::cmds::bio: timeout (apps-dabao/dabao-console/src/cmds/bio.rs:1)",
+    "< INFO:dabao_console::cmds::bio: 0 (apps-dabao/dabao-console/src/cmds/bio.rs:1)",
+    "< OK",
+    "> bio clear",
+    "< [console] bio clear",
+    "< CLEAR",
+    "> bio clear",
+    "< [console] bio clear",
+    "< CLEAR",
+    "> bio clk 2734375",
+    "< [console] bio clk 2734375",
+    "< OK",
+    "> bio AAATCBAAN4MAABMIIABvAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAxV6ZjA==",
+    "< [console] bio AAATCBAAN4MAABMIIABvAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAxV6ZjA==",
+    "< OK",
+    "> bio pad",
+    "< [console] bio pad",
+    "< SUCCESS",
+    "> bio reload",
+    "< [console] bio reload",
+    "< INFO:dabao_console::cmds::bio: Actual quantum frequency: 2734375Hz (apps-dabao/dabao-console/src/cmds/bio.rs:1)",
+    "< INFO:dabao_console::cmds::bio: Set core to run ResourceGrant { grant_id: 1, cores: [Core0], fifos: [Fifo0] } (apps-dabao/dabao-console/src/cmds/bio.rs:1)",
+    "< BIO load successful",
+    "> bio rx 3 2",
+    "< [console] bio rx 3 2",
+    "< INFO:dabao_console::cmds::bio: BIO core 0 debug (apps-dabao/dabao-console/src/cmds/bio.rs:1)",
+    "< INFO:dabao_console::cmds::bio: 1 (apps-dabao/dabao-console/src/cmds/bio.rs:1)",
+    "< INFO:dabao_console::cmds::bio: 2 (apps-dabao/dabao-console/src/cmds/bio.rs:1)",
+    "< INFO:dabao_console::cmds::bio: timeout (apps-dabao/dabao-console/src/cmds/bio.rs:1)",
+    "< INFO:dabao_console::cmds::bio: 0 (apps-dabao/dabao-console/src/cmds/bio.rs:1)",
+    "< OK",
+    "> bio clear",
+    "< [console] bio clear",
+    "< CLEAR",
+    "> bio clear",
+    "< [console] bio clear",
+    "< CLEAR",
+    "> bio clk 2745098",
+    "< [console] bio clk 2745098",
+    "< OK",
+    "> bio AAATCBAANwMKABMIIABvAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAo6D0GA==",
+    "< [console] bio AAATCBAANwMKABMIIABvAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAo6D0GA==",
+    "< OK",
+    "> bio pad",
+    "< [console] bio pad",
+    "< SUCCESS",
+    "> bio reload",
+    "< [console] bio reload",
+    "< INFO:dabao_console::cmds::bio: Actual quantum frequency: 2745098Hz (apps-dabao/dabao-console/src/cmds/bio.rs:1)",
+    "< INFO:dabao_console::cmds::bio: Set core to run ResourceGrant { grant_id: 1, cores: [Core0], fifos: [Fifo0] } (apps-dabao/dabao-console/src/cmds/bio.rs:1)",
+    "< BIO load successful",
+    "> bio rx 3 2",
+    "< [console] bio rx 3 2",
+    "< INFO:dabao_console::cmds::bio: BIO core 0 debug (apps-dabao/dabao-console/src/cmds/bio.rs:1)",
+    "< INFO:dabao_console::cmds::bio: 1 (apps-dabao/dabao-console/src/cmds/bio.rs:1)",
+    "< INFO:dabao_console::cmds::bio: 2 (apps-dabao/dabao-console/src/cmds/bio.rs:1)",
+    "< INFO:dabao_console::cmds::bio: timeout (apps-dabao/dabao-console/src/cmds/bio.rs:1)",
+    "< INFO:dabao_console::cmds::bio: 0 (apps-dabao/dabao-console/src/cmds/bio.rs:1)",
+    "< OK",
+    "> bio clear",
+    "< [console] bio clear",
+    "< CLEAR",
+    "> bio clear",
+    "< [console] bio clear",
+    "< CLEAR",
+    "> bio clk 2734375",
+    "< [console] bio clk 2734375",
+    "< OK",
+    "> bio AAATCBAANwMKABMIIABvAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAo6D0GA==",
+    "< [console] bio AAATCBAANwMKABMIIABvAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAo6D0GA==",
+    "< OK",
+    "> bio pad",
+    "< [console] bio pad",
+    "< SUCCESS",
+    "> bio reload",
+    "< [console] bio reload",
+    "< INFO:dabao_console::cmds::bio: Actual quantum frequency: 2734375Hz (apps-dabao/dabao-console/src/cmds/bio.rs:1)",
+    "< INFO:dabao_console::cmds::bio: Set core to run ResourceGrant { grant_id: 1, cores: [Core0], fifos: [Fifo0] } (apps-dabao/dabao-console/src/cmds/bio.rs:1)",
+    "< BIO load successful",
+    "> bio rx 2 2",
+    "< [console] bio rx 2 2",
+    "< INFO:dabao_console::cmds::bio: BIO core 0 debug (apps-dabao/dabao-console/src/cmds/bio.rs:1)",
+    "< INFO:dabao_console::cmds::bio: 1 (apps-dabao/dabao-console/src/cmds/bio.rs:1)",
+    "< INFO:dabao_console::cmds::bio: timeout (apps-dabao/dabao-console/src/cmds/bio.rs:1)",
+    "< INFO:dabao_console::cmds::bio: 0 (apps-dabao/dabao-console/src/cmds/bio.rs:1)",
+    "< OK",
+    "> bio clear",
+    "< [console] bio clear",
+    "< CLEAR",
+    "> bio clear",
+    "< [console] bio clear",
+    "< CLEAR"
+  ]
+}

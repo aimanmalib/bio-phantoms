@@ -11,7 +11,8 @@ bytes; its words for the current clock are what `bio rx` returns, so the
 passing path of silicon/replay.py can be tested without a board.
 
 Modes: pass, differ (last word of every read changed), halt (every read times
-out), old (no `bio rx`: ERR, like a console before v0.10.2), nobio (no `bio`
+out), old (no `bio rx`: ERR, like a console before v0.10.2), oldver (reports
+v0.10.1 and otherwise answers like pass), nobio (no `bio`
 command), vanish (port closes at the first `bio rx`), slow (each timed-out
 read takes its real time, so a test can press Ctrl-C during it).
 """
@@ -32,6 +33,8 @@ SOURCE = "apps-dabao/dabao-console/src/cmds/bio.rs"
 EMPTY_REGISTER = "0"
 CODE_BYTES = 0xF00
 POLL_S = 0.05
+VERSION = "v0.10.2-fake"
+OLD_VERSION = "v0.10.1-fake"
 
 
 class FakeConsole:
@@ -97,7 +100,7 @@ class FakeConsole:
     def _handle(self, line: str):
         verb, _, args = line.partition(" ")
         if verb == "ver":
-            self._say("Xous version: v0.10.2-fake")
+            self._say(f"Xous version: {OLD_VERSION if self.mode == 'oldver' else VERSION}")
         elif verb != "bio" or self.mode == "nobio":
             self._say("Commands: ver, echo, test")
         elif args == "clear":
