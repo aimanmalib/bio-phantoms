@@ -5,7 +5,8 @@ How the errata map is built, step by step, and what each step does not show. Eve
 `docs/DECISIONS.md`.
 
 The chain is: specification → RTL sweep → explanation of every mismatch → wider contexts → bounded formal check
-→ patched upstream tools → board replay kit. Each step uses the published RTL at the commits pinned in
+→ patched upstream tools → board replay kit. Step 8 runs the same chain (specification, RTL sweep, every
+mismatch explained, generated map) on a second block, the event register. Each step uses the published RTL at the commits pinned in
 `config/upstream.toml` (checked by SHA-256 at fetch time). The RTL is never copied into this repository and never
 changed.
 
@@ -138,6 +139,28 @@ Limits: the console drives one core (any free one) and FIFO0 only, so classes th
 expectations assume a 700 MHz fast clock and core 0; the replay records the frequency and core the board reports.
 A board result that differs from the RTL is a finding to report, not an expectation to correct.
 
+## 8. Second block: the event register (`spec/events_spec.py`, `tools/events_sweep.py`, `docs/EVENTS-MAP.md`)
+
+The event register holds 24 bits that the host and the four BIO cores set and clear, and that a core waits on
+through x30. `spec/events_spec.py` states what the BIO chapter of the documentation permits, quoted line by line in
+`config/events.toml` and checked against the fetched RTL file ([ADR 0021](decisions/0021-second-block-event-register.md)). Its two open questions (several
+writers in one cycle, a set and a clear of one bit in one cycle) are policies, so the verdict can tell which one the
+RTL follows.
+
+`tools/events_sweep.py` drives the RTL with a second Verilator driver (`sweep/events_main.cpp`) that shares the
+clock and bus code of the first. Every core runs the same program shape; a calibration run measures when a core
+write and a host write reach the register, and the planner times the writes of a case to arrive in one cycle. The
+verdict uses the cycle each write was seen in, so a case that did not line up is still judged on what happened
+([ADR 0022](decisions/0022-event-register-sweep.md)). 22,100 cases with one to three writers in one cycle and 5,000 cases with writes in two
+cycles: 0 `mismatch_unexplained`, and every case lined up. The 4,440 `dropped_write` cases all follow one rule:
+per cycle one set and one clear count, in the order host, core 0, 1, 2, 3. `tools/events_map.py` writes
+`docs/EVENTS-MAP.md` from the result files; its tables compare each status with each candidate rule rather than
+assume the order.
+
+Limits: two start values and five masks, not every value; the FIFO level flags and DMA sources are not driven; no
+core waits on x30 in this sweep. The board kit does not cover this block: the stock console drives one core and
+cannot time two writers into one cycle.
+
 ## What this does not cover
 
 - Silicon: no board run yet (see the top of this file).
@@ -151,6 +174,6 @@ A board result that differs from the RTL is a finding to report, not an expectat
 
 `make check` runs the fast checks (unit tests, lint, the mirror check, the known-word sweep, the replay subset,
 patch tests, and the checks that generated files are current). `make repro` replays the known cases; `make
-errata-map`, `make contexts`, `make formal-find`, `make crosscheck`, `make upstream-scan` and `make silicon`
+errata-map`, `make events-sweep`, `make events-map`, `make contexts`, `make formal-find`, `make crosscheck`, `make upstream-scan` and `make silicon`
 rebuild the results. Full sweeps take hours on one CPU; `tools/sweep.py run <space> <ctx>` resumes
 an interrupted run from its partial file.

@@ -107,3 +107,8 @@ class = "ok"
 [[sweep.check]]
 id = "000000/2s3/hs800000"
 class = "ok"
+
+# The generated map of the sweep results (tools/events_map.py, `make events-map`).
+[map]
+md = "docs/EVENTS-MAP.md"
+template = "tools/templates/events-map.md"

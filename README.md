@@ -62,6 +62,15 @@ with the patched tools, the same source runs.
 
 <p align="center"><img src="docs/media/demo.gif" width="720" alt="Terminal recording: the official post-link check passes the C demo, and the core never raises its pin"></p>
 
+## Second block: the event register
+
+The same method on a second block: the event register that the host and the four BIO cores set and clear
+(`spec/events_spec.py`, `tools/events_sweep.py`). Over 22,100 cases with up to three writers in one clock cycle
+and 5,000 cases with writes in two cycles, 0 are left unexplained. The documents do not say what happens when two
+writers hit the register in the same cycle; in the RTL only one set and one clear count, in the order host, core 0,
+1, 2, 3, and the rest are lost with no error: 4,440 cases. A bit set and cleared in one cycle keeps its value. Tables
+and examples: `docs/EVENTS-MAP.md`.
+
 ## Run it on a Dabao
 
 No firmware change and no flashing: the kit talks to the stock console over USB serial with its `bio` commands.
@@ -85,7 +94,8 @@ is a finding; please open an issue with the files from `silicon/results/`.
   every instruction word swept, and a patch that makes the official tools catch all of it.
 - **Open.** Apache-2.0. Upstream sources are fetched at pinned commits and checked by hash; every result has a
   `make` target and a row in `docs/MEASURED.md`.
-- **Uses the silicon.** The BIO block only. The board kit uses one core and FIFO0 through the stock console.
+- **Uses the silicon.** Two blocks of the BIO: the register file and the event register. The board kit uses one
+  core and FIFO0 through the stock console.
 
 ## Tests
 
