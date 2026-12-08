@@ -1,0 +1,8 @@
+`verilator_config
+// Optional third source for sweep/sweep_main.cpp, used only by
+// tools/split_check.py (ADR 0023). aggregated_events has two drivers: bits
+// [23:0] from the event_aggregator cell, bits [31:24] from an always_ff.
+// Unsplit, the generated code writes the whole word back from the always_ff's
+// delayed copy and a new [23:0] is lost (as in sweep/events.vlt). The RTL is
+// not modified.
+split_var -module "bio_bdma" -var "aggregated_events"

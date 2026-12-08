@@ -91,8 +91,8 @@ documented = "no"
 
 [mechanism.event_not_released]
 title = "Permitted event wait not released in the model"
-effect = "a read of x30 with mask 1 waits as permitted; the sfr_event_set write does not end it in this RTL model, so the instruction never completes (no write-back)"
-rtl = "sweep driver: event register stays 0 after sfr_event_set (docs/MEASURED.md)"
+effect = "a read of x30 with mask 1 waits as permitted; the sweep driver was built without split_var on aggregated_events, which loses the sfr_event_set write (ADR 0023), so the instruction never completes (no write-back)"
+rtl = "sweep driver build: event register stays 0 after sfr_event_set; with split_var the write lands (docs/MEASURED.md, results/split-check.json)"
 documented = "not applicable (harness)"
 
 [mechanism.control_transfer]

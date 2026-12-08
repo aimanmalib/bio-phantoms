@@ -49,7 +49,7 @@ documentation names two cases (BUG 1, BUG 2). The published RTL has more:
 | A field of 30 the instruction does not read (`lui x11,0xff0`, which C emits for `0x00FF0000`) | no | no rule | the core waits for an event when the event mask is not 0 |
 | A FIFO register read while the core is halted for a quantum or an event | no | no rule | the FIFO is popped on every cycle until it is empty |
 | A FIFO register read by a multi-cycle (`mul` family) or illegal instruction | no | no rule | repeated pops until the FIFO is empty, then a stall for good |
-| An illegal word with a field of 16-19, 20 or 30 | no | no rule | it stalls before the trap, so the trap never comes |
+| An illegal word with a field of 16-19, 20 or 30 | no | no rule | it stalls before the trap, so the trap never comes (field 30: see Limits) |
 | Both register fields name the same FIFO, the instruction reads only rs1 | no | no rule | the value is read but not popped |
 | `fence` with rd not 0 | no | no rule | rd 16-19 pushes that FIFO, rd 20 halts for a quantum |
 
@@ -127,7 +127,9 @@ of 30 on `lui`; 8 of the 9 never write the event mask and the ninth writes 0.
 - The formal result is bounded: depth 25 from reset, one core, no induction. It is not an unbounded proof.
 - Not swept: 32-bit words outside the structured space, other dividers, longer instruction sequences, several
   cores at once. The formal check covers every word, but only to that depth and for three properties.
-- In the model, writing `sfr_event_set` does not release an event wait, so event release is not tested.
+- The first sweep driver, like the bio-sim harness as published, was built in a way that loses every write to the
+  event register (a Verilator build effect, not the RTL; ADR 0023, `make split-check`). With that fixed, 224 of 258
+  sampled illegal words that wait on an event do trap once an event is written. The sweep was not run again.
 - The board kit drives one core and FIFO0 only; classes that need another FIFO or core are RTL only.
 - The RTL is the published RTL at the pinned commits. Whether a given chip matches it is what the board kit checks.
 

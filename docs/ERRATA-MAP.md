@@ -72,7 +72,7 @@ When [19:15] and [24:20] both hold 16+k and the instruction reads only rs1, the 
 
 ### Permitted event wait not released in the model (`event_not_released`)
 
-A read of x30 with mask 1 waits as permitted; the sfr_event_set write does not end it in this RTL model, so the instruction never completes (no write-back). Cases: 7,911. Source: sweep driver: event register stays 0 after sfr_event_set (docs/MEASURED.md). Documented: not applicable (harness).
+A read of x30 with mask 1 waits as permitted; the sweep driver was built without split_var on aggregated_events, which loses the sfr_event_set write (ADR 0023), so the instruction never completes (no write-back). Cases: 7,911. Source: sweep driver build: event register stays 0 after sfr_event_set; with split_var the write lands (docs/MEASURED.md, results/split-check.json). Documented: not applicable (harness).
 
 ### Control transfer leaves the case (`control_transfer`)
 

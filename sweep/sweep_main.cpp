@@ -121,6 +121,7 @@ private:
 
         Counts c;
         uint64_t cycles = 0;
+        armed_ = false;
         int state = run(p_.run_cycles, c, cycles);
         int released = -1;  // not attempted
         if (state == 0) {
@@ -146,7 +147,13 @@ private:
         }
         for (int f = 0; f < FIFOS; ++f) o << "," << c.rd[f];
         for (int f = 0; f < FIFOS; ++f) o << "," << c.wr[f];
+#ifdef SWEEP_SPLIT_EVENTS
+        // tools/split_check.py: aggregated_events is split (sweep/split.vlt), so it
+        // cannot be a public probe; report what the host reads instead (ADR 0023).
+        snprintf(buf, sizeof buf, ",%08x", read(sfr_, SFR_EVENT_STATUS));
+#else
         snprintf(buf, sizeof buf, ",%08x", (uint32_t)PROBE(aggregated_events));
+#endif
         o << "," << c.qhalt << "," << c.evwait << "," << c.stall << "," << c.ramwr << buf;
         return o.str();
     }
@@ -155,6 +162,10 @@ private:
     VerilatedContext* ctx_;
     uint64_t cases_ = 0;
     std::string id_;  // the case being run (trace lines)
+    // The PC left spin_pc since the case started. Kept across the two run()
+    // calls: a core freed by the sfr_event_set write can reach spin_pc during
+    // that APB write, before the second run() starts (ADR 0023).
+    bool armed_ = false;
     std::vector<uint32_t> known_;
     std::set<int> unknown_;  // core memory words the core may have written
 
@@ -172,7 +183,6 @@ private:
     int run(uint64_t n, Counts& c, uint64_t& cycles) {
         const int k = p_.core;
         int settled = 0;
-        bool armed = false;  // the PC left spin_pc since the start
         for (uint64_t i = 0; i < n; ++i) {
             half_step(); half_step(); ++cycles;
             const uint8_t stalled = (PROBE(stall) >> k) & 1;
@@ -187,8 +197,8 @@ private:
             if (PROBE(ram_wr_en)[k]) { ++c.ramwr; unknown_.insert(PROBE(ram_addr)[k] % MEM_WORDS); }
             if ((PROBE(trap) >> k) & 1) return 2;
             const bool at_spin = PROBE(dbg_pc)[k] == p_.spin_pc;
-            armed |= !at_spin;
-            settled = (armed && at_spin) ? settled + 1 : 0;
+            armed_ |= !at_spin;
+            settled = (armed_ && at_spin) ? settled + 1 : 0;
             if (settled >= p_.settle_cycles) return 1;
         }
         return 0;

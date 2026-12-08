@@ -68,8 +68,10 @@ on one class. `tools/explain.py` places such a case only when every observation 
 
 Limits: "explained" means one rule fits all observations, not that the rule is the only possible cause. Words
 in the test-setup rows are not judged: a jump leaves the fixed program, and its effect is attributed to the
-word it lands on. Writing `sfr_event_set` does not release an event wait in the model, so the event-release half
-of the verdict is not tested in simulation.
+word it lands on. The sweep driver was built without `split_var` on `aggregated_events`, which loses the
+`sfr_event_set` write, so the event-release half of the verdict is not tested in the published results.
+`make split-check` (ADR 0023) runs a sample again with the split build: permitted waits are released and stay
+`ok`, and most illegal words that waited on an event then trap.
 
 ## 4. Wider contexts and H4 (`tools/contexts.py`, `docs/CONTEXTS.md`)
 

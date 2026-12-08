@@ -1,0 +1,38 @@
+# Settings for tools/split_check.py (`make split-check`, ADR 0023): does a set of
+# the BIO event register reach SFR_EVENT_STATUS in a Verilator model built
+# without `split_var` on aggregated_events? Nothing here goes into the RTL.
+
+# Scratch directory (ignored by git) and the tracked result.
+work_dir = "build/split-check"
+result = "results/split-check.json"
+
+# Part 1: the bio-sim harness as published in the pinned image
+# (config/upstream.toml), run unchanged, then rebuilt by its own Makefile with
+# one extra Verilator file (sweep/split.vlt) and run again with the same script.
+[biosim]
+# Host writes: sfr_event_set, then sfr_event_clr (bits [23:0]).
+host_set = 0x00ff00
+host_clr = 0x000f00
+# fclk cycles run after each host write before sfr_event_status is read.
+host_cycles = 200
+# Core 0 then runs `addi x28,x0,core_set ; addi x16,x0,core_push ; j .`:
+# x28 sets event bits, x16 pushes to FIFO0 so the host can see the core ran.
+core_set = 0x010
+core_push = 0x055
+core_cycles = 2000
+build_timeout_s = 1800
+run_timeout_s = 300
+
+# Part 2: the first sweep driver (sweep/sweep_main.cpp) rebuilt with
+# sweep/split.vlt (and without the aggregated_events probe, which would stop
+# the split) and run again on cases from results/sweep-*.csv.gz.
+[sweep]
+# Cases where the driver wrote sfr_event_set (released != -1), per sweep file.
+# A file with more such cases than `sample_max` is sampled at a fixed step.
+rerun = [["a", "m0q255"], ["a", "m0q256"], ["a", "m1q255"], ["a", "m1q256"], ["b", "m1q255"]]
+sample_max = 1500
+# Every case of these files, as a control (no event release is ever attempted).
+control = [["c", "m1q255"]]
+# Columns the host reads over APB; they decide the verdict (tools/sweep.py).
+host_columns = ["cycles", "done", "released", "trap", "pc", "lvl0", "lvl1", "lvl2", "lvl3",
+                "fifo0", "fifo1", "fifo2", "fifo3"]
