@@ -1,0 +1,32 @@
+# Changelog
+
+All notable changes to this repository. The format follows
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow
+[Semantic Versioning](https://semver.org/). Each entry points to the decision record that
+explains it (`docs/decisions/`).
+
+## [Unreleased]
+
+### Added
+
+- Community files: contributing guide, code of conduct, security policy, this changelog, issue
+  and pull request templates, and a link preview card (`make social`).
+- The BIO event register as a second block: specification (ADR 0021), RTL sweep (ADR 0022),
+  map in `docs/EVENTS-MAP.md`, and a measurement of the Verilator `split_var` effect on event
+  register writes (ADR 0023).
+- A Xous app that runs the cases on every BIO core and FIFO, and its board image build for the
+  Dabao (ADR 0019, ADR 0020), with a capture script for the serial console.
+- Board kit read-me files and a test-board guide.
+- Data-drawn README figures (`make figures`) and the header mark (`make logo`, ADR 0018).
+- A history scan of every commit before the repository is public (ADR 0017).
+
+### Earlier work (2026-11-13 to 2026-11-16)
+
+- Scope, specification and its SystemVerilog mirror (ADR 0001 to ADR 0003).
+- The sweep driver and verdicts, contexts for the 32-bit space, and the explanation of every
+  mismatch (ADR 0004 to ADR 0006).
+- Patches to the upstream errata tools and the scan of upstream programs (ADR 0007, ADR 0010).
+- Bounded formal check and its two-way check against the sweep map (ADR 0008, ADR 0009).
+- Board test programs, their RTL expectations and the board replay script (ADR 0011, ADR 0012).
+- Wider contexts for the hit words, sweep retention, the demo video and the submission text
+  (ADR 0013 to ADR 0016).
