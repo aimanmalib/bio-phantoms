@@ -5,7 +5,7 @@ What each folder holds. How the results are produced: `docs/METHOD.md`.
 | Path | Contents |
 |---|---|
 | `config/` | pinned upstream commits and hashes, tool settings |
-| `spec/` | executable specification: instruction decoding and the side effects the BIO register table permits (`bio_spec.py`); core parameters read from the RTL (`make params`) |
+| `spec/` | executable specification: instruction decoding and the side effects the BIO register table permits (`bio_spec.py`); core parameters read from the RTL (`make params`); the event register of the second block (`events_spec.py`, ADR 0021) |
 | `formal/` | SystemVerilog mirror of the specification (`bio_spec.sv`, with a package generated from `spec/`), compared with the Python version on random words (`make spec-sv`); the bounded formal check of the core (`make formal-find`, `make crosscheck`, see `formal/README.md`) |
 | `sweep/` | batch driver that runs many instruction words through the RTL in one Verilator process, with read-only probes chosen by `sweep.vlt` (`tools/sweep.py`, `make sweep-check`) |
 | `results/` | finished sweep files (`sweep-<space>-<context>.csv.gz`) and `classes.json`, which `make errata-map` builds with `tools/explain.py` and renders as `docs/ERRATA-MAP.md` |

@@ -1,0 +1,50 @@
+# Second block: the BIO event register (event aggregator).
+# spec/events_spec.py is the executable specification; tests/test_events_spec.py
+# checks it against the quotes below (documentation) and the RTL anchors below.
+# Both files come from `make fetch`; the tests skip those checks when absent.
+
+# Documentation page the specification is written from.
+doc = "build/upstream/baochip_1x/docs/src/ch02-00-bio-overview.md"
+# RTL file of the block, and its key in config/upstream.toml [rtl_sha256].
+rtl = "build/upstream/bio_sim/rtl/bio_bdma.sv"
+rtl_key = "rtl/bio_bdma.sv"
+
+# Each sentence the specification relies on, quoted from `doc`.
+doc_quotes = [
+  "Bits [31:24] are hard-wired to FIFO",
+  "level flags, configured by the host; writes to bits [31:24] are ignored.",
+  "`1` will set the corresponding event bit. Only [23:0] are wired up.",
+  "`1` will clear the corresponding event bit Only [23:0] are wired up.",
+  "halt until ((x27 & events) != 0), and return unmasked `events` value",
+  "can set these to trigger an event condition in any other core. Writing a `1` into",
+  "a bit position here clears a bit in the event register.",
+  "- FIFO1 - event slots 2 & 3",
+  "the second bit in the `FIFO_EVENT_GT_MASK field`.",
+  "| [7:0] | FIFO_EVENT_LT_MASK |",
+  "| [15:8] | FIFO_EVENT_EQ_MASK |",
+  "| [23:16] | FIFO_EVENT_GT_MASK |",
+  "There are up to 192 event sources in Baochip-1x. These registers map these to one of the 24 event bits.",
+  "The 192 sources are masked with a control register, and then muxed 8:1 down to each event bit.",
+  "If the event goes high, it will set the event bit. The event bit setting is only level sensitive:",
+  "register maps to the lower-numbered 32-bit word of the event map.",
+  "trigger PIOIRQ0 when the event bit is set.",
+]
+
+# RTL lines the sweep harness (W4) drives or observes; the tests check that
+# each one is present in `rtl`, so a moved upstream fails here first.
+rtl_anchors = [
+  "assign muxed_events[2][c] = |gated_dmareq[(c+1)*8-1:c*8];",
+  "assign gated_dmareq[e*32 + g] = dmareq[e*32 + g] & cr_evmap[EVC_REGS - 1 - e][g];",
+  "aggregated_events[i + 24] <= host_fifo_event_eq_mask[i] && level_eq_result[i]",
+  "event_set = wdata[23:0];",
+  ") event_set_aggregator (",
+  ") event_clr_aggregator (",
+  ".q(aggregated_events[23:0])",
+]
+
+# Sweep space for W4: writers, masks and steps per case.
+[sweep]
+sources = ["host", "core0", "core1", "core2", "core3"]
+masks = [0x000001, 0x000002, 0x000003, 0x800000, 0xFFFFFF]
+max_writes_per_step = 3
+steps_per_case = 2
