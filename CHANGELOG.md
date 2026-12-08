@@ -9,6 +9,8 @@ explains it (`docs/decisions/`).
 
 ### Added
 
+- A script for the 10-minute live demo (`docs/LIVE-DEMO.md`) and `make live-demo`, which runs its
+  terminal steps with their times and fails when a step fails or the run is over its time budget.
 - A narrated video, `video/demo.mp4` (143.1 s), whose numbers, data and timing come from the repository and are
   checked by `make test`; the README links it (ADR 0026)
 - A plain-words write-up for readers who do not work on chips, with the two README figures

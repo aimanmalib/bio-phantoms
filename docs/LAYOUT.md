@@ -18,6 +18,7 @@ What each folder holds. How the results are produced: `docs/METHOD.md`.
 | `video/` | the narrated video `demo.mp4` (143.1 s), built from the narration `skrip.json`, the template `index.tmpl`, the fonts in `assets/` and the film values `filem.json`, which `tools/video_film.py` writes from `config/video_film.toml` and repository files (`make video-film`, ADR 0026) |
 | `docs/decisions/` | design decisions |
 | `docs/submission/` | the text for the submission form (`SUBMISSION.md`) |
+| `docs/LIVE-DEMO.md` | the script for the 10-minute live demo; its terminal part is `make live-demo` (`tools/live_demo.py`, `config/live_demo.toml`) |
 | `docs/WRITEUP.md` | the project in plain words for readers who do not work on chips, with the two README figures |
 | `docs/METHOD.md` | how each result is produced, and what it does not show |
 | `docs/MEASURED.md` | every measured number, with the command that produced it |

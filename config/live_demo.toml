@@ -1,0 +1,61 @@
+# Settings for tools/live_demo.py (`make live-demo`): the terminal part of the 10-minute live demo.
+# The talk around it is docs/LIVE-DEMO.md; every step id below has a section there.
+# Run `make fetch` and one `make live-demo` beforehand: that pulls the images, so the live run needs no network.
+
+# Whole run, in seconds of wall time. Over budget = exit 1 (the talk has no room for it).
+budget_s = 180
+# Rehearsal log: one line per step with its time, and the total (not tracked).
+log = "build/live-demo/rehearsal.log"
+# Wait for Enter between steps with --pause (the presenter talks while the screen holds).
+pause_prompt = "-- Enter for the next step --"
+
+# Text waveform of the `wave` step.
+[wave]
+results = "demo/stuck/RESULTS.md"
+# Builds in the order drawn, and the cycles shown across the line.
+builds = ["control", "patched", "stuck"]
+cycles = 160
+width = 48
+low = "_"
+high = "#"
+
+# Each step: id, title, and one of
+#   run     = a command (list of words), its exit code must be 0
+#   show    = "excerpt" (lines of `file` that match `match`, at most `lines`), "wave", or "board" (the
+#             `section` of `file`, then the board result files in `results`, or a line that there are none)
+[[step]]
+id = "problem"
+title = "One line of C that passes the official check"
+show = "excerpt"
+file = "demo/stuck/main.c"
+match = "LED_PINS"
+lines = 6
+
+[[step]]
+id = "build"
+title = "Build it three ways with the upstream tools and run them in the RTL"
+run = ["make", "-s", "demo"]
+
+[[step]]
+id = "wave"
+title = "The pin each build drives"
+show = "wave"
+
+[[step]]
+id = "repro"
+title = "Every known case, replayed in the pinned simulator"
+run = ["make", "-s", "repro"]
+
+[[step]]
+id = "board"
+title = "The board kit"
+show = "board"
+file = "silicon/README_BOARD.txt"
+section = "Steps"
+lines = 12
+results = "silicon/results"
+
+[[step]]
+id = "events"
+title = "Second block: the event register"
+run = ["make", "-s", "events-check"]

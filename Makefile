@@ -5,6 +5,9 @@
 #   make repro-quick  the quick subset of those cases (part of `make check`)
 #   make demo         build demo/stuck/main.c with the unchanged upstream toolchain,
 #                     simulate it and rewrite demo/stuck/RESULTS.md (needs make fetch)
+#   make live-demo    the terminal part of the 10-minute live demo (docs/LIVE-DEMO.md): the demo,
+#                     its pins as text, make repro, the board kit, make events-check, with step
+#                     times; exit 1 over the budget in config/live_demo.toml (needs make fetch)
 #   make issue-draft  fill the upstream issue draft (build/issue-draft.md) from the
 #                     replay cases, the demo results and the fetched sources (needs make fetch)
 #   make social       redraw docs/media/social.png, the link preview card, from config/social.toml
@@ -93,7 +96,7 @@ PYTHON      ?= python3
 IMAGE_BUILD ?= docker build
 BUILD_DIR   ?= build
 
-.PHONY: check test lint repro repro-quick sweep-check sweep-tidy errata-map errata-map-check upstream-test check-against-sweep check-against-sweep-check upstream-scan upstream-scan-check silicon silicon-check contexts contexts-check spec-sv spec-sv-gen formal-find crosscheck demo issue-draft params fetch video-record video gif upstream-head history-scan logo logo-check social social-check figures figures-check video-film kit xous-plan xous-plan-check xous-test events-sweep events-check events-map events-map-check split-check
+.PHONY: check test lint repro repro-quick sweep-check sweep-tidy errata-map errata-map-check upstream-test check-against-sweep check-against-sweep-check upstream-scan upstream-scan-check silicon silicon-check contexts contexts-check spec-sv spec-sv-gen formal-find crosscheck demo issue-draft params fetch video-record video gif upstream-head history-scan logo logo-check social social-check figures figures-check video-film kit xous-plan xous-plan-check xous-test events-sweep events-check events-map events-map-check split-check live-demo
 
 check: test lint spec-sv sweep-check repro-quick upstream-test check-against-sweep-check silicon-check contexts-check logo-check social-check figures-check xous-plan-check events-check events-map-check hackathon-scan-check
 
@@ -228,6 +231,9 @@ gif:
 
 demo:
 	IMAGE_BUILD='$(IMAGE_BUILD)' $(PYTHON) tools/demo_stuck.py
+
+live-demo:
+	IMAGE_BUILD='$(IMAGE_BUILD)' $(PYTHON) tools/live_demo.py $(if $(PAUSE),--pause)
 
 issue-draft:
 	$(PYTHON) tools/issue_draft.py
