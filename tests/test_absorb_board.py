@@ -12,6 +12,11 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent
 FIXTURES = REPO / "tests" / "fixtures" / "board"
+# A Xous app result (cut down from a host build of silicon/xous/ and given the
+# fields the board image writes: no wall clock, firmware from xous-core) and a
+# header pin demo file, as silicon/xous/capture.py and silicon/pin_demo.py name them.
+BOARD_XOUS = REPO / "tests" / "fixtures" / "board-xous"
+XOUS_FILE, PINS_FILE = "20261210T101500Z-xous.json", "20261210T102000Z-dabao-pins.json"
 sys.path.insert(0, str(REPO / "tools"))
 import absorb_board as ab  # noqa: E402
 
@@ -105,6 +110,96 @@ class Absorb(unittest.TestCase):
         self.assertIn(ab.HEADING, measured.read_text())
         with self.assertRaises(SystemExit), contextlib.redirect_stderr(io.StringIO()):
             ab.main(["--results", str(self.dir), "--board", "volunteer"])
+
+
+
+class XousAndPins(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.dir = Path(self.tmp.name)
+        for n in (XOUS_FILE, PINS_FILE):
+            shutil.copy(BOARD_XOUS / n, self.dir / n)
+        shutil.copy(FIXTURES / "run-match.json", self.dir / "run-match.json")
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def absorb(self, board="own", credit=None):
+        runs, bad = ab.load(self.dir, SCHEMA)
+        self.assertEqual(bad, {})
+        return runs, ab.absorb(runs, board, credit, ab.load_pins(self.dir))
+
+    def test_xous_file_follows_the_board_schema_and_is_told_apart(self):
+        runs, _ = ab.load(self.dir, SCHEMA)
+        kinds = {r["file"]: ab.is_xous(r) for r in runs}
+        self.assertEqual(kinds, {"run-match.json": False, XOUS_FILE: True})
+
+    def test_date_comes_from_the_file_name_when_the_board_has_no_clock(self):
+        runs, out = self.absorb()
+        xous = next(r for r in runs if ab.is_xous(r))
+        self.assertEqual(xous["started"], "board clock not set")
+        self.assertEqual(xous["when"], "2026-12-10T10:15:00Z")
+        line = next(r for r in out["rows"] if XOUS_FILE in r)
+        self.assertTrue(line.startswith("| 2026-12-10 | "), line)
+        self.assertIn("(board clock)", line)
+
+    def test_xous_wording_never_says_stock(self):
+        _, out = self.absorb()
+        line = next(r for r in out["rows"] if XOUS_FILE in r)
+        self.assertIn("as a test board", line)
+        self.assertIn("event register: 2 merged, 1 one-writer, 1 outside (of 4 event readings)", line)
+        self.assertNotIn("stock", line + out["readme_xous"])
+        self.assertEqual(out["readme_xous"],
+                         "Run on a Dabao test board running the Xous app: 2 of 3 readings match the RTL; "
+                         "event register: 2 merged, 1 one-writer, 1 outside (of 4 event readings).")
+        # The stock replay keeps its own sentence.
+        self.assertEqual(out["readme"], "Replayed on a stock Dabao: 4 of 4 readings match the RTL.")
+
+    def test_events_outside_the_specification_are_listed(self):
+        _, out = self.absorb()
+        self.assertEqual(out["events"]["summary"], "2 merged, 1 one-writer, 1 outside (of 4 event readings)")
+        self.assertEqual(len(out["events"]["outside"]), 1)
+        self.assertIn("status 0x00000000", out["events"]["outside"][0])
+
+    def test_pin_demo_rows_and_summary(self):
+        _, out = self.absorb("volunteer", "A. Volunteer")
+        self.assertEqual(out["pins"], "2 of 2 pins seen as the RTL predicts")
+        line = next(r for r in out["rows"] if PINS_FILE in r)
+        self.assertIn("stuck PC0 (pin 14): RTL low, seen low", line)
+        self.assertIn("patched PC0 (pin 14): RTL high, seen not answered", line)
+        self.assertIn("a volunteer's Dabao (run by A. Volunteer)", line)
+        self.assertIn("test board running the Xous app (credited: A. Volunteer)", out["readme_xous"])
+
+    def test_xous_or_pins_alone_count_as_a_board_run(self):
+        (self.dir / "run-match.json").unlink()
+        (self.dir / PINS_FILE).unlink()
+        _, out = self.absorb()
+        self.assertEqual(out["tested_on"], "Both")
+        self.assertIsNone(out["readme"])
+        (self.dir / XOUS_FILE).unlink()
+        shutil.copy(BOARD_XOUS / PINS_FILE, self.dir / PINS_FILE)
+        _, out = self.absorb()
+        self.assertEqual(out["tested_on"], "Both")
+        self.assertIsNone(out["events"])
+        # A pin run nobody answered is a row, not a board result.
+        doc = json.loads((self.dir / PINS_FILE).read_text())
+        for r in doc["results"]:
+            r["observed"] = None
+        (self.dir / PINS_FILE).write_text(json.dumps(doc))
+        _, out = self.absorb()
+        self.assertEqual(out["tested_on"], "BIO simulator only")
+        self.assertEqual(len(out["rows"]), 1)
+
+    def test_cli_writes_pin_rows_too(self):
+        import contextlib
+        import io
+        measured = self.dir / "M.md"
+        measured.write_text("# M\n")
+        with contextlib.redirect_stdout(io.StringIO()) as buf:
+            rc = ab.main(["--results", str(self.dir), "--measured", str(measured), "--board", "own", "--write"])
+        self.assertEqual(rc, 0)
+        self.assertIsNotNone(json.loads(buf.getvalue())["readme_xous"])
+        self.assertEqual(measured.read_text().count("silicon/results/"), 3)
 
 
 if __name__ == "__main__":

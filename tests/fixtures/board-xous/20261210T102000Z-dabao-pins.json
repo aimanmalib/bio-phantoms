@@ -1,0 +1,73 @@
+{
+  "started": "2026-12-10T10:20:00Z",
+  "demo_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+  "host": "Linux x86_64, Python 3.12.3",
+  "port": "/dev/ttyACM0",
+  "firmware": "v0.10.2",
+  "status": "finished",
+  "cleared": true,
+  "finished": "2026-12-10T10:21:30Z",
+  "exit": 0,
+  "schema": "bio-phantoms.pin-demo.v1",
+  "results": [
+    {
+      "build": "stuck",
+      "probe": {
+        "gpio": 16,
+        "name": "PC0",
+        "header_pin": 14,
+        "ground_pin": 13
+      },
+      "claim": [
+        16,
+        17,
+        18,
+        19,
+        23
+      ],
+      "expected": "low",
+      "observed": "low",
+      "quantum_hz": 799999,
+      "agrees": true
+    },
+    {
+      "build": "control",
+      "probe": {
+        "gpio": 23,
+        "name": "PC7",
+        "header_pin": 9,
+        "ground_pin": 8
+      },
+      "claim": [
+        23
+      ],
+      "expected": "high",
+      "observed": "high",
+      "quantum_hz": 799999,
+      "agrees": true
+    },
+    {
+      "build": "patched",
+      "probe": {
+        "gpio": 16,
+        "name": "PC0",
+        "header_pin": 14,
+        "ground_pin": 13
+      },
+      "claim": [
+        16,
+        17,
+        18,
+        19,
+        23
+      ],
+      "expected": "high",
+      "observed": null,
+      "quantum_hz": 799999
+    }
+  ],
+  "transcript": [
+    "> bio clear",
+    "CLEAR"
+  ]
+}

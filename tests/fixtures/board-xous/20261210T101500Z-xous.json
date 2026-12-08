@@ -1,0 +1,206 @@
+{
+  "schema": "bio-phantoms.board-result.v1",
+  "started": "board clock not set",
+  "finished": "41873 ms after start",
+  "status": "finished",
+  "exit": 1,
+  "score": "2 of 3 readings match the RTL",
+  "port": null,
+  "firmware": "xous-core 0123456789ab (BIO version 0x10001)",
+  "min_firmware": "v0.10.2",
+  "host": "dabao (bio-phantoms-board, Xous process)",
+  "expected_sha256": "18cc0decbf7792568f42e5461c202088b2c6537d7be9cc2d0b8393c2ec41e3bc",
+  "rtl_sha256": {
+    "rtl/bio_bdma.sv": "40c0e91f5d55050c6f029da52b155959560bb1b4268b9bd7f7a63bb85b8d2ecd",
+    "rtl/picorv32.v": "e6429e05c7e4e0914d6c577d38c67cdc04b393f5bc6fddb535ab651234f80b6a"
+  },
+  "app": {
+    "plan_sha256": "f1082a83b4038e724ab2c3ffa587201e4d47668d4faff584a8deb6bddaeb15d5",
+    "seed": "0x0000000000000001",
+    "seed_source": "fixed",
+    "digest_engine": "software",
+    "transcript_sha256": "0f680247877c5ad42f659bd6fc333cbb7fe9ec4107580b17f847f0ce9c0bdcf4",
+    "cores": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "fifos": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "skipped_clauses": [
+      "event_f1_op0f_l",
+      "event_f1_op17_l",
+      "event_f2_op0f_l",
+      "fifo_f1_op0f_l",
+      "fifo_f1_op17_l",
+      "fifo_f2_op0f_l",
+      "quantum_f1_op0f_l",
+      "quantum_f1_op17_l",
+      "quantum_f1_op6f_l",
+      "quantum_f2_c14_l",
+      "quantum_f2_op03_l",
+      "quantum_f2_op0f_l",
+      "quantum_f2_op13_l",
+      "quantum_f2_op17_l",
+      "quantum_f2_op67_l",
+      "quantum_f2_op6f_l",
+      "quantum_rd_op0f_l"
+    ],
+    "events_summary": "2 merged, 1 one-writer, 1 outside (of 4 event readings)",
+    "events": [
+      {
+        "test": "ev-set-distinct",
+        "clock": "odd",
+        "repeat": 0,
+        "start": "0x00000000",
+        "status": "0x0000000f",
+        "verdict": "merged",
+        "elapsed_ms": 2
+      },
+      {
+        "test": "ev-set-distinct",
+        "clock": "odd",
+        "repeat": 1,
+        "start": "0x00000000",
+        "status": "0x0000000f",
+        "verdict": "merged",
+        "elapsed_ms": 2
+      },
+      {
+        "test": "ev-set-distinct",
+        "clock": "odd",
+        "repeat": 2,
+        "start": "0x00000000",
+        "status": "0x00000001",
+        "verdict": "one-writer",
+        "elapsed_ms": 2
+      },
+      {
+        "test": "ev-set-distinct",
+        "clock": "odd",
+        "repeat": 3,
+        "start": "0x00000000",
+        "status": "0x00000000",
+        "verdict": "outside",
+        "elapsed_ms": 2
+      }
+    ]
+  },
+  "results": [
+    {
+      "test": "t0-control",
+      "clock": "odd",
+      "target_hz": 2745098,
+      "expected": [
+        [
+          "0x00000001",
+          "0x00000002"
+        ]
+      ],
+      "observed": [
+        [
+          "0x00000001",
+          "0x00000002"
+        ]
+      ],
+      "reads": [
+        2
+      ],
+      "rx_ms": [
+        0,
+        1
+      ],
+      "quantum_hz": 2745098,
+      "core": 0,
+      "fifo": 0,
+      "word": null,
+      "program": [
+        "0x00100813",
+        "0x00008337",
+        "0x00200813",
+        "0x0000006f"
+      ],
+      "verdict": "match",
+      "elapsed_ms": 20
+    },
+    {
+      "test": "t0c-control",
+      "clock": "odd",
+      "target_hz": 2745098,
+      "expected": [
+        [
+          "0x00000001",
+          "0x00000002"
+        ]
+      ],
+      "observed": [
+        [
+          "0x00000001",
+          "0x00000002"
+        ]
+      ],
+      "reads": [
+        2
+      ],
+      "rx_ms": [
+        0,
+        1
+      ],
+      "quantum_hz": 2745098,
+      "core": 0,
+      "fifo": 0,
+      "word": null,
+      "program": [
+        "0x00100813",
+        "0x0001044e",
+        "0x00200813",
+        "0x0000006f"
+      ],
+      "verdict": "match",
+      "elapsed_ms": 20
+    },
+    {
+      "test": "t1-bug2",
+      "clock": "odd",
+      "target_hz": 2745098,
+      "expected": [
+        [
+          "0x00000001",
+          "0x00000002"
+        ]
+      ],
+      "observed": [
+        []
+      ],
+      "reads": [
+        2
+      ],
+      "rx_ms": [
+        0,
+        1
+      ],
+      "quantum_hz": 2745098,
+      "core": 0,
+      "fifo": 0,
+      "word": null,
+      "program": [
+        "0x00100813",
+        "0x01400337",
+        "0x00200813",
+        "0x0000006f"
+      ],
+      "verdict": "differs",
+      "elapsed_ms": 20
+    }
+  ],
+  "transcript": [
+    "seed 0x0000000000000001 (fixed)",
+    "core=0 fifo=0 clock=odd t0-control program=0x100813,0x8337,0x200813,0x6f rtl=0x1,0x2 chip=0x1,0x2 match 20ms",
+    "core=0 fifo=0 clock=odd t0c-control program=0x100813,0x1044e,0x200813,0x6f rtl=0x1,0x2 chip=0x1,0x2 match 20ms"
+  ]
+}

@@ -9,6 +9,8 @@ explains it (`docs/decisions/`).
 
 ### Added
 
+- `tools/absorb_board.py` also reads the Xous app's result files (dated from the capture time, worded as a
+  test board, with the event register summary) and the header pin demo's files.
 - Event register cases in the Xous app for a test board: the four cores write the event register in the same
   cycles and the app reads what is left, judged against the values the specification permits (ADR 0027).
 - The C demo in the board kit: `silicon/pin_demo.py` loads its three builds through the stock console and names the
