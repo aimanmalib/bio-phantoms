@@ -38,4 +38,8 @@ Reading the result
 Exit status: 0 all match, 1 finished with a difference, 2 no board or the
 port went away, 3 firmware too old, 130 stopped with Ctrl-C.
 
+Second board for tests only (optional): xous/FLASH.md puts a developer image
+with an app that runs the tests on all four BIO cores and FIFOs. It erases
+the chip's factory secrets; read the warning there first.
+
 Licence: Apache-2.0. The upload chunk format follows baochip bio-loader.

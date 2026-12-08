@@ -15,3 +15,4 @@ KIT ULANGAN PAPAN DABAO (bio-phantoms) - baca dahulu (2 minit)
    Video: ikut RAKAM-VIDEO.txt.
 7. "differs" dalam jadual bukan kerosakan - itu dapatan yang mahu kita lihat. Kirim fail itu seperti biasa,
    jangan ubah expected.json.
+8. Papan KEDUA untuk ujian sahaja (pilihan): baca PASANG-PAPAN-UJIAN.txt. Jangan guna papan utama.
