@@ -173,3 +173,12 @@ to depth 25 from reset, for every instruction stream and every FIFO, event and G
 | Date (UTC) | Command | Result |
 |---|---|---|
 | 2026-12-05 | `make history-scan` | 65 commits, 305 blobs, 270 text blobs scanned over all refs; 0 problems with one commit message accepted by id (`config/history.toml`) |
+
+## Xous app, host build (`make xous-plan`, `silicon/xous/`, ADR 0019)
+
+| Date (UTC) | Command | Result |
+|---|---|---|
+| 2026-12-08 | `time make xous-plan` | `silicon/xous/plan.txt`: 9 board tests on 4 FIFOs (36 cases), 5 of the 22 legal predicate clauses on 4 FIFOs (20 clause entries), 17 clauses skipped with no board test that exercises them; 16 s wall time |
+| 2026-12-08 | `cargo test --offline --locked` in `silicon/xous/` (rustc 1.100.1, on a build machine) | 15 tests pass (7 unit, 8 host-run); host build only, no chip |
+| 2026-12-08 | `bio-phantoms-check --seed 0x2a` (host build, stand-in BIO block) | 608 readings (4 cores, 4 FIFOs, 2 clocks, 9 cases and 5 clauses with 2 words each), all `match` against the plan's own RTL words; the same transcript SHA-256 on the host and on the build machine. This checks the run logic and the result file, not the chip |
+| 2026-12-08 | `python3 -m unittest tests.test_xous_plan` | 10 tests pass: FIFO moves, clause words (200 draws per clause entry stay in their clause only), every legal clause run or skipped, case expectations equal `silicon/expected.json`, and the cargo tests above |

@@ -4,3 +4,4 @@
 config.local.mk
 __pycache__/
 *.pyc
+/silicon/xous/target/

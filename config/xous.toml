@@ -1,0 +1,32 @@
+# Xous self-test app (silicon/xous/). `make xous-plan` (tools/xous_plan.py)
+# writes the app's run plan, silicon/xous/plan.txt, from this file,
+# config/silicon.toml (tests and FIFO triggers), silicon/expected.json (the
+# words the RTL gives in the pinned bio-sim image) and the predicate in
+# results/classes.json. The app reads only the plan file.
+
+plan = "silicon/xous/plan.txt"
+
+# Cores and FIFOs the app runs every case on. The stock console reaches core 0
+# and FIFO0 only; the app reaches all four of each.
+cores = [0, 1, 2, 3]
+fifos = [0, 1, 2, 3]
+
+# Random words drawn from the chip's TRNG for each clause, core, FIFO and clock.
+words_per_clause = 2
+
+# How long the app waits for a FIFO word in each `rx` step (milliseconds).
+rx_timeout_ms = 20
+
+# FIFO level events: FIFO k, trigger slot s sets event bit
+# event_bit_base + 2k + s (bio_bdma.sv, generate block event_levels_hookup).
+event_bit_base = 24
+
+# Register a FIFO field names for FIFO k is fifo_reg_base + k (x16-x19).
+fifo_reg_base = 16
+
+# Free bits of a clause word (bits the app fills from the TRNG) are checked
+# with the specification decoder: every combination while there are at most
+# 2**exhaustive_bits, otherwise `samples` combinations drawn with `seed`.
+exhaustive_bits = 14
+samples = 2048
+seed = 1

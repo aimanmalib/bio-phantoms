@@ -1,0 +1,18 @@
+[package]
+name = "bio-phantoms-check"
+version = "0.1.0"
+edition = "2021"
+license = "Apache-2.0"
+description = "Runs the bio-phantoms board cases on every BIO core and FIFO and checks the words against the RTL"
+publish = false
+
+# No dependencies: the library builds on any host. The chip side (bao1x-hal BIO,
+# TRNG and hash engine) is added inside the pinned xous-core tree; see README.md.
+[dependencies]
+
+[lib]
+path = "src/lib.rs"
+
+[[bin]]
+name = "bio-phantoms-check"
+path = "src/main.rs"

@@ -47,6 +47,10 @@
 #   make kit          build the two board kit zips (English, and with the Malay
 #                     launcher and guides) from the committed silicon/ at HEAD into
 #                     build/kit (tools/kit_zip.py, config/kit.toml)
+#   make xous-plan    write silicon/xous/plan.txt, the Xous self-test app's run plan
+#                     (tools/xous_plan.py, config/xous.toml); make xous-plan-check (in
+#                     make check) fails when stale
+#   make xous-test    cargo test of the app's host build (silicon/xous/; needs cargo)
 #   make video-record  run the commands of each terminal scene of config/video.toml under
 #                     asciinema; rewrites docs/media/casts/ (needs make fetch and the demo
 #                     and formal images; about 6 minutes)
@@ -69,9 +73,9 @@ PYTHON      ?= python3
 IMAGE_BUILD ?= docker build
 BUILD_DIR   ?= build
 
-.PHONY: check test lint repro repro-quick sweep-check sweep-tidy errata-map errata-map-check upstream-test check-against-sweep check-against-sweep-check upstream-scan upstream-scan-check silicon silicon-check contexts contexts-check spec-sv spec-sv-gen formal-find crosscheck demo issue-draft params fetch video-record video gif upstream-head history-scan logo logo-check figures figures-check kit
+.PHONY: check test lint repro repro-quick sweep-check sweep-tidy errata-map errata-map-check upstream-test check-against-sweep check-against-sweep-check upstream-scan upstream-scan-check silicon silicon-check contexts contexts-check spec-sv spec-sv-gen formal-find crosscheck demo issue-draft params fetch video-record video gif upstream-head history-scan logo logo-check figures figures-check kit xous-plan xous-plan-check xous-test
 
-check: test lint spec-sv sweep-check repro-quick upstream-test check-against-sweep-check silicon-check contexts-check logo-check figures-check
+check: test lint spec-sv sweep-check repro-quick upstream-test check-against-sweep-check silicon-check contexts-check logo-check figures-check xous-plan-check
 
 test:
 	$(PYTHON) -m unittest discover -s tests -q
@@ -93,6 +97,15 @@ figures:
 
 figures-check:
 	$(PYTHON) tools/figures.py --check
+
+xous-plan:
+	$(PYTHON) tools/xous_plan.py
+
+xous-plan-check:
+	$(PYTHON) tools/xous_plan.py --check
+
+xous-test:
+	cd silicon/xous && cargo test --offline --locked
 
 repro:
 	$(PYTHON) tools/repro.py

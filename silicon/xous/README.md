@@ -1,0 +1,57 @@
+# bio-phantoms-check: the board cases on every BIO core and FIFO
+
+The stock Dabao console reaches BIO core 0 and FIFO0 only, so the replay kit (`silicon/replay.py`) runs each
+board test there. This crate runs the same tests, and random words of the same kinds, on all four cores and all
+four FIFOs, and writes a result file in the replay kit's schema (`silicon/result.schema.json`).
+
+Status: host build only. The crate has no dependencies and builds and tests on any host. The chip side (the
+BIO block through bao1x-hal, the TRNG for the seed, the hash engine for the transcript digest, the app as its
+own Xous process) is added inside the xous-core tree pinned in `config/upstream.toml` and has not been built yet.
+There are no chip results from this app.
+
+## What it runs
+
+`plan.txt` is written by `tools/xous_plan.py` (`make xous-plan`, settings in `config/xous.toml`); the app reads
+nothing else. `make xous-plan-check` (part of `make check`) fails when it is stale.
+
+- `case`: a board test from `config/silicon.toml`, moved to FIFO k. The marker pushes write x16+k, the event
+  mask names FIFO k's level event (event bit 24 + 2k + slot, from `bio_bdma.sv`), and a FIFO field the word
+  does not read names x16+k. The expected words are the ones the RTL gives for FIFO0 in `silicon/expected.json`;
+  using them for the other FIFOs assumes the four FIFOs behave alike, which a run on the chip checks.
+- `clause`: a phantom clause of the error map (`results/classes.json`, `formal_predicate`) that one of the cases
+  exercises. The app draws words from the clause's fixed and free bits and runs each in that case's program. A
+  bit is free only if every word it can give keeps the clause's kind, keeps the phantom field as its only
+  phantom field, and has no effect the specification (`spec/bio_spec.py`) permits; the generator checks every
+  combination up to 2^14 and a fixed sample above that.
+- `skip`: clauses no board test exercises yet, so there are no simulated words to compare with.
+
+Each case and clause word runs on every core, FIFO and clock of the plan. A reading is `match` when the FIFO
+words equal the RTL's, `differs` when they do not, and `other-clock` when the chip reports a quantum frequency
+other than the plan's.
+
+## Seed and transcript
+
+The run takes one 64-bit seed (on the chip: from the TRNG) and draws every clause word from SplitMix64 on that
+seed, so a host can draw the same words again with `--seed`. Each reading is one transcript line; the result
+file has the SHA-256 of the transcript and names the engine that computed it.
+
+## Host build
+
+    cd silicon/xous
+    cargo test --offline --locked
+    cargo run --offline -- --seed 0x2a --out run.json
+
+The host build answers every program with the plan's own RTL words (`src/fake.rs`): it tests the run logic,
+the clause words and the result file, not the chip.
+
+## Layout
+
+| File | What it holds |
+|---|---|
+| `src/plan.rs` | reader for `plan.txt` |
+| `src/run.rs` | the `Bio` trait (what the app needs from the BIO block) and the run |
+| `src/rng.rs` | the `Entropy` trait (seed source) and SplitMix64 |
+| `src/sha256.rs` | the `Digest` trait and a software SHA-256 |
+| `src/json.rs` | the result file |
+| `src/fake.rs` | the host stand-in for the BIO block |
+| `src/main.rs` | the host command |
