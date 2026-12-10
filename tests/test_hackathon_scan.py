@@ -96,6 +96,26 @@ class Reading(unittest.TestCase):
         self.assertEqual(hs.unsupported_reason(by_file["src/broken.rs"]), by_file["src/broken.rs"]["unsupported"][0])
         self.assertEqual(by_file["mid.s"]["unsupported"], [CFG["intermediate_reason"]])
 
+    def test_repo_asm_globs_override_default(self):
+        with tempfile.TemporaryDirectory() as d:
+            base = Path(d)
+            (base / "crt0.S").write_text("addi sp, sp, -16\n")
+            (base / "a.rs").write_text('bio_code!(f, S, E, "li x1, 1");\n')
+            progs, _c = hs.collect_repo(base, {"name": "t", "asm": []}, CFG, MACROS, 4)
+            default, _c = hs.collect_repo(base, {"name": "t"}, CFG, MACROS, 4)
+        self.assertEqual([p["file"] for p in progs], ["a.rs"])
+        self.assertEqual(sorted(p["file"] for p in default), ["a.rs", "crt0.S"])
+
+    def test_repo_directives_lead_every_program(self):
+        with tempfile.TemporaryDirectory() as d:
+            base = Path(d)
+            (base / "a.s").write_text("li x1, 1\n")
+            (base / "b.rs").write_text('bio_code!(f, S, E, "li x1, 1");\n')
+            progs, _c = hs.collect_repo(base, {"name": "t", "directives": [".option norvc"]}, CFG, MACROS, 4)
+        for p in progs:
+            self.assertEqual([(i.line, i.text) for i in p["items"]], [(0, ".option norvc"), (1, "li x1, 1")])
+        self.assertTrue(any(r.get("directives") for r in CFG["repos"]))
+
     def test_effect_keys(self):
         self.assertEqual(hs.effect_keys(["phantom-rs1-event", "BUG2 phantom-rs2", "fence-writes-rd",
                                          "phantom-rs2-fifo", "phantom-rs1-event"]), ["event", "BUG2", "fence", "fifo"])

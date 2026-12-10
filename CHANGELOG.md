@@ -9,6 +9,8 @@ explains it (`docs/decisions/`).
 
 ### Added
 
+- Six more public entries in the hackathon scan, and a per-repository `directives` setting for programs a
+  repository assembles with other options (bao-ecu loads only 32-bit words; ADR 0025).
 - `tools/absorb_board.py` also reads the Xous app's result files (dated from the capture time, worded as a
   test board, with the event register summary) and the header pin demo's files.
 - Event register cases in the Xous app for a test board: the four cores write the event register in the same

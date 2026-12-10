@@ -17,7 +17,8 @@ work_dir = "build/hackathon-scan-asm"
 
 # Per repository: `rust` globs (bio_code! programs), `asm` globs (assembly
 # files, one program each), `c` globs (C sources, listed only), `skip` path
-# prefixes inside the repository.
+# prefixes inside the repository, `directives` put before each program (when
+# the program the repository commits was assembled with other options).
 default_rust = ["**/*.rs"]
 default_asm = ["**/*.S", "**/*.s"]
 default_c = ["**/*.c"]
@@ -106,7 +107,55 @@ url = "https://github.com/harishkotra/sealed"
 commit = "db2f6e313d829549ca8e556c1d7514d14af912f9"
 license = "none stated"
 
+[[repos]]
+name = "bao-ecu"
+url = "https://github.com/ArmstrongSubero/bao-ecu"
+commit = "00960fc95c400d6e33732ac057c4002203d4b5aa"
+license = "Apache-2.0"
+skip = ["sdk_changes/third_party/"]
+# The words the firmware loads (`firmware/*/bio_can.h`) are all 32 bits wide.
+directives = [".option norvc"]
+
+# The two assembly files of Dabao_ECC (`src/runtime/crt0.S`, `tools/emu/fw/test_asm.S`)
+# are startup and trap code for the main CPU, not BIO programs.
+[[repos]]
+name = "Dabao_ECC"
+url = "https://github.com/drmike8888/Dabao_ECC"
+commit = "683e5302cf625f277213308bcc60e8fe1cd9bf5d"
+license = "MIT"
+asm = []
+
+[[repos]]
+name = "baogfx"
+url = "https://github.com/SoarinSkySagar/baogfx"
+commit = "a961ee5dbad4f05ec9fd06516844272666eacf34"
+license = "MIT"
+
+[[repos]]
+name = "doomchip"
+url = "https://github.com/SoarinSkySagar/doomchip"
+commit = "bdd695509b0a2fdb28573f6cce3fbf63fdc9b474"
+license = "MIT"
+
+# `third_party/` is the FreeRTOS kernel and its main-CPU port (`portASM.S`).
+[[repos]]
+name = "baochip-freertos"
+url = "https://github.com/ArmstrongSubero/baochip-freertos"
+commit = "7cc56e428e87303cb9789fee3695725b5e6a327b"
+license = "Apache-2.0"
+skip = ["third_party/"]
+
+[[repos]]
+name = "piggy"
+url = "https://github.com/Dayitva/piggy"
+commit = "4d31edf71920cc29c758af3b94fc3c698cca7def"
+license = "MIT"
+
 # Facts read from the sources by hand, printed under the tables.
 [[notes]]
 repo = "CrossBar_Dabao_BIOscope"
 text = "the compiler output `zig-out/pulselink_signal_generator.s` line 37 has `addi a3, a3, 596`, a word the official check reports (BUG 2); the committed program `pulselink_signal_generator.rs` has `addi a3, a3, 595` and `addi a3, a3, 1` in its place, the rewrite of the bio-sim toolchain, so the documented check does its job here."
+
+[[notes]]
+repo = "bao-ecu"
+text = "the three programs in `bio/` assembled with `.option norvc` give the same words as the arrays the firmware loads in `firmware/*/bio_can.h` (`can_tx.s` 92 words, `can_rx.s` 161, `can_rx_classic.s` 138). Assembled with compressed instructions, the `jal x3, field` at `can_tx.s` line 45 gets a shorter offset and both checks report that word (BUG2, a quantum halt); the word the chip runs, `0x020001ef`, is reported by neither."

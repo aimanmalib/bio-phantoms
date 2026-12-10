@@ -127,6 +127,8 @@ def collect_repo(base: Path, repo: dict, cfg: dict, macros: list[str], header: i
             prog["unsupported"] = [cfg["intermediate_reason"]]
         progs.append(prog)
     c = [str(f.relative_to(base)) for f in files(base, repo.get("c", cfg["default_c"]), skip)]
+    for p in progs:    # assembler directives the repository builds with, as an item that has no bytes
+        p["items"] = [rust_bio_code.Item(0, d) for d in repo.get("directives", [])] + p["items"]
     return progs, c
 
 

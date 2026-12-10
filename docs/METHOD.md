@@ -125,8 +125,8 @@ them. False positives are listed by group in `results/checker.json`.
 The scan ([ADR 0010](decisions/0010-upstream-scan.md)) assembles the BIO programs at the pinned upstream commits: 85 found, 82 assembled; 11 words
 in 9 programs have [19:15] = 30 on `lui`; 0 BUG 1 or BUG 2 words.
 
-The same checks over other public entries of the event ([ADR 0025](decisions/0025-hackathon-scan.md), `docs/HACKATHON-SCAN.md`): 10 repositories at pinned
-commits, 17 distinct programs, 420 instruction items. Their code is read and assembled with this repository's
+The same checks over other public entries of the event ([ADR 0025](decisions/0025-hackathon-scan.md), `docs/HACKATHON-SCAN.md`): 16 repositories at pinned
+commits, 22 distinct programs, 858 instruction items. Their code is read and assembled with this repository's
 toolchain, never built or run. The official check reports 0 words; the patched check reports 2, both latent (`lui`
 with [19:15] = 30 in programs that never write x27).
 

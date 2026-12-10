@@ -50,7 +50,7 @@ examples, is `docs/ERRATA-MAP.md`.
    depth 25 from reset. It is bounded, not a full proof.
 5. **Fix the tools and look at real programs.** The patches pass bio-sim's own tests and are filed upstream as
    bio-sim pull request 9 and baochip-1x issue 28. A scan of the upstream BIO programs found 11 words in 9 programs
-   with a field of 30 on `lui`, none of them live, and a scan of 17 programs from other public hackathon entries is
+   with a field of 30 on `lui`, none of them live, and a scan of 22 programs from 16 other public hackathon entries is
    in `docs/HACKATHON-SCAN.md`.
 
 ## A second block: the event register

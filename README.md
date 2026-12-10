@@ -107,7 +107,7 @@ is a finding; please open an issue with the files from `silicon/results/`.
 
 `make check` runs the unit tests, the number check and a fast check of each result: the executable specification, a
 sample of the sweep, the quick replay, the patched tools against the sweep, the board kit against a fake console, the
-contexts and the header mark. `make test lint` gives 469 tests passing and 0 lint problems; M8 in `docs/MEASURED.md`
+contexts and the header mark. `make test lint` gives 471 tests passing and 0 lint problems; M8 in `docs/MEASURED.md`
 also times all three commands from a fresh copy. `docs/METHOD.md` lists the targets that rebuild each result from scratch.
 
 ## Method
@@ -117,7 +117,7 @@ also times all three commands from a fresh copy. `docs/METHOD.md` lists the targ
 3. Every mismatch explained by one rule; 0 left unexplained (`docs/ERRATA-MAP.md`).
 4. The words that hit, in 18 more contexts, and the even-divider halt traced (`docs/CONTEXTS.md`).
 5. A bounded formal check with SymbiYosys: outside the map, no phantom strobe up to depth 25 from reset (`formal/`).
-6. Patched upstream tools and a scan of upstream BIO programs (`upstream/`, `docs/UPSTREAM-SCAN.md`), and of 17 programs in other public entries (`docs/HACKATHON-SCAN.md`).
+6. Patched upstream tools and a scan of upstream BIO programs (`upstream/`, `docs/UPSTREAM-SCAN.md`), and of 22 programs in 16 other public entries (`docs/HACKATHON-SCAN.md`).
 
 Each step and its limits: `docs/METHOD.md`. Folder by folder: `docs/LAYOUT.md`. Decisions: `docs/DECISIONS.md`.
 

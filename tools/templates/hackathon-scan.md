@@ -51,5 +51,5 @@ From the sources (`config/hackathon_scan.toml` `[[notes]]`):
   the clones, the toolchain image of `make demo`). `make hackathon-scan-check` redoes the checks and this page from
   the tracked result only.
 - Assembly files are assembled as one program from line 1, as their own build would assemble them, with the default
-  target above unless the file sets `.option` itself. Words that hold an absolute address are checked as linked at 0.
+  target above unless the file sets `.option` itself or the repository lists `directives`. Words that hold an absolute address are checked as linked at 0.
 - Nothing here was reported to the authors of these projects; this page is the only place it is written.
