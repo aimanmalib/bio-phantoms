@@ -1,0 +1,48 @@
+# Settings for tools/reproducible.py (`make reproducible`, ADR 0029).
+#
+# A build is reproducible when two clean builds of the same source give the
+# same bytes (https://reproducible-builds.org/docs/definition/). `record`
+# hashes the files below on one machine; `compare` takes the records of
+# several machines and fails when a file has more than one hash, or when two
+# records come from the same boot of the same machine.
+
+schema = "bio-phantoms.reproducible.v1"
+# Where `make reproducible` writes the record of this machine.
+record_dir = "build/reproducible"
+# The comparison that is kept in the repository.
+results = "results/reproducible.json"
+# A comparison needs at least this many records of each file.
+min_builds = 2
+
+# The three C demo binaries `make demo` builds (paths relative to the repository root).
+[[artifact]]
+id = "stuck.bin"
+path = "build/demo/sw/stuck/stuck.bin"
+made_by = "make demo"
+
+[[artifact]]
+id = "control.bin"
+path = "build/demo/sw/control/control.bin"
+made_by = "make demo"
+
+[[artifact]]
+id = "patched.bin"
+path = "build/demo/sw-patched/patched/patched.bin"
+made_by = "make demo"
+
+# The Xous board image silicon/xous/board/build-image.sh writes (paths
+# relative to its OUT_DIR, given with --image-dir; left out when not given).
+[[artifact]]
+id = "loader.uf2"
+image = "loader.uf2"
+made_by = "silicon/xous/board/build-image.sh"
+
+[[artifact]]
+id = "xous.uf2"
+image = "xous.uf2"
+made_by = "silicon/xous/board/build-image.sh"
+
+[[artifact]]
+id = "apps.uf2"
+image = "apps.uf2"
+made_by = "silicon/xous/board/build-image.sh"

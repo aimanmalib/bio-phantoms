@@ -9,6 +9,10 @@
 #                     demo.json: pins and probe point on the Dabao header (config/board_demo.toml;
 #                     run make demo first); make board-demo-check (in make check) fails when stale;
 #                     make board-demo-sim watches every claimed pin of each build in bio-sim
+#   make reproducible  hash the demo binaries (and, with XOUS_IMAGE=DIR, the Xous board image)
+#                     on this machine into build/reproducible/<host>.json (run make demo first);
+#                     tools/reproducible.py compare puts records of several machines side by side
+#                     and fails when a file has two hashes (results/reproducible.json, ADR 0029)
 #   make live-demo    the terminal part of the 10-minute live demo (docs/LIVE-DEMO.md): the demo,
 #                     its pins as text, make repro, the board kit, make events-check, with step
 #                     times; exit 1 over the budget in config/live_demo.toml (needs make fetch)
@@ -100,7 +104,7 @@ PYTHON      ?= python3
 IMAGE_BUILD ?= docker build
 BUILD_DIR   ?= build
 
-.PHONY: check test lint repro repro-quick sweep-check sweep-tidy errata-map errata-map-check upstream-test check-against-sweep check-against-sweep-check upstream-scan upstream-scan-check silicon silicon-check contexts contexts-check spec-sv spec-sv-gen formal-find crosscheck demo issue-draft params fetch video-record video gif upstream-head history-scan logo logo-check social social-check figures figures-check video-film kit xous-plan xous-plan-check xous-test events-sweep events-check events-map events-map-check split-check live-demo board-demo board-demo-check board-demo-sim
+.PHONY: check test lint repro repro-quick sweep-check sweep-tidy errata-map errata-map-check upstream-test check-against-sweep check-against-sweep-check upstream-scan upstream-scan-check silicon silicon-check contexts contexts-check spec-sv spec-sv-gen formal-find crosscheck demo issue-draft params fetch video-record video gif upstream-head history-scan logo logo-check social social-check figures figures-check video-film kit xous-plan xous-plan-check xous-test events-sweep events-check events-map events-map-check split-check live-demo board-demo board-demo-check board-demo-sim reproducible
 
 check: test lint spec-sv sweep-check repro-quick upstream-test check-against-sweep-check silicon-check contexts-check logo-check social-check figures-check xous-plan-check events-check events-map-check hackathon-scan-check board-demo-check
 
@@ -189,6 +193,9 @@ board-demo-check:
 
 board-demo-sim:
 	$(PYTHON) tools/board_demo.py --sim
+
+reproducible:
+	$(PYTHON) tools/reproducible.py record --label $(or $(LABEL),$(shell uname -n)) $(if $(XOUS_IMAGE),--image-dir $(XOUS_IMAGE))
 
 contexts:
 	$(PYTHON) tools/contexts.py run
