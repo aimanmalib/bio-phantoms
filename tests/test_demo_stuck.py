@@ -151,3 +151,13 @@ class SimConfig(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class MakeDemoFetches(unittest.TestCase):
+    """`make demo` from a fresh clone must fetch the pinned sources itself (ADR 0028)."""
+
+    def test_demo_target_depends_on_fetch(self):
+        import re
+        m = re.search(r"(?m)^demo:(.*)$", (REPO / "Makefile").read_text())
+        self.assertIsNotNone(m, "Makefile has no demo target")
+        self.assertIn("fetch", m.group(1).split())

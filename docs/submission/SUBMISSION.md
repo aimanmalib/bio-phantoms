@@ -85,11 +85,15 @@ Needs Docker, make, git and Python 3.11 or later.
 git clone https://github.com/aimanmalib/bio-phantoms
 cd bio-phantoms
 make repro
+make demo
+make test lint
 
-It pulls the bio-sim image pinned by digest, checks the RTL hashes and replays 26 known cases; the last line says how
-many match. make check runs the unit tests and the doc checks. make demo builds the C demo with the stock tools and
-with the patched ones and runs each build in the simulator. On a board: plug in a stock Dabao and run silicon/run.sh
-(Linux, macOS) or silicon/run.bat (Windows); results go to silicon/results/.
+make repro checks the RTL hashes, replays 26 known cases in the pinned bio-sim image and ends with "26 cases, 26 match".
+make demo first runs make fetch, which checks out the pinned upstream sources, then builds one C file three ways and
+runs each build in the simulator: the stuck build never raises the pin, the control build raises it at cycle 80, the
+patched build at cycle 110. make test lint runs the unit tests and checks that every number in the docs has a source.
+On a board: plug in a stock Dabao and run silicon/run.sh (Linux, macOS) or silicon/run.bat (Windows). Results go to
+silicon/results/.
 
 ## Tested on
 

@@ -31,5 +31,6 @@ Each design decision in this repository is recorded in its own file in `decision
 | [0025](decisions/0025-hackathon-scan.md) | Scan the BIO programs of other public entries as data | accepted | 2026-12-08 |
 | [0026](decisions/0026-narrated-video.md) | A narrated video built from the repository's numbers | accepted | 2026-12-08 |
 | [0027](decisions/0027-xous-event-cases.md) | Event register cases in the Xous app | accepted | 2026-12-08 |
+| [0028](decisions/0028-demo-fetches-sources.md) | `make demo` fetches the pinned sources itself | accepted | 2026-12-10 |
 
 A new decision adds a file in `decisions/` and a row here.

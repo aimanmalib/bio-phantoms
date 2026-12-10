@@ -242,7 +242,7 @@ video:
 gif:
 	$(PYTHON) tools/video.py gif
 
-demo:
+demo: fetch
 	IMAGE_BUILD='$(IMAGE_BUILD)' $(PYTHON) tools/demo_stuck.py
 
 live-demo:

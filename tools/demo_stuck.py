@@ -15,7 +15,7 @@ contains a U-type instruction whose bits [19:15] name a phantom register, the
 control and patched builds contain none, the demo pin never rises, and the
 control and patched pins rise.
 
-Settings: config/demo.toml. Needs `make fetch` first (upstream sources in build/).
+Settings: config/demo.toml. `make demo` runs `make fetch` first (upstream sources in build/).
 """
 from __future__ import annotations
 

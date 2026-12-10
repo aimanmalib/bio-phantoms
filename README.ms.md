@@ -37,6 +37,8 @@ make demo        # bina satu fail C dengan tiga cara dan jalankan setiap satu da
 make test lint   # ujian unit dan semakan angka dokumen
 ```
 
+`make demo` mengambil sumber hulu yang dipin sendiri (`make fetch`) sebelum membina.
+
 Butiran kaedah, had dan keputusan: [README.md](README.md) (bahasa Inggeris) dan `docs/METHOD.md`.
 
 ## Lesen

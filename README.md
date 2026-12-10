@@ -32,7 +32,8 @@ What to expect:
 - `make repro` checks the RTL in the image against the hashes in `config/upstream.toml`, runs the 26 known cases and
   ends with `repro (full): 26 cases, 26 match, container wall time ... s`. Any difference exits 1. On our host: 24.5 s;
   from a fresh clone with the image pulled: 26.9 s.
-- `make demo` writes `demo/stuck/RESULTS.md`: the `stuck` build passes the official check and its pin never rises in
+- `make demo` first runs `make fetch` (pinned upstream sources into `build/upstream/`; a second run reuses them), then
+  writes `demo/stuck/RESULTS.md`: the `stuck` build passes the official check and its pin never rises in
   120,000 cycles; the `control` build rises at cycle 80; the `patched` build (same source, patched tools) at cycle 110.
 - `make test lint` ends with `OK` and `0 problems`.
 - The same `make test`, `make lint` and `make repro` run on every push in the public CI
