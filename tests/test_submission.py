@@ -49,6 +49,24 @@ class Submission(unittest.TestCase):
         fields = {f["label"]: t for f, t in form_page.form_fields(self.cfg, self.text)}
         self.assertEqual(fields["Tested on"], "Both" if board else "BIO simulator only")
 
+    def test_form_asks_for_next_and_brought_in(self):
+        fields = {f["label"]: t for f, t in form_page.form_fields(self.cfg, self.text)}
+        self.assertRegex(fields["What does it do and how does it work?"], r"(?m)^Next: ")
+        built = fields["What did you build during the hackathon?"]
+        self.assertRegex(built, r"(?m)^New: ")
+        self.assertRegex(built, r"(?m)^Brought in ")
+        self.assertIn("Why did you build it and what problem does it solve?", fields)
+
+    def test_silicon_boxes_and_live_demo(self):
+        board = sorted((ROOT / "silicon/results").glob("*.json")) if (ROOT / "silicon/results").is_dir() else []
+        fields = {f["label"]: t for f, t in form_page.form_fields(self.cfg, self.text)}
+        boxes = {b.strip() for b in fields["Which parts of the Baochip silicon does it use?"].split(",")}
+        allowed = {"BIO cores", "Xous"} | ({"MMU", "Crypto", "Signing", "IRIS"} if board else set())
+        self.assertLessEqual(boxes, allowed)
+        self.assertIn("BIO cores", boxes)
+        # Yes needs the owner on the call; the repo cannot know that, so the text keeps the default.
+        self.assertEqual(fields["If shortlisted, 10-minute live demo on video call?"], "No, judge from the video")
+
     def test_no_tool_disclosure(self):
         pattern = r"AI disclosure|Claude|ChatGPT|LLM|generated with AI|AI[- ]assisted|language model"
         self.assertIsNone(re.search(pattern, self.text, re.I))

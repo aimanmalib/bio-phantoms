@@ -11,56 +11,65 @@ bio-phantoms
 
 ## One-line pitch
 
-A plain C constant can freeze a Baochip BIO core. I mapped every phantom register access in the RTL and patched the official checker.
+One C constant can freeze a Baochip BIO core, and the official check passes it. I mapped every case from the RTL and patched the check.
 
 ## Track
 
-BIO I/O engine, Verification, Tooling
+Verification, BIO I/O engine, Tooling
 
 ## What does it do and how does it work?
 
-The four BIO cores on the Baochip-1x map registers x16-x31 to FIFOs, a quantum timer, GPIO and event lines. The docs
-list two errata: a register field that an instruction never reads can still pop a FIFO (BUG 1) or halt the core for a
-quantum (BUG 2). The toolchain patches those two. I wanted to know if that list is complete.
+The Baochip-1x has four BIO cores for real-time I/O. Their registers x16 to x31 are not storage. They are FIFOs, a
+quantum timer, GPIO and event lines. The docs list two errata: a register field that an instruction never reads can
+still pop a FIFO (BUG 1) or halt the core for a quantum (BUG 2). The toolchain checks for those two. I wanted to know
+if that list is complete.
 
-It is not complete, and it shows up in plain C. `#define LED_PINS 0x00FF0000u` compiles to `lui x11,0xff0`. Bits
-[19:15] of that word are 30, the event register. Once the program has set an event mask, the core stops there and
-waits for an event it never asked for. The official post-link check says PASS. In simulation the LED pin never
-rises in 120,000 cycles.
+It is not, and plain C can hit it. `#define LED_PINS 0x00FF0000u` compiles to `lui x11,0xff0`. Bits 19 to 15 of that
+word are 30, the event register. Once the program has set an event mask, the core stops on that line and waits for an
+event it never asked for. The official post-link check says PASS. In simulation the LED pin never rises in 120,000
+cycles.
 
-How I checked it: I wrote down, as code, which side effects each instruction is allowed to have, then ran 1,310,224
-cases on the unmodified RTL in Verilator, every 16-bit word and 1,048,576 structured 32-bit words. Each mismatch is
-explained by one rule and 0 are left unexplained. A bounded formal check with SymbiYosys, to depth 25 from reset,
-finds no phantom strobe outside the map.
+How I checked it: I wrote down, as code, which side effects each instruction is allowed to have. Then I ran 1,310,224
+cases on the unmodified RTL in Verilator, every 16-bit word and 1,048,576 structured 32-bit words. Every mismatch is
+explained by one rule, and 0 are left over. A bounded SymbiYosys check, depth 25 from reset, finds no phantom strobe
+outside the map.
 
-The official check misses 288,632 of the 303,347 words that hit. With my patches to bio_errata_check.py and
-clang2rustasm.py it misses 0, and the same C program runs: the LED rises at cycle 110. The patches pass bio-sim's own
-tests and are filed upstream as bio-sim pull request 9 and baochip-1x issue 28.
+What works today: the official check misses 288,632 of the 303,347 words that hit a phantom register. With my patches
+to bio_errata_check.py and clang2rustasm.py it misses 0, and the same C program runs. The LED rises at cycle 110. The
+patches pass bio-sim's own tests and are filed as bio-sim pull request 9 and baochip-1x issue 28. `make repro` replays
+26 known cases in the pinned bio-sim image, and all 26 match. Over 17 BIO programs from 10 public repos of other
+entries, the official check flags 0 words and the patched one flags 2.
 
-The same method on a second block, the event register that the host and the four cores set and clear: in 22,100
-cases with up to three writers in one clock cycle, 4,440 writes are lost with no error, because only one set and one
-clear count per cycle.
+Same method, second block: the event register that the host and all four cores write. In 22,100 cases with up to three
+writers in one cycle, 4,440 writes are lost with no error.
 
-For the board there are two paths: a replay kit for a stock Dabao that uses only the console's bio commands, and a
-Xous app for a test board that runs the board cases on all 4 cores and 4 FIFOs with a seed from the chip's TRNG.
-Neither has run on a board yet. `make repro` replays 26 known cases in the pinned bio-sim image, and all 26 match.
+Next: the replay kit on a stock Dabao and the Xous app on a test board. Both are built; neither has run on silicon
+yet. Then the patched check in bio-sim, so every BIO build gets it.
 
-I'm not a chip designer. The RTL is open, so I could check it from a laptop in Malaysia.
+I'm not a chip designer. The RTL is open, so I could check this from a laptop in Malaysia.
 
 ## Which parts of the Baochip silicon does it use?
 
-BIO cores: the register file of all four cores, their FIFOs, the quantum timer and the event register, through the
-published RTL. The Xous app for a test board also takes its seed from the TRNG and runs as its own Xous process. So
-far this is simulation of the RTL; no board run yet.
+BIO cores, Xous
 
 ## What did you build during the hackathon?
 
-All of the code in the repo. It started on 13 November, ten days into the hackathon. Brought in and used unchanged:
-bio-sim at a pinned commit and its Docker image, the RTL and the errata page from baochip-1x (fetched at pinned
-commits and checked by hash, not copied), xous-core at a pinned commit, Verilator, SymbiYosys, and bio-loader's upload
-format. New: the executable spec of the BIO register table, the sweep driver and classifier, the generated errata
-map, the formal properties, the C demo, the patches to bio-sim's checker and rewriter with their tests, the same
-method on the event register, the board replay kit, the Xous app, and the upstream issue and pull request.
+All of the code in the repo is new. I started on 13 November, ten days into the hackathon.
+
+New: the executable spec of the BIO register table, the sweep driver and classifier, the generated errata map, the
+formal properties, the C demo, the patches to bio-sim's check and rewriter with their tests, the event register sweep,
+the board replay kit, the Xous app, the scan of other entries, and the upstream issue and pull request.
+
+Brought in and used unchanged, at pinned commits: bio-sim and its Docker image, the RTL and the errata page from
+baochip-1x (fetched and checked by hash, not copied), xous-core, Verilator, SymbiYosys, and bio-loader's upload
+format.
+
+## Why did you build it and what problem does it solve?
+
+Anyone who writes a BIO program can hit this with a normal constant, and the core stalls with no error message. The
+check that should catch it misses most of these words. A complete check helps every BIO author, and a full list helps
+whoever maintains the toolchain. I picked this because the RTL is published. On a closed chip I could not have checked
+any of it.
 
 ## Public source repo
 
@@ -98,3 +107,7 @@ silicon/results/.
 ## Tested on
 
 BIO simulator only
+
+## If shortlisted, 10-minute live demo on video call?
+
+No, judge from the video

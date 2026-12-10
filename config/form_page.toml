@@ -54,11 +54,16 @@ max_words = 400
 
 [[field]]
 label = "Which parts of the Baochip silicon does it use?"
-hint = "Tandakan BIO cores. Jika ada kotak teks, tampal teks ini. Jangan tandakan TRNG atau MMU sebelum papan berjalan."
+hint = "Dalam borang ini kotak pilihan: tandakan BIO cores dan Xous sahaja. Jangan tandakan MMU, Crypto, Signing atau IRIS sebelum papan berjalan."
+copy = false
 
 [[field]]
 label = "What did you build during the hackathon?"
 hint = "Apa yang dibina semasa acara, dan apa yang diambil daripada orang lain."
+
+[[field]]
+label = "Why did you build it and what problem does it solve?"
+hint = "Medan pilihan: sebab projek ini dibina."
 
 [[field]]
 label = "Public source repo"
@@ -84,4 +89,9 @@ hint = "Cara juri membina dan menjalankan projek."
 [[field]]
 label = "Tested on"
 hint = "Pilih jawapan ini dalam senarai borang."
+copy = false
+
+[[field]]
+label = "If shortlisted, 10-minute live demo on video call?"
+hint = "Pilih jawapan ini. Tukar kepada Yes hanya jika anda sendiri bersetuju hadir dalam panggilan video."
 copy = false
