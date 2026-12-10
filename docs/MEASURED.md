@@ -43,6 +43,7 @@ cell by cell; any difference makes `make repro` exit 1.
 | 2026-11-23 | `make repro`, `make upstream-head`, `make upstream-test`, `make demo` before filing | 26 cases, 26 match; bio-sim, baochip-1x and bio-loader heads at the pins and the image digest unchanged; 32 bio-sim tests pass with the patches; the demo table unchanged (stuck: none in 120,000; control: 80; patched: 110) |
 | 2026-11-23 | the steps in the issue, in a new clone of bio-sim `7e9c961` with the pinned image | `000a0337` with `sfr_qdiv0` `0x01000000`: rise at 52, no fall in 120,000; with `0x00FF0000`: fall at 806; `00008337`: fall at 60; `000f0337` with the mask word and `0x40000000`: rise at 56, no fall in 80,000; `00008337` with the mask word: fall at 64 |
 | 2026-11-23 | `gh issue create`, `gh pr create` | baochip-1x issue 28 and bio-sim pull request 9 opened; the pull request is 3 commits, 5 files, 350 lines added and 17 removed, and `python3 -m unittest` in its `sw/` runs 32 tests, all pass |
+| 2026-12-10 | `gh pr create` on betrusted-io/xous-core (base `dev` at `19bdc467`); `python3 -m unittest test_erratum_check` in `libs/bio-lib`; `python3 -m unittest test_bio_utype_patch test_clang2rustasm` in `services/dc34-console/src/bio`; `erratum_check.py` over the 21 `.rs` files with `bio_code!` | xous-core pull request 1035 opened: 1 commit, 6 files, 250 lines added and 30 removed; 4 and 6 tests, all pass, and the new tests fail on the scripts at `dev`; the check reports 0 findings before the change and 8 after, in 4 files |
 
 ## Specification (`spec/`, `make params`)
 

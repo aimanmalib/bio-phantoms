@@ -49,7 +49,8 @@ examples, is `docs/ERRATA-MAP.md`.
 4. **Look past the sweep.** A bounded formal check with SymbiYosys finds no phantom access outside the map up to
    depth 25 from reset. It is bounded, not a full proof.
 5. **Fix the tools and look at real programs.** The patches pass bio-sim's own tests and are filed upstream as
-   bio-sim pull request 9 and baochip-1x issue 28. A scan of the upstream BIO programs found 11 words in 9 programs
+   bio-sim pull request 9 and baochip-1x issue 28; xous-core pull request 1035 adds the field 20 and 30 rule to the two
+   xous-core copies of the check. A scan of the upstream BIO programs found 11 words in 9 programs
    with a field of 30 on `lui`, none of them live, and a scan of 22 programs from 16 other public hackathon entries is
    in `docs/HACKATHON-SCAN.md`.
 

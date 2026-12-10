@@ -9,6 +9,8 @@ explains it (`docs/decisions/`).
 
 ### Added
 
+- xous-core pull request 1035: the `lui`/`auipc` field 20 and 30 rule in the two xous-core copies of the check, with
+  tests (`docs/UPSTREAM.md`).
 - Six more public entries in the hackathon scan, and a per-repository `directives` setting for programs a
   repository assembles with other options (bao-ecu loads only 32-bit words; ADR 0025).
 - `tools/absorb_board.py` also reads the Xous app's result files (dated from the capture time, worded as a
