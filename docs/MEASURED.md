@@ -186,6 +186,7 @@ to depth 25 from reset, for every instruction stream and every FIFO, event and G
 |---|---|---|
 | 2026-11-16 | `git clone https://github.com/aimanmalib/bio-phantoms` (at `64ca940`), then `make repro` in the clone, no local `config.local.mk` | 26 cases, 26 match; 26.9 s wall time on the host, 26.6 s of it in the container, with the bio-sim image already pulled; the clone has no changed or new file afterwards |
 | 2026-11-16 | `make test lint` in the same clone | 250 tests pass (2 skipped), lint 0 problems; 11.7 s wall time |
+| 2026-12-10 | Fresh copy of the tracked files at `b523a1c` in a new git repository on a separate 2-vCPU Linux machine (Docker 28.0.4, Python 3.12.3, no bio-sim image and no `build/` beforehand), then the three README commands in order: `make repro`, `make demo`, `make test lint` | All three exit 0. `make repro`: 26 cases, 26 match, 12.9 s in the container, 17.4 s wall time including the image pull. `make demo`: fetches the four pinned sources and checks the RTL hashes, then stuck first rise none, control 80, patched 110; 26.8 s wall time. `make test lint`: 453 tests OK, lint 290 files, 0 problems; 11.0 s wall time. No changed or new tracked file afterwards |
 
 ## History scan (`make history-scan`, ADR 0017)
 
