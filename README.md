@@ -98,7 +98,8 @@ is a finding; please open an issue with the files from `silicon/results/`.
 - **New.** The BIO is specific to this chip. This is a machine-checked map of what its register file does with
   every instruction word swept, and a patch that makes the official tools catch all of it.
 - **Open.** Apache-2.0. Upstream sources are fetched at pinned commits and checked by hash; every result has a
-  `make` target and a row in `docs/MEASURED.md`.
+  `make` target and a row in `docs/MEASURED.md`. Clean builds on two machines give the same bytes for the three demo
+  binaries and the Xous board image (`results/reproducible.json`, ADR 0029).
 - **Uses the silicon.** Two blocks of the BIO: the register file and the event register. The board kit uses one
   core and FIFO0 through the stock console.
 
@@ -106,7 +107,7 @@ is a finding; please open an issue with the files from `silicon/results/`.
 
 `make check` runs the unit tests, the number check and a fast check of each result: the executable specification, a
 sample of the sweep, the quick replay, the patched tools against the sweep, the board kit against a fake console, the
-contexts and the header mark. `make test lint` gives 458 tests passing and 0 lint problems; M8 in `docs/MEASURED.md`
+contexts and the header mark. `make test lint` gives 469 tests passing and 0 lint problems; M8 in `docs/MEASURED.md`
 also times all three commands from a fresh copy. `docs/METHOD.md` lists the targets that rebuild each result from scratch.
 
 ## Method

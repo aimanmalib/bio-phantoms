@@ -1,0 +1,94 @@
+{
+  "schema": "bio-phantoms.reproducible.v1",
+  "identical": true,
+  "files": [
+    {
+      "id": "stuck.bin",
+      "made_by": "make demo",
+      "identical": true,
+      "sha256": "9d3e31e8708d381363d08ce6e78f6d6f63db925642e43d9b1c9a8e84b8c57b13",
+      "bytes": 38,
+      "builds": [
+        "build-a",
+        "build-b"
+      ]
+    },
+    {
+      "id": "control.bin",
+      "made_by": "make demo",
+      "identical": true,
+      "sha256": "d33d238fd7a969e159ea32176ad74757577c5014286504226ad47023602466cb",
+      "bytes": 38,
+      "builds": [
+        "build-a",
+        "build-b"
+      ]
+    },
+    {
+      "id": "patched.bin",
+      "made_by": "make demo",
+      "identical": true,
+      "sha256": "026ab4e3af707063f3d86076fb9e37145a123916bf057f5219b481f076e9c581",
+      "bytes": 54,
+      "builds": [
+        "build-a",
+        "build-b"
+      ]
+    },
+    {
+      "id": "loader.uf2",
+      "made_by": "silicon/xous/board/build-image.sh",
+      "identical": true,
+      "sha256": "9cffbafa56d35c249f2ea18425c06025d44b5f2fdeab9d9d3fec2a3dfabae50e",
+      "bytes": 242176,
+      "builds": [
+        "build-a",
+        "build-b"
+      ]
+    },
+    {
+      "id": "xous.uf2",
+      "made_by": "silicon/xous/board/build-image.sh",
+      "identical": true,
+      "sha256": "453facb9c686782fda0204b1c8471411b466438fc710256ed95ce96a13b1d7cf",
+      "bytes": 2352640,
+      "builds": [
+        "build-a",
+        "build-b"
+      ]
+    },
+    {
+      "id": "apps.uf2",
+      "made_by": "silicon/xous/board/build-image.sh",
+      "identical": true,
+      "sha256": "1c0329efd87d855e7cba2ac8115165e35c6f4459b67d7b1b21f06d86a9066332",
+      "bytes": 427520,
+      "builds": [
+        "build-a",
+        "build-b"
+      ]
+    }
+  ],
+  "records": [
+    {
+      "label": "build-a",
+      "source": "27bc32d",
+      "machine": {
+        "kernel": "6.12.115+",
+        "cpu": "AMD EPYC 9R45 96-Core Processor",
+        "cpus": 8,
+        "boot_id": "47edcc15-933d-4d98-ab02-028f4d655d54"
+      }
+    },
+    {
+      "label": "build-b",
+      "source": "27bc32d",
+      "machine": {
+        "kernel": "6.12.115+",
+        "cpu": "AMD EPYC 9R45 96-Core Processor",
+        "cpus": 8,
+        "boot_id": "e325b9d2-e036-440d-b864-087dad60b8db"
+      }
+    }
+  ]
+}

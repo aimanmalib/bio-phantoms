@@ -86,6 +86,12 @@ make test lint   # unit tests, and a check that every number has a source
 
 The same commands run on every push in the public CI.
 
+The files a board owner would load can be rebuilt byte for byte. Two fresh machines built the three demo
+binaries and the Xous board image from one commit and got the same SHA-256 for all six files; the demo binaries
+also equal the ones in `silicon/demo/`. `make reproducible` records the hashes on your machine to compare with
+`results/reproducible.json`. The Xous image keeps the Cargo folder path in its panic messages, so that path has to
+match too.
+
 ## Limits
 
 The sweep covers a structured part of the 32-bit space, one clock divider and single instructions; the formal check

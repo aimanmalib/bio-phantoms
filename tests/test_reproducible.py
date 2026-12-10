@@ -100,6 +100,32 @@ class RecordAndCompare(unittest.TestCase):
         self.assertTrue(json.loads(out.read_text())["identical"])
 
 
+class KeptComparison(unittest.TestCase):
+    """results/reproducible.json: builds on separate machines, the same bytes, and the bytes we publish."""
+
+    def setUp(self) -> None:
+        self.cfg = reproducible.load()
+        self.data = json.loads((ROOT / self.cfg["results"]).read_text())
+
+    def test_comparison_holds(self) -> None:
+        records = [{**r, "files": {f["id"]: {"sha256": f["sha256"], "bytes": f["bytes"]}
+                                   for f in self.data["files"] if r["label"] in f["builds"]}}
+                   for r in self.data["records"]]
+        for r in records:
+            r["schema"] = self.data["schema"]
+        result, problems = reproducible.compare(self.cfg, records)
+        self.assertEqual(problems, [])
+        self.assertTrue(self.data["identical"])
+        self.assertEqual({f["id"] for f in self.data["files"]}, {a["id"] for a in self.cfg["artifact"]})
+
+    def test_demo_hashes_are_the_tracked_binaries(self) -> None:
+        tracked = {p.name: reproducible.file_entry(p) for p in (ROOT / "silicon" / "demo").glob("*.bin")}
+        demo = [f for f in self.data["files"] if f["made_by"] == "make demo"]
+        self.assertEqual(len(demo), 3)
+        for f in demo:
+            self.assertEqual(tracked[f["id"]], {"sha256": f["sha256"], "bytes": f["bytes"]}, f["id"])
+
+
 class MakefileTarget(unittest.TestCase):
     def test_make_reproducible_records(self) -> None:
         text = (ROOT / "Makefile").read_text()

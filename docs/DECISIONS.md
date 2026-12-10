@@ -32,5 +32,6 @@ Each design decision in this repository is recorded in its own file in `decision
 | [0026](decisions/0026-narrated-video.md) | A narrated video built from the repository's numbers | accepted | 2026-12-08 |
 | [0027](decisions/0027-xous-event-cases.md) | Event register cases in the Xous app | accepted | 2026-12-08 |
 | [0028](decisions/0028-demo-fetches-sources.md) | `make demo` fetches the pinned sources itself | accepted | 2026-12-10 |
+| [0029](decisions/0029-reproducible-builds.md) | Same bytes from clean builds on two machines | accepted | 2026-12-10 |
 
 A new decision adds a file in `decisions/` and a row here.
