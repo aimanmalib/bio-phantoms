@@ -194,7 +194,16 @@ to depth 25 from reset, for every instruction stream and every FIFO, event and G
 | 2026-12-10 | Fresh clone stand-in (the private origin needs credentials the build machine does not hold): a copy of the tracked files at `b523a1c` in a new git repository on a separate 2-vCPU Linux machine (Docker 28.0.4, Python 3.12.3, no bio-sim image and no `build/` beforehand), then the three README commands in order: `make repro`, `make demo`, `make test lint` | All three exit 0. `make repro`: 26 cases, 26 match, 12.9 s in the container, 17.4 s wall time including the image pull. `make demo`: fetches the four pinned sources and checks the RTL hashes, then stuck first rise none, control 80, patched 110; 26.8 s wall time. `make test lint`: 453 tests OK, lint 290 files, 0 problems; 11.0 s wall time. No changed or new tracked file afterwards |
 | 2026-12-10 | `time make test lint` on the shared host, after `make fetch`, with the two form field tests in `tests/test_submission.py` added to `6dc16d3` | 458 tests then passed (0 skipped), lint 291 files, 0 problems; 22.5 s wall time on a busy shared host. Superseded by the next row |
 | 2026-12-10 | `time make test lint` on the shared host, after `make fetch`, with `tests/test_reproducible.py` (11 tests, ADR 0029) added to `27bc32d` | 469 tests then passed (0 skipped), lint 296 files, 0 problems; 43.3 s wall time on a busy shared host. Superseded by the next row |
-| 2026-12-10 | `time make test lint` on the shared host, after `make fetch`, with the two scan setting tests in `tests/test_hackathon_scan.py` added to `fe347d3` | 471 tests pass (0 skipped), lint 296 files, 0 problems; 49.7 s wall time on a busy shared host. This is the one suite count every page uses |
+| 2026-12-10 | `time make test lint` on the shared host, after `make fetch`, with the two scan setting tests in `tests/test_hackathon_scan.py` added to `fe347d3` | 471 tests then passed (0 skipped), lint 296 files, 0 problems; 49.7 s wall time on a busy shared host. Superseded by the next row |
+| 2026-12-11 | `time make test lint` on the shared host, after `make fetch`, with `tests/test_web_parity.py` (5 tests, ADR 0030) added to `9e944d6` | 476 tests pass (0 skipped), lint 304 files, 0 problems; 130.4 s wall time on a busy shared host, most of it in the parity test. This is the one suite count every page uses |
+
+## Browser checker (`make web-check`, `tests/test_web_parity.py`, ADR 0030)
+
+| Date (UTC) | Command | Result |
+|---|---|---|
+| 2026-12-11 | `python3 -m unittest tests.test_web_parity` (node 22.23.1, Python 3.12) | 1,107,848 words (1,097,853 distinct words of the ten sweep files, the example words of `docs/ERRATA-MAP.md`, the demo word and 10,000 random words, seed 20261211): `web/bio_check.js` and `tools/phantom_report.py` give the same report for every word, 0 differ; 5 tests in this module pass in 100.3 s wall time on a busy shared host |
+| 2026-12-11 | the same module, sabotage test: one line of a copy of `web/tables.js` changed (x30 `readable` true to false) | 1 of the 3 test words gets a different report (`lw x10,0(x30)` then lists x30 as an undefined read), so the test fails on a changed table line |
+| 2026-12-11 | `make web-check` | `web/tables.js` equals what `tools/web_tables.py` writes; exit status 0 |
 
 ## History scan (`make history-scan`, ADR 0017)
 

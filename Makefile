@@ -104,9 +104,9 @@ PYTHON      ?= python3
 IMAGE_BUILD ?= docker build
 BUILD_DIR   ?= build
 
-.PHONY: check test lint repro repro-quick sweep-check sweep-tidy errata-map errata-map-check upstream-test check-against-sweep check-against-sweep-check upstream-scan upstream-scan-check silicon silicon-check contexts contexts-check spec-sv spec-sv-gen formal-find crosscheck demo issue-draft params fetch video-record video gif upstream-head history-scan logo logo-check social social-check figures figures-check video-film kit xous-plan xous-plan-check xous-test events-sweep events-check events-map events-map-check split-check live-demo board-demo board-demo-check board-demo-sim reproducible
+.PHONY: check test lint repro repro-quick sweep-check sweep-tidy errata-map errata-map-check upstream-test check-against-sweep check-against-sweep-check upstream-scan upstream-scan-check silicon silicon-check contexts contexts-check spec-sv spec-sv-gen formal-find crosscheck demo issue-draft params fetch video-record video gif upstream-head history-scan logo logo-check social social-check figures figures-check video-film kit xous-plan xous-plan-check xous-test events-sweep events-check events-map events-map-check split-check live-demo board-demo board-demo-check board-demo-sim web web-check reproducible
 
-check: test lint spec-sv sweep-check repro-quick upstream-test check-against-sweep-check silicon-check contexts-check logo-check social-check figures-check xous-plan-check events-check events-map-check hackathon-scan-check board-demo-check
+check: test lint spec-sv sweep-check repro-quick upstream-test check-against-sweep-check silicon-check contexts-check logo-check social-check figures-check xous-plan-check events-check events-map-check hackathon-scan-check board-demo-check web-check
 
 test:
 	$(PYTHON) -m unittest discover -s tests -q
@@ -209,6 +209,13 @@ errata-map:
 
 errata-map-check:
 	$(PYTHON) tools/errata_map.py --check
+
+# Browser checker tables (web/tables.js, ADR 0030); tests/test_web_parity.py compares it with the Python reference.
+web:
+	$(PYTHON) tools/web_tables.py
+
+web-check:
+	$(PYTHON) tools/web_tables.py --check
 
 upstream-test:
 	$(PYTHON) upstream/run_tests.py
