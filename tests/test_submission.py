@@ -61,7 +61,8 @@ class Submission(unittest.TestCase):
         board = sorted((ROOT / "silicon/results").glob("*.json")) if (ROOT / "silicon/results").is_dir() else []
         fields = {f["label"]: t for f, t in form_page.form_fields(self.cfg, self.text)}
         boxes = {b.strip() for b in fields["Which parts of the Baochip silicon does it use?"].split(",")}
-        allowed = {"BIO cores", "Xous"} | ({"MMU", "Crypto", "Signing", "IRIS"} if board else set())
+        # The form's boxes; "MMU / Xous" is one box. The others need a board run first.
+        allowed = {"BIO cores", "MMU / Xous"} | ({"Crypto", "Signing", "IRIS"} if board else set())
         self.assertLessEqual(boxes, allowed)
         self.assertIn("BIO cores", boxes)
         # Yes needs the owner on the call; the repo cannot know that, so the text keeps the default.
@@ -81,8 +82,28 @@ class Submission(unittest.TestCase):
         for f, text in form_page.form_fields(self.cfg, self.text):
             self.assertIn(html.escape(f["label"]), page)
             self.assertIn(html.escape(text), page)
-        copyable = sum(1 for f in self.cfg["field"] if f.get("copy", True))
+        copyable = sum(1 for f, text in form_page.form_fields(self.cfg, self.text) if f.get("copy", True) and text)
         self.assertEqual(page.count("data-for="), copyable)
+
+    def test_form_fields_outside_submission(self):
+        fields = {f["label"]: (f, t) for f, t in form_page.form_fields(self.cfg, self.text)}
+        labels = [f["label"] for f in self.cfg["field"]]
+        self.assertEqual(labels[:7], ["Full Name", "Email", "Discord handle", "Country", "Time Zone", "Team name",
+                                      "Teammates"])
+        self.assertEqual(fields["Time Zone"][1], "UTC+08:00: Beijing, Singapore, Taipei, Perth")
+        self.assertEqual(fields["Country"][1], "Malaysia")
+        # Left empty on purpose: solo entry, no AI field text, no live-demo time while the answer is No.
+        for label in ("Team name", "Teammates", "How did you use AI and for what?", "Best time window on Dec 16-17"):
+            self.assertEqual(fields[label][1], "", label)
+
+    def test_personal_fields_stay_outside_the_repo(self):
+        personal = [f for f in self.cfg["field"] if f.get("from") == "private"]
+        self.assertEqual([f["label"] for f in personal], ["Full Name", "Email", "Discord handle"])
+        self.assertTrue(all("value" not in f for f in personal))
+        heads = {h for h, _ in form_page.sections(self.text)}
+        self.assertFalse(heads & {f["label"] for f in personal})
+        page = form_page.render(self.cfg, self.text, "<svg></svg>")
+        self.assertEqual(page.count(html.escape(self.cfg["page"]["missing"])), 3)
 
 
 class Fixture(unittest.TestCase):
@@ -107,6 +128,32 @@ class Fixture(unittest.TestCase):
         body = "a line that is long enough\nto be wrapped\n\nmake repro\nmake check"
         self.assertEqual(form_page.unwrap(body, 20),
                          "a line that is long enough to be wrapped\n\nmake repro\nmake check")
+
+    def test_fixed_and_private_fields(self):
+        cfg = dict(FIXTURE_CFG, page=dict(FIXTURE_CFG["page"], blank="leave blank", missing="not confirmed"))
+        cfg["field"] = [{"label": "Name", "hint": "h", "from": "private", "key": "name"},
+                        {"label": "Mail", "hint": "h", "from": "private", "key": "mail"},
+                        {"label": "Zone", "hint": "h", "from": "fixed", "value": "UTC+08:00"},
+                        {"label": "Team", "hint": "h", "from": "fixed", "value": ""}] + FIXTURE_CFG["field"]
+        self.assertEqual(form_page.problems(cfg, FIXTURE_MD), [])
+        fields = dict((f["label"], t) for f, t in form_page.form_fields(cfg, FIXTURE_MD, {"name": " Ana Lee "}))
+        self.assertEqual((fields["Name"], fields["Mail"], fields["Zone"], fields["Team"]), ("Ana Lee", "", "UTC+08:00", ""))
+        page = form_page.render(cfg, FIXTURE_MD, "<svg></svg>", {"name": "Ana Lee"})
+        # Copy buttons only where there is text: Name, Zone, Pitch, About.
+        self.assertEqual(page.count("data-for="), 4)
+        self.assertEqual((page.count("not confirmed"), page.count("leave blank")), (1, 1))
+        self.assertNotIn("Ana Lee", form_page.render(cfg, FIXTURE_MD, "<svg></svg>"))
+
+    def test_private_file_from_the_command_line(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as tmp:
+            details, out = Path(tmp) / "d.toml", Path(tmp) / "page.html"
+            details.write_text('full_name = "Ana Lee"\ndiscord = "ana"\n')
+            self.assertEqual(form_page.main(["--out", str(out), "--private", str(details)]), 0)
+            page = out.read_text()
+        self.assertIn(">Ana Lee</textarea>", page)
+        self.assertIn(">ana</textarea>", page)
+        self.assertIn("UTC+08:00", page)
 
     def test_meter_marks_over_limit(self):
         page = form_page.render(FIXTURE_CFG, FIXTURE_MD.replace("one two three four", "1 2 3 4 5 6 7"), "<svg></svg>")

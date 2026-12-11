@@ -3,9 +3,12 @@
 
     python3 tools/form_page.py --check            # fields, order and length limits only
     python3 tools/form_page.py --out PAGE.html    # the same checks, then write the page
+    python3 tools/form_page.py --out PAGE.html --private DETAILS.toml   # also fill the personal fields
 
 Each "## " heading of SUBMISSION.md is one form field. The labels, their order, the length limits and
-the page text come from config/form_page.toml. The page is one self-contained HTML file: no storage,
+the page text come from config/form_page.toml. Fields that are not in SUBMISSION.md are either fixed in
+the config or personal (name, e-mail, Discord): those come from a TOML file outside the repo, and are
+left empty with a warning on the page when the file or the key is missing. The page is one self-contained HTML file: no storage,
 no script other than the copy buttons (document.execCommand, which also works from a file:// URL).
 """
 import argparse
@@ -50,24 +53,37 @@ def measure(text: str) -> tuple:
     return len(text), len(text.split())
 
 
-def form_fields(cfg: dict, md: str) -> list:
+def source(f: dict) -> str:
+    return f.get("from", "submission")
+
+
+def field_text(f: dict, found: dict, private: dict, wrap_min: int) -> str:
+    kind = source(f)
+    if kind == "fixed":
+        return f["value"]
+    if kind == "private":
+        return str(private.get(f["key"], "")).strip()
+    return unwrap(found.get(f["label"], ""), wrap_min)
+
+
+def form_fields(cfg: dict, md: str, private: dict | None = None) -> list:
     """[(field config, pasted text)] for the configured fields, in config order."""
     found = dict(sections(md))
-    wrap_min = cfg["wrap_min"]
-    return [(f, unwrap(found.get(f["label"], ""), wrap_min)) for f in cfg["field"]]
+    return [(f, field_text(f, found, private or {}, cfg["wrap_min"])) for f in cfg["field"]]
 
 
 def problems(cfg: dict, md: str) -> list:
+    """Checks on the SUBMISSION.md fields; fixed and personal fields are not in that file."""
     msgs = []
     heads = [h for h, _ in sections(md)]
-    labels = [f["label"] for f in cfg["field"]]
+    labels = [f["label"] for f in cfg["field"] if source(f) == "submission"]
     missing = [label for label in labels if label not in heads]
     msgs += ["missing field: %s" % label for label in missing]
     present = [h for h in heads if h in labels]
     if not missing and present != labels:
         msgs.append("fields out of order: %s" % ", ".join(present))
     for f, text in form_fields(cfg, md):
-        if f["label"] in missing:
+        if source(f) != "submission" or f["label"] in missing:
             continue
         n_chars, n_words = measure(text)
         if not text:
@@ -99,15 +115,22 @@ def meter(f: dict, text: str, p: dict) -> str:
             '<span></span></div></div>')
 
 
+def note(f: dict, p: dict) -> str:
+    """The line under an empty field: left blank on purpose, or a personal detail not yet confirmed."""
+    missing = source(f) == "private"
+    return '<p class="count%s">%s</p>' % (" bad" if missing else "", html.escape(p["missing" if missing else "blank"]))
+
+
 def field_html(n: int, f: dict, text: str, p: dict) -> str:
     fid = "f%d" % n
     rows = max(1, min(30, text.count("\n") + 1 + len(text) // 95))
-    copy = f.get("copy", True)
+    copy = f.get("copy", True) and bool(text)
     button = (f'<button type="button" data-for="{fid}">{html.escape(p["copy"])}</button>' if copy else "")
+    status = meter(f, text, p) if text else note(f, p)
     return f"""<section class="field" aria-labelledby="{fid}-l">
 <div class="label"><h2 id="{fid}-l">{html.escape(f["label"])}</h2><p>{html.escape(f["hint"])}</p></div>
 <div class="value"><textarea id="{fid}" rows="{rows}" readonly aria-labelledby="{fid}-l">{html.escape(text)}</textarea>
-<div class="act">{button}{meter(f, text, p)}</div></div></section>"""
+<div class="act">{button}{status}</div></div></section>"""
 
 
 CSS = """
@@ -135,7 +158,7 @@ textarea:focus-visible,button:focus-visible{outline:2px solid var(--accent);outl
 button{font:600 1rem var(--sans);color:#181818;background:var(--accent);border:0;border-radius:4px;padding:10px 22px;min-height:44px;cursor:pointer}
 button:hover{filter:brightness(1.08)}button.done{background:var(--soft);color:var(--ink)}
 .limit{flex:1;min-width:12rem}.count{margin:0;font:500 .8rem/1.4 var(--mono);color:var(--muted)}
-.limit .count{margin-bottom:6px}.bad .count{color:var(--accent)}
+.limit .count{margin-bottom:6px}.bad .count,.count.bad{color:var(--accent)}
 .bar{position:relative;height:4px;background:var(--rule);max-width:20rem}
 .bar::before{content:"";position:absolute;inset:0 0 0 var(--band);background:var(--soft)}
 .bar span{position:absolute;left:0;top:0;bottom:0;width:var(--used);background:var(--ink)}
@@ -164,9 +187,9 @@ def logo_svg(svg: str) -> str:
     return re.sub(r'role="img" aria-label="[^"]*"', 'aria-hidden="true" focusable="false"', svg, count=1)
 
 
-def render(cfg: dict, md: str, svg: str) -> str:
+def render(cfg: dict, md: str, svg: str, private: dict | None = None) -> str:
     p = cfg["page"]
-    body = "\n".join(field_html(n, f, t, p) for n, (f, t) in enumerate(form_fields(cfg, md)))
+    body = "\n".join(field_html(n, f, t, p) for n, (f, t) in enumerate(form_fields(cfg, md, private)))
     steps = "".join("<li>%s</li>" % html.escape(s) for s in p["steps"])
     js = JS.replace("COPIED", repr(p["copied"])).replace("FAILED", repr(p["copy_failed"]))
     return f"""<!doctype html>
@@ -186,7 +209,12 @@ def main(argv: list | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--out", type=Path, help="write the page here")
     ap.add_argument("--check", action="store_true", help="check the fields only")
+    ap.add_argument("--private", type=Path, help="TOML file with the personal fields (kept outside the repo)")
     args = ap.parse_args(argv)
+    private = {}
+    if args.private:
+        with open(args.private, "rb") as fh:
+            private = tomllib.load(fh)
     cfg = load_config()
     md = (ROOT / cfg["source"]).read_text(encoding="utf-8")
     bad = problems(cfg, md)
@@ -195,7 +223,7 @@ def main(argv: list | None = None) -> int:
     if bad:
         return 1
     if args.out:
-        args.out.write_text(render(cfg, md, (ROOT / cfg["logo"]).read_text(encoding="utf-8")), encoding="utf-8")
+        args.out.write_text(render(cfg, md, (ROOT / cfg["logo"]).read_text(encoding="utf-8"), private), encoding="utf-8")
         print(args.out)
     elif not args.check:
         ap.error("give --out PAGE.html or --check")

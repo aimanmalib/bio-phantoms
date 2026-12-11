@@ -1,6 +1,9 @@
 # Settings for tools/form_page.py: the copy-and-paste page made from docs/submission/SUBMISSION.md.
-# The field labels are the labels of the live submission form; each one must be a "## " heading of
-# SUBMISSION.md, in this order. Limits are the form's own (checked by tests/test_submission.py).
+# The field labels are the labels of the live submission form, in the form's order. A field's text comes from
+#   from = "submission" (the default): the "## " heading of SUBMISSION.md with the same label, in this order;
+#   from = "fixed": the `value` below ("" = the form field stays empty);
+#   from = "private": key `key` of the file given with --private. Personal details never enter the repo.
+# Limits are the form's own (checked by tests/test_submission.py).
 # The page text is Malay: it is the guide for the person who fills in the form.
 
 source = "docs/submission/SUBMISSION.md"
@@ -16,10 +19,10 @@ title = "Borang bio-phantoms"
 heading = "Teks borang Dabao, sedia ditampal"
 lead = "Setiap kotak di bawah ialah satu medan borang, dengan label Inggeris yang sama seperti dalam borang. Tekan Salin, kemudian tampal."
 steps = [
-  "Tunggu repo dibuka kepada umum (Selasa 15 Dis, dari 10:00 waktu Malaysia). Buka pautan repo dalam tetingkap inkognito untuk memastikan ia boleh dilihat.",
+  "Tunggu repo dibuka kepada umum. Buka pautan repo dalam tetingkap inkognito dan pastikan ia boleh dilihat tanpa log masuk.",
   "Buka borang CrossBar dari pelayar anda sendiri dan log masuk dengan e-mel akaun Luma.",
-  "Untuk setiap kotak: tekan Salin, kemudian tampal ke medan yang sama labelnya.",
-  "Tekan Submit sebelum Selasa 15 Dis, 22:00 waktu Malaysia. Borang boleh disunting semula sehingga tutup.",
+  "Untuk setiap kotak: tekan Salin, kemudian tampal ke medan yang sama labelnya. Kotak bertanda kosong dibiarkan kosong dalam borang.",
+  "Tekan Submit pada Rabu 16 Dis, 07:15 hingga 08:30 waktu Malaysia. Borang tutup 10:00 (Selasa 15 Dis, 9pm ET). Tekan Submit sekali sahaja; borang boleh disunting semula sehingga tutup.",
   "Selepas Submit, tulis nota portal: dabao dihantar.",
 ]
 copy = "Salin"
@@ -30,7 +33,53 @@ words = "patah"
 limit = "had"
 over = "melebihi had"
 under = "kurang daripada had"
+blank = "Biarkan kosong dalam borang."
+missing = "Belum disahkan: isi sendiri, jangan teka."
 footer = "Dijana daripada docs/submission/SUBMISSION.md. Jangan sunting halaman ini; ubah fail itu dan jana semula."
+
+[[field]]
+label = "Full Name"
+from = "private"
+key = "full_name"
+hint = "Nama penuh."
+
+[[field]]
+label = "Email"
+from = "private"
+key = "email"
+hint = "E-mel yang didaftarkan di Luma. Semak alamat itu dalam e-mel pengesahan Luma; jangan teka."
+
+[[field]]
+label = "Discord handle"
+from = "private"
+key = "discord"
+hint = "Nama pengguna Discord yang sama dengan pos di saluran hackathon."
+
+[[field]]
+label = "Country"
+from = "fixed"
+value = "Malaysia"
+hint = "Pilih dalam senarai."
+copy = false
+
+[[field]]
+label = "Time Zone"
+from = "fixed"
+value = "UTC+08:00: Beijing, Singapore, Taipei, Perth"
+hint = "Pilih dalam senarai. Malaysia tiada dalam senarai; ini zon waktu yang sama."
+copy = false
+
+[[field]]
+label = "Team name"
+from = "fixed"
+value = ""
+hint = "Projek solo."
+
+[[field]]
+label = "Teammates"
+from = "fixed"
+value = ""
+hint = "Projek solo."
 
 [[field]]
 label = "Project Name"
@@ -54,7 +103,7 @@ max_words = 400
 
 [[field]]
 label = "Which parts of the Baochip silicon does it use?"
-hint = "Dalam borang ini kotak pilihan: tandakan BIO cores dan Xous sahaja. Jangan tandakan MMU, Crypto, Signing atau IRIS sebelum papan berjalan."
+hint = "Dalam borang ini kotak pilihan: tandakan BIO cores dan MMU / Xous sahaja. Jangan tandakan Crypto, Signing atau IRIS sebelum papan berjalan."
 copy = false
 
 [[field]]
@@ -64,6 +113,12 @@ hint = "Apa yang dibina semasa acara, dan apa yang diambil daripada orang lain."
 [[field]]
 label = "Why did you build it and what problem does it solve?"
 hint = "Medan pilihan: sebab projek ini dibina."
+
+[[field]]
+label = "How did you use AI and for what?"
+from = "fixed"
+value = ""
+hint = "Medan pilihan."
 
 [[field]]
 label = "Public source repo"
@@ -94,4 +149,17 @@ copy = false
 [[field]]
 label = "If shortlisted, 10-minute live demo on video call?"
 hint = "Pilih jawapan ini. Tukar kepada Yes hanya jika anda sendiri bersetuju hadir dalam panggilan video."
+copy = false
+
+[[field]]
+label = "Best time window on Dec 16-17"
+from = "fixed"
+value = ""
+hint = "Kosong kerana jawapan demo langsung ialah No. Jika anda sendiri memilih Yes, tulis waktu Malaysia yang anda boleh hadir."
+
+[[field]]
+label = "Agreements"
+from = "fixed"
+value = "Tanda keempat-empat kotak persetujuan."
+hint = "Empat kotak persetujuan di hujung borang. Tanda hanya SELEPAS repo dan video demo sudah awam."
 copy = false

@@ -9,6 +9,10 @@ explains it (`docs/decisions/`).
 
 ### Added
 
+- `tools/form_page.py --private FILE`: the copy-and-paste form page now lists every field of the live form in
+  its order. Fields that are not in `docs/submission/SUBMISSION.md` are fixed in `config/form_page.toml`
+  (country, time zone, the fields left empty) or read from a file outside the repo (name, e-mail, Discord); an
+  unconfirmed personal field shows a warning instead of a guess.
 - `make fifo-sweep` and `make fifo-check`: the RTL sweep of the FIFOs (`tools/fifo_sweep.py`, driver
   `sweep/fifo_main.cpp`), 2,272 cases with every one explained (ADR 0032); `make fifo-map` writes
   `docs/FIFO-MAP.md` from the result files and `make fifo-map-check` (in `make check`) fails when it is stale.
