@@ -9,6 +9,9 @@ explains it (`docs/decisions/`).
 
 ### Added
 
+- `spec/fifo_spec.py`: the specification of the four FIFOs between the host and the cores, written from the
+  Baochip-1x documentation (priority on the enqueue side, shared dequeue, full and empty, SFR_FLEVEL, SFR_FIFO_CLR),
+  with `config/fifo.toml` (documentation quotes, RTL anchors, sweep space) and `tests/test_fifo_spec.py` (ADR 0032).
 - `make xous-emu`: builds the Xous app at the pinned xous-core commit and runs it as a Xous process under the
   kernel in hosted mode, with the stand-in BIO block; `tools/xous_emu.py` writes `results/xous-emu.json` with the
   runner named, and `make xous-emu-check` (in `make check`) checks it. No chip takes part (ADR 0031).

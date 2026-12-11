@@ -1,0 +1,63 @@
+# Third block: the BIO FIFOs between the host and the cores (ADR 0032).
+# spec/fifo_spec.py is the executable specification; tests/test_fifo_spec.py
+# checks it against the quotes below (documentation) and the RTL anchors below.
+# Both files come from `make fetch`; the tests skip those checks when absent.
+
+# Documentation page the specification is written from.
+doc = "build/upstream/baochip_1x/docs/src/ch02-00-bio-overview.md"
+# RTL file of the block, and its key in config/upstream.toml [rtl_sha256].
+rtl = "build/upstream/bio_sim/rtl/bio_bdma.sv"
+rtl_key = "rtl/bio_bdma.sv"
+
+# Each sentence the specification relies on, quoted from `doc`.
+doc_quotes = [
+  "FIFO - 8-deep fifo head/tail access. Cores halt on overflow/underflow.",
+  "reading any of x16-x19 attempts to dequeue a value from one of the shared FIFOs. If the target FIFO is empty, then, the CPU execution would halt until a value appeared in the FIFO.",
+  "Likewise, writing to x16-x19 completes only if the FIFO has space.",
+  "Each FIFO can potentially receive data from any one of five sources: the host, plus four cores.",
+  "* Host always takes priority",
+  "* Lower numbered cores have priority over higher numbered cores",
+  "* Contested writes halt until the core’s turn comes up",
+  "The dequeue side of the FIFO simply replicates the output of the FIFO to multiple listeners if multiple dequeue requests arrive on the same cycle.",
+  "Reports the number of entries currently in each of the respective FIFOs.",
+  "| [3:0] | PCLK_REGFIFO_LEVEL0 | pclk_regfifo_level[0] read only status register |",
+  "Writes insert data into FIFO0. Writes are dropped if the FIFO is full.",
+  "Reads remove an entry from FIFO0 or returns the last value if empty.",
+  "Writing a `1` into a bit in this register causes the respective FIFO to have its status set to empty. It does not clear the contents of the FIFO - it merely causes the pointers to indicate that the FIFO is now empty.",
+  "- `SFR_TXF#`: The `Tx` end of the FIFO (i.e., data going to the BIO) corresponding only to the number of the handle.",
+]
+
+# RTL lines the sweep harness (next step) drives or observes; the tests check
+# that each one is present in `rtl`, so a moved upstream fails here first.
+rtl_anchors = [
+  "apb_acr #(.A('h10), .DW(32))     sfr_txf0             (.cr(fdin[0]), .ar(push[0]), .prdata32(),.*);",
+  "apb_asr #(.A('h20), .DW(32))     sfr_rxf0             (.sr(fdout[0]), .ar(pull[0]), .prdata32(),.*);",
+  "apb_acr  #(.A('h48), .DW(4))     sfr_fifo_clr         (.cr(fifo_to_reset), .ar(do_fifo_clr), .prdata32(), .*);",
+  "apb_acr #(.A('h10+4*p), .DW(32)) sfr_txf_alias          (.apbs(apbs_fifo[p]), .cr(fdin_alias[p]), .ar(push_alias[p]), .prdata32(),.*);",
+  "push_sync[k] | push_alias_sync[k]",
+  "pull_sync[k] | pull_alias_sync[k]",
+  ") select_wdata (",
+  ") select_rd (",
+  "            regfifo regfifo(",
+]
+
+# The FIFO module itself sits in its own file, in bio-sim only (the sparse
+# baochip-1x fetch does not include it). Hash checked when the file is present.
+[rtl_extra]
+path = "build/upstream/bio_sim/rtl/regfifo.v"
+sha256 = "3bf2945abf30fdc51d943827ad47f438fbf3dbfe1f0905d8c817cf3bda883a4d"
+
+# Sweep space for the RTL sweep (next step). A case is a start level, then one
+# or two steps of operations on one FIFO meant to arrive in one aclk cycle.
+# Host operations come from one APB master and cross into aclk one pclk cycle
+# apart, so a step holds at most one host operation (spec/fifo_spec.py rejects
+# more). Values are distinct per writer so every read names its writer.
+[sweep]
+fifos = [0, 3]
+start_levels = [0, 1, 7, 8]
+writers = ["host", "core0", "core1", "core2", "core3"]
+readers = ["host", "core0", "core1", "core3"]
+max_writers_per_step = 3
+max_readers_per_step = 2
+with_clear = true
+steps_per_case = 2

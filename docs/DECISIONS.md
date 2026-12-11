@@ -35,5 +35,6 @@ Each design decision in this repository is recorded in its own file in `decision
 | [0029](decisions/0029-reproducible-builds.md) | Same bytes from clean builds on two machines | accepted | 2026-12-10 |
 | [0030](decisions/0030-browser-checker.md) | A static checker in the browser | accepted | 2026-12-11 |
 | [0031](decisions/0031-xous-app-without-a-board.md) | Running the Xous app without a board | accepted | 2026-12-11 |
+| [0032](decisions/0032-third-block-fifos.md) | Third block: the FIFOs between the host and the cores | accepted | 2026-12-11 |
 
 A new decision adds a file in `decisions/` and a row here.

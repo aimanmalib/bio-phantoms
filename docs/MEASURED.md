@@ -198,7 +198,8 @@ to depth 25 from reset, for every instruction stream and every FIFO, event and G
 | 2026-12-11 | `time make test lint` on the shared host, after `make fetch`, with `tests/test_web_parity.py` (5 tests, ADR 0030) added to `9e944d6` | 476 tests then passed (0 skipped), lint 304 files, 0 problems; 130.4 s wall time on a busy shared host, most of it in the parity test |
 | 2026-12-11 | `time make test lint` on the shared host, after `make fetch`, with `tests/test_web_ui.py` (7 tests) added to `7bc626b` | 483 tests then passed (0 skipped), lint 312 files, 0 problems; 199.6 s wall time on a busy shared host, most of it in the parity test |
 | 2026-12-11 | `time make test lint` on the shared host, after `make fetch`, with `tests/test_ci_pages.py` (the Pages job in `ci.yml`, 5 tests) and the Malay register-name test added to `861fdd1` | 489 tests then passed (0 skipped), lint 313 files, 0 problems; 199.3 s wall time on a busy shared host, most of it in the parity test. Superseded by the next row |
-| 2026-12-11 | `time make test lint` on the shared host, after `make fetch`, with `tests/test_xous_emu.py` (15 tests, ADR 0031) added to `4d3dee7` | 504 tests pass (0 skipped), lint 320 files, 0 problems; 66.4 s wall time on the shared host. This is the one suite count every page uses |
+| 2026-12-11 | `time make test lint` on the shared host, after `make fetch`, with `tests/test_xous_emu.py` (15 tests, ADR 0031) added to `4d3dee7` | 504 tests then passed (0 skipped), lint 320 files, 0 problems; 66.4 s wall time on the shared host. Superseded by the next row |
+| 2026-12-11 | `time make test lint` on the shared host, after `make fetch`, with `tests/test_fifo_spec.py` (28 tests, ADR 0032) added to `b7d6be1` | 532 tests pass (0 skipped), lint 324 files, 0 problems; 35.9 s wall time on the shared host. This is the one suite count every page uses |
 
 ## Browser checker (`make web-check`, `tests/test_web_parity.py`, ADR 0030)
 
