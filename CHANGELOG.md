@@ -9,6 +9,9 @@ explains it (`docs/decisions/`).
 
 ### Added
 
+- A `demo` job in `.github/workflows/ci.yml` runs `make demo` after the check job on every push, holds the run
+  to the committed `demo/stuck/RESULTS.md` and keeps the table, the simulator logs and the three listings as the
+  artifact `demo-run` (ADR 0033).
 - `tools/form_page.py --private FILE`: the copy-and-paste form page now lists every field of the live form in
   its order. Fields that are not in `docs/submission/SUBMISSION.md` are fixed in `config/form_page.toml`
   (country, time zone, the fields left empty) or read from a file outside the repo (name, e-mail, Discord); an

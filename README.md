@@ -37,8 +37,8 @@ What to expect:
   writes `demo/stuck/RESULTS.md`: the `stuck` build passes the official check and its pin never rises in
   120,000 cycles; the `control` build rises at cycle 80; the `patched` build (same source, patched tools) at cycle 110.
 - `make test lint` ends with `OK` and `0 problems`.
-- The same `make test`, `make lint` and `make repro` run on every push in the public CI
-  (`.github/workflows/ci.yml`, ADR 0024).
+- The same `make test`, `make lint`, `make repro` and `make demo` run on every push in the public CI, which keeps the
+  demo's result table and simulator logs (`.github/workflows/ci.yml`, ADR 0024 and ADR 0033).
 - Try it in the browser, no Docker: `make web-serve`, open the address it prints, press "Load example" or paste
   `objdump -d` output (`web/`, [screenshot](docs/media/web-checker.png)). It runs the same tables as the Python reference.
 

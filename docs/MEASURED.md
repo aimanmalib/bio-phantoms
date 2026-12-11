@@ -27,6 +27,7 @@ cell by cell; any difference makes `make repro` exit 1.
 | 2026-11-13 | `make demo` (simulation) | demo build: `gpio_out[16]` never rises in 120,000 cycles; control build (`LED_PINS = 0x00F00000`, otherwise identical, no U-type word with field 20 or 30): `gpio_out[20]` rises at cycle 80 (`demo/stuck/RESULTS.md`) |
 | 2026-11-13 | `time make demo` | 59.9 s wall time on the host including a fresh toolchain image build; 34.8 s when the image is already present |
 | 2026-11-14 | `time make demo` (with the patched build) | third build `patched`: the same `main.c` built with bio-sim `sw/` after `upstream/patches/`; `lui x11,0xff0` is rewritten to `lui x11,0xf00` plus `x5` arithmetic, no U-type word with a phantom rs1 field is left, the post-link check passes, and `gpio_out[16]` first rises at cycle 110 (the unpatched build: never within 120,000 cycles; control: cycle 80); 1 min 42.8 s wall time including a fresh toolchain image build |
+| 2026-12-11 | `make demo` in the `demo` job of the public CI (`ci.yml`, ADR 0033), run 48899970254 on `f8c9936`, ubuntu-24.04 runner | stuck: check PASS, pin 16 never rises; control: rises at cycle 80; patched: rises at cycle 110; `git diff --exit-code -- demo/stuck/RESULTS.md` passes; the artifact `demo-run` holds 13 files, 7,244 bytes; the job took 75 s from start to end, including the toolchain image build |
 
 
 ## Upstream line references (`make issue-draft`)
