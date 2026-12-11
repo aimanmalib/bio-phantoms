@@ -43,6 +43,43 @@ jobs:
       - name: The replay leaves the committed results unchanged
         run: git diff --exit-code
 
+  # The C demo (README "Judges in 2 minutes", ADR 0033): three firmware builds
+  # with bio-sim's own toolchain, run in the pinned bio-sim image. The script
+  # exits 1 on a wrong outcome; the committed demo/stuck/RESULTS.md (stuck: no
+  # rise in 120,000 cycles, control and patched rise) must come out byte for
+  # byte, so the expected cycles live in that file, not here.
+  demo:
+    needs: check
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - name: Check out
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+
+      - name: Build and simulate the three demo builds
+        run: make demo
+
+      - name: The run gives the committed result table
+        run: |
+          grep -E '^\| (stuck|control|patched) \|' demo/stuck/RESULTS.md
+          git diff --exit-code -- demo/stuck/RESULTS.md
+
+      - name: Keep the result, the listings and the simulator logs
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: demo-run
+          path: |
+            demo/stuck/RESULTS.md
+            build/demo/out/
+            build/demo/sw/stuck/stuck.dis
+            build/demo/sw/control/control.dis
+            build/demo/sw-patched/patched/patched.dis
+          if-no-files-found: warn
+          retention-days: 30
+
   # The browser checker (web/, ADR 0030) on GitHub Pages. The job runs only on
   # main of a public repository, so a private repository skips it and CI stays
   # green. The artifact is the web/ folder alone.
