@@ -28,7 +28,7 @@ A time-boxed spike (one hour allowed, nine minutes used) looked at the tree at t
 - A works. A small app crate (the library, `FakeBio`, and the seed from `xous::create_server_id`, the same call
   the board build uses) was added to the tree's workspace next to `apps-dabao/helloworld` and built with
   `cargo build --release --features hosted -p xous-log -p xous-names -p bio-phantoms-hosted`. The kernel was
-  started with `cargo run --release -- <log> <names> <app>` in `kernel/`. The app ran as PID 5, logged through
+  started with `cargo run --release -- <log> <names> <app>` in `kernel/`. The app ran as PID 5 (the spike also started the tick timer server), logged through
   the log server, printed the result file between the board build's marker lines, and its score line read
   `608 of 608 readings match the RTL (exit 0)` with `48 merged, 0 one-writer, 0 outside` for the event cases.
   Toolchain: rustc 1.100.1. Build and both runs took under two minutes on a four-core machine.
