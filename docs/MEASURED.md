@@ -195,7 +195,8 @@ to depth 25 from reset, for every instruction stream and every FIFO, event and G
 | 2026-12-10 | `time make test lint` on the shared host, after `make fetch`, with the two form field tests in `tests/test_submission.py` added to `6dc16d3` | 458 tests then passed (0 skipped), lint 291 files, 0 problems; 22.5 s wall time on a busy shared host. Superseded by the next row |
 | 2026-12-10 | `time make test lint` on the shared host, after `make fetch`, with `tests/test_reproducible.py` (11 tests, ADR 0029) added to `27bc32d` | 469 tests then passed (0 skipped), lint 296 files, 0 problems; 43.3 s wall time on a busy shared host. Superseded by the next row |
 | 2026-12-10 | `time make test lint` on the shared host, after `make fetch`, with the two scan setting tests in `tests/test_hackathon_scan.py` added to `fe347d3` | 471 tests then passed (0 skipped), lint 296 files, 0 problems; 49.7 s wall time on a busy shared host. Superseded by the next row |
-| 2026-12-11 | `time make test lint` on the shared host, after `make fetch`, with `tests/test_web_parity.py` (5 tests, ADR 0030) added to `9e944d6` | 476 tests pass (0 skipped), lint 304 files, 0 problems; 130.4 s wall time on a busy shared host, most of it in the parity test. This is the one suite count every page uses |
+| 2026-12-11 | `time make test lint` on the shared host, after `make fetch`, with `tests/test_web_parity.py` (5 tests, ADR 0030) added to `9e944d6` | 476 tests then passed (0 skipped), lint 304 files, 0 problems; 130.4 s wall time on a busy shared host, most of it in the parity test |
+| 2026-12-11 | `time make test lint` on the shared host, after `make fetch`, with `tests/test_web_ui.py` (7 tests) added to `7bc626b` | 483 tests pass (0 skipped), lint 312 files, 0 problems; 199.6 s wall time on a busy shared host, most of it in the parity test. This is the one suite count every page uses |
 
 ## Browser checker (`make web-check`, `tests/test_web_parity.py`, ADR 0030)
 
@@ -204,6 +205,8 @@ to depth 25 from reset, for every instruction stream and every FIFO, event and G
 | 2026-12-11 | `python3 -m unittest tests.test_web_parity` (node 22.23.1, Python 3.12) | 1,107,848 words (1,097,853 distinct words of the ten sweep files, the example words of `docs/ERRATA-MAP.md`, the demo word and 10,000 random words, seed 20261211): `web/bio_check.js` and `tools/phantom_report.py` give the same report for every word, 0 differ; 5 tests in this module pass in 100.3 s wall time on a busy shared host |
 | 2026-12-11 | the same module, sabotage test: one line of a copy of `web/tables.js` changed (x30 `readable` true to false) | 1 of the 3 test words gets a different report (`lw x10,0(x30)` then lists x30 as an undefined read), so the test fails on a changed table line |
 | 2026-12-11 | `make web-check` | `web/tables.js` equals what `tools/web_tables.py` writes; exit status 0 |
+| 2026-12-11 | `python3 tools/web_shot.py` on a copy of `web/` (Playwright: WebKit as iPhone 13, WebKit at 320 px, Chromium at 1440 px; example loaded, then the Malay text) | in all 3 views the example gives 4 rows, the field 30 / x30 row is listed, page `scrollWidth` equals `clientWidth` in both languages and no cell content sticks out of its row; with the narrow-screen badge wrap rule removed the 320 px Malay view fails (1 badge outside its row). `docs/media/web-checker.png` is the Chromium view |
+| 2026-12-11 | `python3 -m unittest tests.test_web_ui` | 7 tests pass: English and Malay strings have the same keys, every key the page names exists, the page loads nothing from another site and uses no storage, and the built-in example reports 4 words, 3 with a phantom field, 1 reported and 2 missed by the official check |
 
 ## History scan (`make history-scan`, ADR 0017)
 

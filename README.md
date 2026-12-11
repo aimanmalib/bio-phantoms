@@ -38,6 +38,8 @@ What to expect:
 - `make test lint` ends with `OK` and `0 problems`.
 - The same `make test`, `make lint` and `make repro` run on every push in the public CI
   (`.github/workflows/ci.yml`, ADR 0024).
+- Try it in the browser, no Docker: `make web-serve`, open the address it prints, press "Load example" or paste
+  `objdump -d` output (`web/`, [screenshot](docs/media/web-checker.png)). It runs the same tables as the Python reference.
 
 ## What I found
 
@@ -107,7 +109,7 @@ is a finding; please open an issue with the files from `silicon/results/`.
 
 `make check` runs the unit tests, the number check and a fast check of each result: the executable specification, a
 sample of the sweep, the quick replay, the patched tools against the sweep, the board kit against a fake console, the
-contexts and the header mark. `make test lint` gives 476 tests passing and 0 lint problems; M8 in `docs/MEASURED.md`
+contexts and the header mark. `make test lint` gives 483 tests passing and 0 lint problems; M8 in `docs/MEASURED.md`
 also times all three commands from a fresh copy. `docs/METHOD.md` lists the targets that rebuild each result from scratch.
 
 ## Method

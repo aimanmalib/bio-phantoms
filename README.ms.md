@@ -39,6 +39,9 @@ make test lint   # ujian unit dan semakan angka dokumen
 
 `make demo` mengambil sumber hulu yang dipin sendiri (`make fetch`) sebelum membina.
 
+Cuba dalam pelayar tanpa Docker: `make web-serve`, buka alamat yang dicetak, tekan "Muat contoh" atau tampal keluaran
+`objdump -d` (`web/`, dengan butang BM). Halaman itu memakai jadual yang sama dengan rujukan Python.
+
 Butiran kaedah, had dan keputusan: [README.md](README.md) (bahasa Inggeris) dan `docs/METHOD.md`.
 
 ## Lesen

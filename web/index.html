@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; script-src 'self'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="color-scheme" content="dark">
+<title>BIO phantom checker</title>
+<meta name="description" content="Paste BIO instruction words and see which ones act on a BIO register the instruction never names.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+<script type="module" src="app.js"></script>
+</head>
+<body>
+<a class="skip" href="#input" data-i18n="input_label">Instruction words</a>
+<header class="top">
+  <div class="brand">
+    <svg class="ghost" viewBox="0 0 8 8" aria-hidden="true"><path d="M2 0h4v1h1v1h1v6H7V7H6v1H5V7H3v1H2V7H1v1H0V2h1V1h1z"/><path class="eye" d="M2 3h1v2H2zM5 3h1v2H5z"/></svg>
+    <h1 data-i18n="title">BIO phantom checker</h1>
+  </div>
+  <nav class="lang" aria-label="Language" data-i18n-aria="language">
+    <button type="button" data-lang="en" aria-pressed="true">EN</button>
+    <button type="button" data-lang="ms" aria-pressed="false">BM</button>
+  </nav>
+</header>
+
+<main>
+  <p class="tagline" data-i18n="tagline"></p>
+
+  <section class="panel" aria-labelledby="input-label">
+    <label id="input-label" for="input" data-i18n="input_label">Instruction words</label>
+    <textarea id="input" rows="8" spellcheck="false" autocomplete="off" autocapitalize="off" aria-describedby="input-hint"></textarea>
+    <p id="input-hint" class="hint" data-i18n="input_hint"></p>
+    <div class="actions">
+      <button type="button" id="check" class="primary" data-i18n="check">Check</button>
+      <button type="button" id="example" data-i18n="example">Load example</button>
+      <button type="button" id="clear" data-i18n="clear">Clear</button>
+      <label class="toggle"><input type="checkbox" id="hide-clean"> <span data-i18n="hide_clean"></span></label>
+    </div>
+  </section>
+
+  <section class="results" aria-live="polite">
+    <p id="summary" class="summary" data-i18n="empty"></p>
+    <div class="table-wrap">
+      <table id="table" hidden>
+        <thead><tr>
+          <th scope="col" data-i18n="line"></th>
+          <th scope="col" data-i18n="word"></th>
+          <th scope="col" data-i18n="instruction"></th>
+          <th scope="col" data-i18n="field"></th>
+          <th scope="col" data-i18n="register"></th>
+          <th scope="col" data-i18n="effect"></th>
+          <th scope="col" data-i18n="official"></th>
+        </tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+    <p id="truncated" class="hint" hidden></p>
+    <details id="skipped" hidden>
+      <summary data-i18n="skipped"></summary>
+      <ul id="skipped-list"></ul>
+    </details>
+  </section>
+</main>
+
+<footer class="foot">
+  <p data-i18n="footer"></p>
+  <p><a id="errata-link" data-i18n="errata_link" href="#"></a> · <a id="source-link" data-i18n="source_link" href="#"></a></p>
+</footer>
+</body>
+</html>
