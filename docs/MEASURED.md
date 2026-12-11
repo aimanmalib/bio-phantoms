@@ -206,7 +206,7 @@ to depth 25 from reset, for every instruction stream and every FIFO, event and G
 | 2026-12-11 | the same module, sabotage test: one line of a copy of `web/tables.js` changed (x30 `readable` true to false) | 1 of the 3 test words gets a different report (`lw x10,0(x30)` then lists x30 as an undefined read), so the test fails on a changed table line |
 | 2026-12-11 | `make web-check` | `web/tables.js` equals what `tools/web_tables.py` writes; exit status 0 |
 | 2026-12-11 | `python3 tools/web_shot.py` on a copy of `web/` (Playwright: WebKit as iPhone 13, WebKit at 320 px, Chromium at 1440 px; example loaded, then the Malay text) | in all 3 views the example gives 4 rows, the field 30 / x30 row is listed, page `scrollWidth` equals `clientWidth` in both languages and no cell content sticks out of its row; with the narrow-screen badge wrap rule removed the 320 px Malay view fails (1 badge outside its row). `docs/media/web-checker.png` is the Chromium view |
-| 2026-12-11 | `python3 -m unittest tests.test_web_ui` | 7 tests pass: English and Malay strings have the same keys, every key the page names exists, the page loads nothing from another site and uses no storage, and the built-in example reports 4 words, 3 with a phantom field, 1 reported and 2 missed by the official check |
+| 2026-12-11 | `python3 -m unittest tests.test_web_ui` | the module's 7 tests all pass: English and Malay strings have the same keys, every key the page names exists, the page loads nothing from another site and uses no storage, and the built-in example reports 4 words, 3 with a phantom field, 1 reported and 2 missed by the official check |
 
 ## History scan (`make history-scan`, ADR 0017)
 
