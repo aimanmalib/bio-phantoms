@@ -59,7 +59,8 @@ All of the code in the repo is new. I started on 13 November, ten days into the 
 New: the executable spec of the BIO register table, the sweep driver and classifier, the generated errata map, the
 formal properties, the C demo, the patches to bio-sim's check and rewriter with their tests, the event register sweep,
 the board replay kit, the Xous app, the scan of other entries, the upstream issue, and the pull requests to bio-sim and
-xous-core.
+xous-core. The Xous app runs as a Xous process under the kernel in hosted mode (make xous-emu, 608 of 608 readings
+match); its BIO answers come from the RTL table, not the chip.
 
 Brought in and used unchanged, at pinned commits: bio-sim and its Docker image, the RTL and the errata page from
 baochip-1x (fetched and checked by hash, not copied), xous-core, Verilator, SymbiYosys, and bio-loader's upload

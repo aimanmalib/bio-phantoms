@@ -67,6 +67,16 @@ writes `loader.uf2`, `xous.uf2`, `apps.uf2`, `SHA256SUMS` and `BUILD-INFO.txt`. 
 every `print_every_s` seconds; `capture.py` saves one copy. The image is a developer image: read `FLASH.md`
 before putting it on a board.
 
+## Hosted build
+
+`hosted/` is the crate `bio-phantoms-hosted`: the same run with `FakeBio`, as a Xous process under the
+xous-core kernel in hosted mode (ADR 0031), with the log server and the seed from the kernel's pool.
+
+    make xous-emu
+
+builds it in the pinned tree (`hosted/run-hosted.sh`), runs it and writes `results/xous-emu.json` with
+`"runner": "xous-hosted"`. Every BIO answer there comes from the RTL table, so it tests the app, not the chip.
+
 ## Layout
 
 | File | What it holds |
@@ -80,5 +90,7 @@ before putting it on a board.
 | `src/main.rs` | the host command |
 | `board/src/main.rs` | the chip side: BIO block, TRNG seed, serial output |
 | `board/build-image.sh` | builds the Dabao image in the pinned xous-core tree |
+| `hosted/src/main.rs` | the hosted-mode app: stand-in BIO block, kernel seed, console output |
+| `hosted/run-hosted.sh` | builds and runs it under the hosted kernel in the pinned tree |
 | `capture.py` | saves the result file from the USB serial console |
 | `FLASH.md` | putting the image on a dedicated test board, and going back |

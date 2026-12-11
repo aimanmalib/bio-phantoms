@@ -9,6 +9,9 @@ explains it (`docs/decisions/`).
 
 ### Added
 
+- `make xous-emu`: builds the Xous app at the pinned xous-core commit and runs it as a Xous process under the
+  kernel in hosted mode, with the stand-in BIO block; `tools/xous_emu.py` writes `results/xous-emu.json` with the
+  runner named, and `make xous-emu-check` (in `make check`) checks it. No chip takes part (ADR 0031).
 - A `pages` job in `.github/workflows/ci.yml` that publishes `web/` alone with GitHub Pages after the check job
   passes; it runs only on `main` of a public repository, so CI stays green while the repository is private (ADR 0030).
 - The browser checker page (`web/index.html`, `make web-serve`): paste instruction words or `objdump -d` output and

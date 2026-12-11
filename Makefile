@@ -82,6 +82,11 @@
 #                     (tools/xous_plan.py, config/xous.toml); make xous-plan-check (in
 #                     make check) fails when stale
 #   make xous-test    cargo test of the app's host build (silicon/xous/; needs cargo)
+#   make xous-emu     run the app as a Xous process under the pinned xous-core kernel in
+#                     hosted mode (silicon/xous/hosted/run-hosted.sh; needs git, cargo and
+#                     network; about 2 minutes) and write results/xous-emu.json; stand-in
+#                     BIO block, no chip (ADR 0031). make xous-emu-check (in make check)
+#                     checks the committed file
 #   make video-record  run the commands of each terminal scene of config/video_film.toml under
 #                     asciinema; rewrites docs/media/casts/ (needs make fetch and the demo
 #                     and formal images; about 6 minutes)
@@ -104,9 +109,9 @@ PYTHON      ?= python3
 IMAGE_BUILD ?= docker build
 BUILD_DIR   ?= build
 
-.PHONY: check test lint repro repro-quick sweep-check sweep-tidy errata-map errata-map-check upstream-test check-against-sweep check-against-sweep-check upstream-scan upstream-scan-check silicon silicon-check contexts contexts-check spec-sv spec-sv-gen formal-find crosscheck demo issue-draft params fetch video-record video gif upstream-head history-scan logo logo-check social social-check figures figures-check video-film kit xous-plan xous-plan-check xous-test events-sweep events-check events-map events-map-check split-check live-demo board-demo board-demo-check board-demo-sim web web-check web-serve web-shot reproducible
+.PHONY: check test lint repro repro-quick sweep-check sweep-tidy errata-map errata-map-check upstream-test check-against-sweep check-against-sweep-check upstream-scan upstream-scan-check silicon silicon-check contexts contexts-check spec-sv spec-sv-gen formal-find crosscheck demo issue-draft params fetch video-record video gif upstream-head history-scan logo logo-check social social-check figures figures-check video-film kit xous-plan xous-plan-check xous-test xous-emu xous-emu-check events-sweep events-check events-map events-map-check split-check live-demo board-demo board-demo-check board-demo-sim web web-check web-serve web-shot reproducible
 
-check: test lint spec-sv sweep-check repro-quick upstream-test check-against-sweep-check silicon-check contexts-check logo-check social-check figures-check xous-plan-check events-check events-map-check hackathon-scan-check board-demo-check web-check
+check: test lint spec-sv sweep-check repro-quick upstream-test check-against-sweep-check silicon-check contexts-check logo-check social-check figures-check xous-plan-check events-check events-map-check hackathon-scan-check board-demo-check web-check xous-emu-check
 
 test:
 	$(PYTHON) -m unittest discover -s tests -q
@@ -146,6 +151,14 @@ xous-plan-check:
 
 xous-test:
 	cd silicon/xous && cargo test --offline --locked
+
+XOUS_EMU_OUT ?= build/xous-emu
+xous-emu:
+	silicon/xous/hosted/run-hosted.sh $(XOUS_EMU_OUT)
+	$(PYTHON) tools/xous_emu.py record --log $(XOUS_EMU_OUT)/hosted-run.txt --info $(XOUS_EMU_OUT)/BUILD-INFO.txt
+
+xous-emu-check:
+	$(PYTHON) tools/xous_emu.py check
 
 repro:
 	$(PYTHON) tools/repro.py

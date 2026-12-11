@@ -14,7 +14,8 @@ Over 1,310,224 simulated cases, the official post-link check misses 288,632 of t
 <img src="docs/media/waveform.svg" width="720" alt="LED pin traces from the demo: the control build rises at cycle 80, the patched build at cycle 110, the stuck build never rises in 120,000 cycles"></p>
 
 Silicon status: RTL only so far. The board replay kit in `silicon/` has not been run on a board yet, so nothing
-below is a claim about silicon. Every number here has a row in `docs/MEASURED.md` with the command that produced it.
+below is a claim about silicon. The Xous app runs as a Xous process in hosted mode (`make xous-emu`); its BIO answers
+come from the RTL table, not the chip. Every number here has a row in `docs/MEASURED.md` with the command behind it.
 
 ## Judges in 2 minutes
 
@@ -109,7 +110,7 @@ is a finding; please open an issue with the files from `silicon/results/`.
 
 `make check` runs the unit tests, the number check and a fast check of each result: the executable specification, a
 sample of the sweep, the quick replay, the patched tools against the sweep, the board kit against a fake console, the
-contexts and the header mark. `make test lint` gives 489 tests passing and 0 lint problems; M8 in `docs/MEASURED.md`
+contexts and the header mark. `make test lint` gives 504 tests passing and 0 lint problems; M8 in `docs/MEASURED.md`
 also times all three commands from a fresh copy. `docs/METHOD.md` lists the targets that rebuild each result from scratch.
 
 ## Method

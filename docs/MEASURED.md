@@ -197,7 +197,8 @@ to depth 25 from reset, for every instruction stream and every FIFO, event and G
 | 2026-12-10 | `time make test lint` on the shared host, after `make fetch`, with the two scan setting tests in `tests/test_hackathon_scan.py` added to `fe347d3` | 471 tests then passed (0 skipped), lint 296 files, 0 problems; 49.7 s wall time on a busy shared host. Superseded by the next row |
 | 2026-12-11 | `time make test lint` on the shared host, after `make fetch`, with `tests/test_web_parity.py` (5 tests, ADR 0030) added to `9e944d6` | 476 tests then passed (0 skipped), lint 304 files, 0 problems; 130.4 s wall time on a busy shared host, most of it in the parity test |
 | 2026-12-11 | `time make test lint` on the shared host, after `make fetch`, with `tests/test_web_ui.py` (7 tests) added to `7bc626b` | 483 tests then passed (0 skipped), lint 312 files, 0 problems; 199.6 s wall time on a busy shared host, most of it in the parity test |
-| 2026-12-11 | `time make test lint` on the shared host, after `make fetch`, with `tests/test_ci_pages.py` (the Pages job in `ci.yml`, 5 tests) and the Malay register-name test added to `861fdd1` | 489 tests pass (0 skipped), lint 313 files, 0 problems; 199.3 s wall time on a busy shared host, most of it in the parity test. This is the one suite count every page uses |
+| 2026-12-11 | `time make test lint` on the shared host, after `make fetch`, with `tests/test_ci_pages.py` (the Pages job in `ci.yml`, 5 tests) and the Malay register-name test added to `861fdd1` | 489 tests then passed (0 skipped), lint 313 files, 0 problems; 199.3 s wall time on a busy shared host, most of it in the parity test. Superseded by the next row |
+| 2026-12-11 | `time make test lint` on the shared host, after `make fetch`, with `tests/test_xous_emu.py` (15 tests, ADR 0031) added to `4d3dee7` | 504 tests pass (0 skipped), lint 320 files, 0 problems; 66.4 s wall time on the shared host. This is the one suite count every page uses |
 
 ## Browser checker (`make web-check`, `tests/test_web_parity.py`, ADR 0030)
 
@@ -236,6 +237,16 @@ to depth 25 from reset, for every instruction stream and every FIFO, event and G
 | 2026-12-08 | `silicon/xous/board/build-image.sh OUT` on `git archive` of commit `25f01a9` (event cases, ADR 0027; xous-core `99bbfcc`, rustc 1.100.1, on a build machine) | builds; the bao1x-hal register names for the event set, clear and status ports compile; `loader.uf2` and `xous.uf2` unchanged (`13395b1c…`, `34d5d037…`), `apps.uf2` 419,328 bytes (`eb9d0d46…`); a build of the uncommitted tree before the commit gave the same three hashes. Built only: no board has run it |
 | 2026-12-08 | `python3 -m unittest tests.test_xous_capture tests.test_kit_zip` | 17 tests in these two modules pass: result between the markers (whole copy, a copy cut short, log prefix, other schema), the board crate prints the markers capture looks for, plan and Malay guide carry the configured timings, image files go in both kit zips and a file that does not match `SHA256SUMS` stops the kit build |
 | 2026-12-08 | `make check` | 308 unit tests and 32 sweep-tool tests pass; 6 min 22 s wall time on the shared host |
+
+## Xous app, hosted mode (`make xous-emu`, `results/xous-emu.json`, ADR 0031)
+
+No board and no chip: the app runs as a Xous process under the xous-core kernel in hosted mode, and every BIO answer
+comes from the RTL table in `silicon/xous/src/fake.rs`.
+
+| Date (UTC) | Command | Result |
+|---|---|---|
+| 2026-12-11 | `silicon/xous/hosted/run-hosted.sh OUT` on a copy of the working tree before commit (xous-core `99bbfcc`, rustc 1.100.1, on a 2-vCPU build machine), then `tools/xous_emu.py record` | The kernel starts the log server, the name server and the app as PID 5; the app prints its result and score line `608 of 608 readings match the RTL (exit 0)`; event register `48 merged, 0 one-writer, 0 outside (of 48 event readings)`; seed `0xbaf941113b6d0ff6` from the hosted kernel's pool. Build 44 s, run 1 s, 85 s for the whole job. The kernel then exits with status 134 (its shutdown panic at this commit), after the result is out. `results/xous-emu.json`: 1,291 lines, runner `xous-hosted` |
+| 2026-12-11 | `python3 -m unittest tests.test_xous_emu` | the module's 15 tests all pass: the result is found when a log line from another process lands inside it (and is not found without the filter), the committed file follows the board result schema, names the hosted runner and the pinned commit, its score counts its readings, and it is not in `silicon/results/` |
 
 ## Same bytes on two machines (`make reproducible`, `results/reproducible.json`, ADR 0029)
 
