@@ -68,14 +68,14 @@ with the patched tools, the same source runs.
 
 <p align="center"><img src="docs/media/demo.gif" width="720" alt="Terminal recording: the official post-link check passes the C demo, and the core never raises its pin"></p>
 
-## Second block: the event register
+## Two more blocks: the event register and the FIFOs
 
-The same method on a second block: the event register that the host and the four BIO cores set and clear
-(`spec/events_spec.py`, `tools/events_sweep.py`). Over 22,100 cases with up to three writers in one clock cycle
-and 5,000 cases with writes in two cycles, 0 are left unexplained. The documents do not say what happens when two
-writers hit the register in the same cycle; in the RTL only one set and one clear count, in the order host, core 0,
-1, 2, 3, and the rest are lost with no error: 4,440 cases. A bit set and cleared in one cycle keeps its value. Tables
-and examples: `docs/EVENTS-MAP.md`.
+Same method, 0 cases unexplained in each (`spec/events_spec.py`, `spec/fifo_spec.py`; tables in the two maps):
+
+| Block | Cases | Not in the documents, found in the RTL | Map |
+|---|---|---|---|
+| Event register (host and cores set and clear) | 22,100 in one cycle, 5,000 over two | two writers in one cycle: one set and one clear count (host, core 0, 1, 2, 3), the rest are lost with no error, in 4,440 cases; a bit set and cleared in one cycle keeps its value | `docs/EVENTS-MAP.md` |
+| FIFOs between host and cores | 2,272 | a contested core write is documented to halt; it carries on and its value is lost (1,184 writes). A FIFO documented as 8-deep takes a ninth entry (150 cases) | `docs/FIFO-MAP.md` |
 
 ## Run it on a Dabao
 
@@ -103,14 +103,14 @@ is a finding; please open an issue with the files from `silicon/results/`.
 - **Open.** Apache-2.0. Upstream sources are fetched at pinned commits and checked by hash; every result has a
   `make` target and a row in `docs/MEASURED.md`. Clean builds on two machines give the same bytes for the three demo
   binaries and the Xous board image (`results/reproducible.json`, ADR 0029).
-- **Uses the silicon.** Two blocks of the BIO: the register file and the event register. The board kit uses one
-  core and FIFO0 through the stock console.
+- **Uses the silicon.** Three blocks of the BIO: the register file, the event register and the FIFOs. The board kit
+  uses one core and FIFO0 through the stock console.
 
 ## Tests
 
 `make check` runs the unit tests, the number check and a fast check of each result: the executable specification, a
 sample of the sweep, the quick replay, the patched tools against the sweep, the board kit against a fake console, the
-contexts and the header mark. `make test lint` gives 554 tests passing and 0 lint problems; M8 in `docs/MEASURED.md`
+contexts and the header mark. `make test lint` gives 560 tests passing and 0 lint problems; M8 in `docs/MEASURED.md`
 also times all three commands from a fresh copy. `docs/METHOD.md` lists the targets that rebuild each result from scratch.
 
 ## Method

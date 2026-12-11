@@ -9,6 +9,9 @@ explains it (`docs/decisions/`).
 
 ### Added
 
+- `make fifo-sweep` and `make fifo-check`: the RTL sweep of the FIFOs (`tools/fifo_sweep.py`, driver
+  `sweep/fifo_main.cpp`), 2,272 cases with every one explained (ADR 0032); `make fifo-map` writes
+  `docs/FIFO-MAP.md` from the result files and `make fifo-map-check` (in `make check`) fails when it is stale.
 - `spec/fifo_spec.py`: the specification of the four FIFOs between the host and the cores, written from the
   Baochip-1x documentation (priority on the enqueue side, shared dequeue, full and empty, SFR_FLEVEL, SFR_FIFO_CLR),
   with `config/fifo.toml` (documentation quotes, RTL anchors, sweep space) and `tests/test_fifo_spec.py` (ADR 0032).

@@ -20,6 +20,8 @@ pernah diminta. Semakan rasmi selepas paut melaporkan PASS, tetapi pin LED tidak
 
 - Peta lengkap kesan daftar hantu, dijana daripada sapuan RTL dengan Verilator (`docs/ERRATA-MAP.md`).
 - Semakan formal terhad dengan SymbiYosys (`formal/`).
+- Kaedah yang sama pada dua blok lagi: daftar acara dan FIFO antara hos dengan teras (`docs/EVENTS-MAP.md`,
+  `docs/FIFO-MAP.md`).
 - Tampalan untuk alat semakan rasmi dan penulis semula C ke himpunan, dengan ujian (`upstream/patches/`).
 - Kit ulang tayang untuk papan Dabao stok melalui konsol USB, tanpa tukar perisian tegar (`silicon/`).
   Kit ini belum dijalankan pada papan; ia diuji dengan konsol palsu.

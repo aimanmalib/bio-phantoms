@@ -121,3 +121,9 @@ class = "ninth_entry"
 [[sweep.check]]
 id = "f0/L0/hp+0q"            # a core read of an empty FIFO filled in the same cycle completes 2 cycles later
 class = "late_read"
+
+# docs/FIFO-MAP.md is written by tools/fifo_map.py (`make fifo-map`) from the
+# csv files above; `make fifo-map-check` (in `make check`) fails when it is stale.
+[map]
+md = "docs/FIFO-MAP.md"
+template = "tools/templates/fifo-map.md"

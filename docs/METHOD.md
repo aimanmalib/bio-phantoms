@@ -5,8 +5,8 @@ How the errata map is built, step by step, and what each step does not show. Eve
 `docs/DECISIONS.md`.
 
 The chain is: specification → RTL sweep → explanation of every mismatch → wider contexts → bounded formal check
-→ patched upstream tools → board replay kit. Step 8 runs the same chain (specification, RTL sweep, every
-mismatch explained, generated map) on a second block, the event register. Each step uses the published RTL at the commits pinned in
+→ patched upstream tools → board replay kit. Steps 8 and 9 run the same chain (specification, RTL sweep,
+every mismatch explained, generated map) on two more blocks: the event register and the FIFOs. Each step uses the published RTL at the commits pinned in
 `config/upstream.toml` (checked by SHA-256 at fetch time). The RTL is never copied into this repository and never
 changed.
 
@@ -170,6 +170,28 @@ cannot time two writers into one cycle. The Xous app for a test board can: it st
 write and reads the event register after each core has written it once
 ([ADR 0027](decisions/0027-xous-event-cases.md)). It has not run on a board yet.
 
+## 9. Third block: the FIFOs (`spec/fifo_spec.py`, `tools/fifo_sweep.py`, `docs/FIFO-MAP.md`)
+
+The four FIFOs carry words between the host (`SFR_TXF#`, `SFR_RXF#`) and the cores (x16-x19). `spec/fifo_spec.py`
+states what the BIO chapter of the documentation permits: the host first and then lower-numbered cores on the
+write side, a contested core write halting until its turn, a shared entry for reads in one cycle, 8 entries, and a
+clear that moves the pointers only. Each sentence it relies on is quoted in `config/fifo.toml` next to the RTL lines
+the sweep drives ([ADR 0032](decisions/0032-third-block-fifos.md)). Its three open readings (a write and a read in
+one cycle, the order of a clear, what "the last value" is) are policies, as in step 8.
+
+`tools/fifo_sweep.py` drives the RTL with a third driver (`sweep/fifo_main.cpp`, sharing the bus code and
+build steps of step 8). A core only starts with the restart bit, which empties the FIFOs, so every program first waits in a
+delay loop while the host pushes the start values. The driver records what each operation did in each cycle:
+stored, halted or neither, and the value each read returned. `tools/fifo_verdict.py` walks those cycles through the
+specification from every state it permits and names each step it cannot explain by the smallest set of three rules:
+`lost_write`, `ninth_entry`, `late_read`. 2,272 cases, 0 `mismatch_unexplained`. `tools/fifo_map.py` writes
+`docs/FIFO-MAP.md` from the result files; its tables read whose value was stored from the trace rather than assume
+the priority order.
+
+Limits: FIFOs 0 and 3, four start levels, at most one host operation per step; the FIFO page aliases, the level
+flags as event bits and DMA are not driven. Within one FIFO every writer may already write it, so a lost write is a
+hazard for programs, not a breach of isolation. The board kit and the Xous app have no FIFO cases yet.
+
 ## What this does not cover
 
 - Silicon: no board run yet (see the top of this file).
@@ -183,6 +205,6 @@ write and reads the event register after each core has written it once
 
 `make check` runs the fast checks (unit tests, lint, the mirror check, the known-word sweep, the replay subset,
 patch tests, and the checks that generated files are current). `make repro` replays the known cases; `make
-errata-map`, `make events-sweep`, `make events-map`, `make contexts`, `make formal-find`, `make crosscheck`, `make upstream-scan` and `make silicon`
+errata-map`, `make events-sweep`, `make events-map`, `make fifo-sweep`, `make fifo-map`, `make contexts`, `make formal-find`, `make crosscheck`, `make upstream-scan` and `make silicon`
 rebuild the results. Full sweeps take hours on one CPU; `tools/sweep.py run <space> <ctx>` resumes
 an interrupted run from its partial file.

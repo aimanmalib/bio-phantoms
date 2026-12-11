@@ -53,13 +53,13 @@ examples, is `docs/ERRATA-MAP.md`.
    with a field of 30 on `lui`, none of them live, and a scan of 22 programs from 16 other public hackathon entries is
    in `docs/HACKATHON-SCAN.md`.
 
-## A second block: the event register
+## Two more blocks: the event register and the FIFOs
 
-The same method on another part of the BIO: the event register that the host and all four cores can set and
-clear. The documents do not say what happens when two of them write it in the same clock cycle. In 22,100 cases with
-up to three writers in one cycle and 5,000 cases over two cycles, 0 are left unexplained. Only one set and one clear
-count per cycle, in the order host, core 0, 1, 2, 3; the rest are lost with no error, in 4,440 cases. Tables:
-`docs/EVENTS-MAP.md`.
+The same method on two other BIO blocks, 0 cases left unexplained in each. The event register: when two
+writers hit it in one clock cycle, only one set and one clear count, in the order host, core 0, 1, 2, 3; the rest
+are lost with no error (4,440 of 22,100 cases, `docs/EVENTS-MAP.md`). The FIFOs between host and cores: the
+documents say a contested core write halts until its turn comes. In the RTL the core carries on and its value is
+lost (1,184 writes in 2,272 cases), and a FIFO documented as 8 deep takes a ninth entry (`docs/FIFO-MAP.md`).
 
 ## The board
 
@@ -86,9 +86,8 @@ make test lint   # unit tests, and a check that every number has a source
 
 The same commands run on every push in the public CI.
 
-The files a board owner would load can be rebuilt byte for byte. Two fresh machines built the three demo
-binaries and the Xous board image from one commit and got the same SHA-256 for all six files; the demo binaries
-also equal the ones in `silicon/demo/`. `make reproducible` records the hashes on your machine to compare with
+The files a board owner would load can be rebuilt byte for byte: two fresh machines built the three demo
+binaries and the Xous board image from one commit and got the same SHA-256 for all six files. `make reproducible` records the hashes on your machine to compare with
 `results/reproducible.json`. The Xous image keeps the Cargo folder path in its panic messages, so that path has to
 match too.
 

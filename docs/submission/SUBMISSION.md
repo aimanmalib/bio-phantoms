@@ -40,8 +40,9 @@ patches pass bio-sim's own tests and are filed as bio-sim pull requests 9 and 11
 26 known cases in the pinned bio-sim image, and all 26 match. Over 22 BIO programs from 16 public repos of other
 entries, the official check flags 0 words and the patched one flags 2.
 
-Same method, second block: the event register that the host and all four cores write. In 22,100 cases with up to three
-writers in one cycle, 4,440 writes are lost with no error.
+Same method, two more blocks. Event register: writes lost with no error in 4,440 of 22,100 cases. FIFOs: a
+contested core write does not halt as documented, its value is lost (1,184 writes in 2,272 cases), and an 8-deep
+FIFO takes a ninth entry.
 
 Next: the replay kit on a stock Dabao and the Xous app on a test board. Both are built; neither has run on silicon
 yet. Then the patched check in bio-sim, so every BIO build gets it.
@@ -57,8 +58,8 @@ BIO cores, Xous
 All of the code in the repo is new. I started on 13 November, ten days into the hackathon.
 
 New: the executable spec of the BIO register table, the sweep driver and classifier, the generated errata map, the
-formal properties, the C demo, the patches to bio-sim's check and rewriter with their tests, the event register sweep,
-the board replay kit, the Xous app, the scan of other entries, the upstream issue, and the pull requests to bio-sim and
+formal properties, the C demo, the patches to bio-sim's check and rewriter with their tests, the event register and FIFO
+sweeps with their maps, the board replay kit, the Xous app, the scan of other entries, the upstream issue, and the pull requests to bio-sim and
 xous-core. The Xous app runs as a Xous process under the kernel in hosted mode (make xous-emu, 608 of 608 readings
 match); its BIO answers come from the RTL table, not the chip.
 
