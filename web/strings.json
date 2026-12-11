@@ -38,7 +38,8 @@
       "source_link": "Source and method",
       "footer": "Runs in your browser from the same tables as the Python reference; a test compares the two on every word of the sweep.",
       "language": "Language",
-      "mechanisms": {}
+      "mechanisms": {},
+      "registers": {}
     },
     "ms": {
       "label": "Bahasa Melayu",
@@ -84,6 +85,24 @@
         "event_not_released": "Penantian peristiwa yang dibenarkan tidak dilepaskan dalam model",
         "control_transfer": "Pemindahan kawalan keluar dari kes",
         "store_into_program": "Simpanan menindih program kes"
+      },
+      "registers": {
+        "16": "FIFO 0",
+        "17": "FIFO 1",
+        "18": "FIFO 2",
+        "19": "FIFO 3",
+        "20": "henti hingga kuantum",
+        "21": "pin GPIO",
+        "22": "tetap GPIO",
+        "23": "kosongkan GPIO",
+        "24": "dayakan keluaran GPIO",
+        "25": "dayakan masukan GPIO",
+        "26": "topeng tindakan GPIO",
+        "27": "topeng peristiwa",
+        "28": "tetap peristiwa",
+        "29": "kosongkan peristiwa",
+        "30": "henti hingga peristiwa",
+        "31": "ID teras dan kiraan kitaran"
       }
     }
   }

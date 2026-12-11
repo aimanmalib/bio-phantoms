@@ -28,7 +28,9 @@ const S = JSON.parse(require("fs").readFileSync(dir + "/strings.json", "utf8"));
   const out = {};
   for (const [code, lang] of Object.entries(S.languages)) {
     const rows = v.viewRows(c.checkText(lang.example_text), lang, c.TABLES);
-    out[code] = {rows, summary: v.summarize(rows), mechanisms: Object.keys(c.TABLES.mechanisms)};
+    out[code] = {rows, summary: v.summarize(rows), mechanisms: Object.keys(c.TABLES.mechanisms),
+                 registers: Object.fromEntries(Object.entries(c.TABLES.registers).map(([n, r]) => [n, r.name])),
+                 regNames: Object.fromEntries(Object.keys(c.TABLES.registers).map((n) => [n, v.registerName(Number(n), lang, c.TABLES)]))};
   }
   process.stdout.write(JSON.stringify(out));
 })();
@@ -107,6 +109,18 @@ class ViewTest(unittest.TestCase):
         self.assertEqual(sorted(set(out["ms"]["mechanisms"]) - set(ms)), [])
         titles = {p["mechanism"] for r in out["ms"]["rows"] for p in r["phantoms"]}
         self.assertTrue(titles <= set(ms.values()), titles)
+
+    def test_malay_has_a_name_for_every_register(self):
+        out = run_view()
+        ms = strings()["languages"]["ms"]["registers"]
+        english = set(out["en"]["registers"].values())
+        self.assertEqual(sorted(set(out["ms"]["registers"]) - set(ms)), [])
+        self.assertEqual(out["en"]["regNames"], out["en"]["registers"])
+        self.assertFalse(set(out["ms"]["regNames"].values()) & english, out["ms"]["regNames"])
+        names = {p["regName"] for r in out["ms"]["rows"] for p in r["phantoms"]}
+        self.assertTrue(names, "the example has no register rows")
+        self.assertFalse(names & english, names)
+        self.assertTrue(names <= set(ms.values()), names)
 
 
 if __name__ == "__main__":

@@ -10,6 +10,14 @@ export function mechanismTitle(id, lang, tables) {
   return m ? m.title : id;
 }
 
+/** Name of a register by number: the language's own name, else the English one from the tables. */
+export function registerName(reg, lang, tables) {
+  const own = lang.registers && lang.registers[String(reg)];
+  if (own) return own;
+  const r = tables.registers[String(reg)];
+  return r ? r.name : `x${reg}`;
+}
+
 /** What the official post-link check does with a word: "reports", "misses" or "none". */
 export function officialState(report) {
   if (report.official) return "reports";
@@ -25,7 +33,7 @@ export function viewRows(result, lang, tables) {
     phantoms: report.phantoms.map((p) => ({
       field: `${p.bits} = ${p.reg}`,
       reg: `x${p.reg}`,
-      regName: p.reg_name,
+      regName: registerName(p.reg, lang, tables),
       mechanism: mechanismTitle(p.mechanism, lang, tables),
     })),
     official: officialState(report),
