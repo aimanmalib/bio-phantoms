@@ -125,7 +125,8 @@ Each step and its limits: `docs/METHOD.md`. Folder by folder: `docs/LAYOUT.md`. 
 
 Filed on 2026-11-23: issue [baochip-1x#28](https://github.com/baochip/baochip-1x/issues/28) and pull request
 [bio-sim#9](https://github.com/baochip/bio-sim/pull/9), both open (`docs/UPSTREAM.md`); on 2026-12-10, pull request
-[xous-core#1035](https://github.com/betrusted-io/xous-core/pull/1035) for the two xous-core copies of the check. The patches for bio-sim's post-link check and
+[xous-core#1035](https://github.com/betrusted-io/xous-core/pull/1035) for the two xous-core copies of the check; on 2026-12-11, pull request
+[bio-sim#11](https://github.com/baochip/bio-sim/pull/11) with the post-link check rule for fields 20 and 30 alone. The patches for bio-sim's post-link check and
 C-to-assembly rewriter are in `upstream/patches/` and pass bio-sim's own tests at the pinned commit. The scan found 11 words in 9 upstream programs with a field
 of 30 on `lui`; 8 of the 9 never write the event mask and the ninth writes 0.
 

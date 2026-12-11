@@ -36,7 +36,7 @@ outside the map.
 
 What works today: the official check misses 288,632 of the 303,347 words that hit a phantom register. With my patches
 to bio_errata_check.py and clang2rustasm.py it misses 0, and the same C program runs. The LED rises at cycle 110. The
-patches pass bio-sim's own tests and are filed as bio-sim pull request 9 and baochip-1x issue 28. `make repro` replays
+patches pass bio-sim's own tests and are filed as bio-sim pull requests 9 and 11, and baochip-1x issue 28. `make repro` replays
 26 known cases in the pinned bio-sim image, and all 26 match. Over 22 BIO programs from 16 public repos of other
 entries, the official check flags 0 words and the patched one flags 2.
 
