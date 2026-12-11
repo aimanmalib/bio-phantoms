@@ -9,6 +9,8 @@ explains it (`docs/decisions/`).
 
 ### Added
 
+- A `pages` job in `.github/workflows/ci.yml` that publishes `web/` alone with GitHub Pages after the check job
+  passes; it runs only on `main` of a public repository, so CI stays green while the repository is private (ADR 0030).
 - The browser checker page (`web/index.html`, `make web-serve`): paste instruction words or `objdump -d` output and
   see each phantom field, the register, what the core does and whether the official check reports it; English and
   Malay text in `web/strings.json`, layout checked in WebKit and Chromium by `tools/web_shot.py` (ADR 0030).
