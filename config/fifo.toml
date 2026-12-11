@@ -61,3 +61,63 @@ max_writers_per_step = 3
 max_readers_per_step = 2
 with_clear = true
 steps_per_case = 2
+work_dir = "build/sweep"
+results_dir = "results"
+# A run stops starting new cases after this many seconds; run again to resume.
+chunk_seconds = 2400
+# aclk cycles per pclk cycle at fclk_mhz (bio-sim: 16 at 700 MHz).
+pclk_div = 16
+
+[sweep.sim]
+fclk_mhz = 700
+reset_pclk = 16
+settle_cycles = 8
+# pclk cycles after the start values are pushed (and after the cores are
+# turned off) before the next APB access, so the last push has crossed.
+preload_pclk = 8
+# APB accesses in the start phase: the start values, then SFR_FLEVEL reads.
+max_level = 8
+tail_cycles = 64
+# A core halted on an empty or full FIFO never reaches its last word; the run
+# ends here instead.
+max_cycles = 3000
+
+[sweep.build]
+sources = ["sweep/fifo_main.cpp", "sweep/fifo.vlt"]
+headers = ["sweep/apb_harness.h"]
+
+[sweep.program]
+# beq x0,x0,+4: a taken branch to the next word. It takes longer than a nop,
+# so a mix of the two puts a core operation on any cycle far enough ahead.
+phase = 0x00000263
+# Turns of the delay loop every program starts with: the cores wait in it
+# while the host pushes the start values (max_level APB accesses).
+delay_loops = 120
+
+# Known cases run by `make fifo-check` (tools/fifo_sweep.py check): each must
+# line up as planned and give the class listed. Id: f<fifo>/L<start level>/step/step,
+# an operation is <source h|0-3><p push|q pop|c clear>, operations of one step joined by +.
+[[sweep.check]]
+id = "f0/L0/hp"
+class = "ok"
+[[sweep.check]]
+id = "f3/L1/0q+1q"            # two cores read in one cycle: both get the head, one entry goes
+class = "ok"
+[[sweep.check]]
+id = "f0/L2/hc/hq"            # a clear empties the FIFO; the host then reads a stale entry
+class = "ok"
+[[sweep.check]]
+id = "f0/L0/0p+1p"            # two cores write in one cycle: core 1 does not halt, its value is lost
+class = "lost_write"
+[[sweep.check]]
+id = "f3/L0/hp+2p"            # the host wins over a core; the core's value is lost
+class = "lost_write"
+[[sweep.check]]
+id = "f0/L8/hp"               # a host write to a FIFO holding 8 entries is stored: level 9
+class = "ninth_entry"
+[[sweep.check]]
+id = "f3/L8/0p"               # the same for a core write, which does not halt
+class = "ninth_entry"
+[[sweep.check]]
+id = "f0/L0/hp+0q"            # a core read of an empty FIFO filled in the same cycle completes 2 cycles later
+class = "late_read"

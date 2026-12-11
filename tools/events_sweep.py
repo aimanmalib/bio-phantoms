@@ -31,14 +31,10 @@ Settings: config/events.toml [sweep].
 """
 from __future__ import annotations
 
-import argparse
 import csv
 import gzip
-import hashlib
 import io
 import json
-import shutil
-import subprocess
 import sys
 import time
 import tomllib
@@ -49,8 +45,7 @@ sys.path.insert(0, str(ROOT / "tools"))
 import events_verdict as ev  # noqa: E402
 from events_plan import (CORES, SPIN, case_id, core_program, parse_id, plan,  # noqa: E402
                          space_cases, slot_times)
-import sweep  # noqa: E402
-from repro import ensure_image  # noqa: E402
+import sweep_driver  # noqa: E402
 
 COLUMNS = ["id", "status", "done", "trap", "arrivals", "class", "detail", "aligned"]
 CLASSES_JSON = "results/events-classes.json"
@@ -63,38 +58,13 @@ def load_cfg() -> dict:
 # ---------------------------------------------------------------- driver
 
 def build_dir() -> Path:
-    scfg = sweep.load_cfg()
-    b, e = scfg["build"], load_cfg()["build"]
-    h = hashlib.sha256(sweep.image().encode())
-    for part in (b["flags"], b["cflags"], b["top"]):
-        h.update(repr(part).encode())
-    for src in e["sources"] + e["headers"]:
-        h.update((ROOT / src).read_bytes())
-    return ROOT / load_cfg()["work_dir"] / f"events-obj-{h.hexdigest()[:12]}"
+    e = load_cfg()
+    return sweep_driver.build_dir("events", e["work_dir"], e["build"]["sources"], e["build"]["headers"])
 
 
 def build() -> Path:
-    scfg, cfg = sweep.load_cfg(), load_cfg()
-    obj = build_dir()
-    exe = obj / "events_sim"
-    if exe.exists():
-        return exe
-    for old in obj.parent.glob("events-obj-*"):
-        shutil.rmtree(old)  # one events build is kept (they are rebuilt in about a minute)
-    obj.mkdir(parents=True, exist_ok=True)
-    b = scfg["build"]
-    srcs = " ".join(f"/src/{s}" for s in cfg["build"]["sources"])
-    script = (f"verilator {' '.join(b['flags'])} --top-module {b['top']} -f rtl.f {srcs} "
-              f"--CFLAGS '{b['cflags']}' -Mdir /obj -o events_sim > /obj/build.log 2>&1")
-    ensure_image(scfg["docker"], sweep.image())
-    t0 = time.monotonic()
-    r = subprocess.run(sweep.docker(scfg, obj) + ["-w", sweep.up_rtl_dir(), "--entrypoint", "sh",
-                                                   sweep.image(), "-c", script], timeout=scfg["build_timeout_s"])
-    if r.returncode != 0 or not exe.exists():
-        print("\n".join((obj / "build.log").read_text().splitlines()[-20:]), file=sys.stderr)
-        raise SystemExit(f"events: driver build failed (exit {r.returncode})")
-    print(f"events: driver built in {time.monotonic() - t0:.1f} s ({obj.name})")
-    return exe
+    e = load_cfg()
+    return sweep_driver.build("events", e["work_dir"], e["build"]["sources"], e["build"]["headers"])
 
 
 def case_line(cid: str, start: int, host: list[tuple[int, str, int]], progs: list[list[int]]) -> str:
@@ -108,31 +78,7 @@ def case_line(cid: str, start: int, host: list[tuple[int, str, int]], progs: lis
 
 def simulate(lines: list[tuple[str, str]], sink, budget: float | None = None) -> int:
     """Feed (id, case line) pairs to one container; `sink(row)` gets each output row as a dict."""
-    scfg, cfg = sweep.load_cfg(), load_cfg()
-    exe = build()
-    proc = subprocess.Popen(sweep.docker(scfg, exe.parent) + ["--entrypoint", "/obj/events_sim", sweep.image()],
-                            stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True, bufsize=1)
-    proc.stdin.write("".join(f"param {k} {v}\n" for k, v in cfg["sim"].items()))
-    header = proc.stdout.readline().rstrip("\n").split(",")
-    t0, done = time.monotonic(), 0
-    try:
-        for cid, line in lines:
-            if budget is not None and time.monotonic() - t0 > budget:
-                break
-            proc.stdin.write(line + "\n")
-            proc.stdin.flush()
-            while True:  # skip anything the RTL prints before the row
-                out = proc.stdout.readline()
-                if not out:
-                    raise SystemExit(f"events: driver stopped at case {cid}")
-                if out.startswith(cid + ","):
-                    break
-            sink(dict(zip(header, out.rstrip("\n").split(","))))
-            done += 1
-    finally:
-        proc.stdin.close()
-        proc.wait(timeout=60)
-    return done
+    return sweep_driver.simulate(build(), load_cfg()["sim"], lines, sink, budget, "events")
 
 
 # ---------------------------------------------------------------- calibration
@@ -213,11 +159,11 @@ def run_space(name: str, limit: int | None) -> int:
     return 0
 
 
-def write_gz(dest: Path, rows: list[dict]) -> None:
+def write_gz(dest: Path, rows: list[dict], columns: list[str] = COLUMNS) -> None:
     buf = io.StringIO()
-    out = csv.DictWriter(buf, fieldnames=COLUMNS, lineterminator="\n")
+    out = csv.DictWriter(buf, fieldnames=columns, lineterminator="\n")
     out.writeheader()
-    out.writerows({k: r[k] for k in COLUMNS} for r in rows)
+    out.writerows({k: r[k] for k in columns} for r in rows)
     with gzip.GzipFile(dest, "wb", mtime=0) as g:
         g.write(buf.getvalue().encode())
 
@@ -272,15 +218,7 @@ def check() -> int:
         want[c["id"]] = c["class"]
     got = {}
     simulate(lines, lambda r: got.__setitem__(r["id"], judge(r)))
-    fails = 0
-    for cid, cls in want.items():
-        r = got[cid]
-        ok = r["class"] == cls and r["aligned"] == 1
-        fails += not ok
-        print(f"  {'ok' if ok else 'FAIL':4} {cid}: {r['class']} aligned={r['aligned']} {r['detail']}")
-    print(f"events-check: {len(want) - fails}/{len(want)} cases as expected; "
-          f"{time.monotonic() - t0:.1f} s including the container")
-    return 1 if fails else 0
+    return sweep_driver.report_check("events", want, got, t0)
 
 
 def tally(rows) -> dict:
@@ -293,17 +231,7 @@ def tally(rows) -> dict:
 
 
 def main(argv: list[str] | None = None) -> int:
-    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    sub = ap.add_subparsers(dest="cmd", required=True)
-    sub.add_parser("calibrate")
-    sub.add_parser("check")
-    c = sub.add_parser("classes")
-    c.add_argument("--check", action="store_true")
-    c.add_argument("--rejudge", action="store_true")
-    r = sub.add_parser("run")
-    r.add_argument("space")
-    r.add_argument("--limit", type=int)
-    a = ap.parse_args(argv)
+    a = sweep_driver.parse_cli(__doc__, argv)
     if a.cmd == "calibrate":
         cal = calibrate()
         print(json.dumps(cal), "slots", slot_times(cal, load_cfg()))

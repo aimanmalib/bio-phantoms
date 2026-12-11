@@ -1,0 +1,108 @@
+{
+  "spaces": {
+    "one": {
+      "cases": 1472,
+      "classes": {
+        "late_read": 60,
+        "late_read+lost_write": 108,
+        "lost_write": 704,
+        "lost_write+ninth_entry": 60,
+        "ninth_entry": 18,
+        "ok": 522
+      },
+      "aligned": 1472,
+      "done": 1382
+    },
+    "two": {
+      "cases": 800,
+      "classes": {
+        "late_read": 24,
+        "ninth_entry": 150,
+        "ok": 626
+      },
+      "aligned": 788,
+      "done": 670
+    }
+  },
+  "rules": {
+    "late_read": {
+      "cases": 192,
+      "first": [
+        "f0/L0/hp+0q",
+        "f0/L0/hp+1q",
+        "f0/L0/hp+3q",
+        "f0/L0/hp+0q+1q",
+        "f0/L0/hp+0q+3q",
+        "f0/L0/hp+1q+3q",
+        "f0/L0/0p+1q",
+        "f0/L0/0p+3q",
+        "f0/L0/0p+hq+1q",
+        "f0/L0/0p+hq+3q",
+        "f0/L0/0p+1q+3q",
+        "f0/L0/1p+0q",
+        "f0/L0/1p+3q",
+        "f0/L0/1p+hq+0q",
+        "f0/L0/1p+hq+3q",
+        "f0/L0/1p+0q+3q",
+        "f0/L0/2p+0q",
+        "f0/L0/2p+1q",
+        "f0/L0/2p+3q",
+        "f0/L0/2p+hq+0q"
+      ]
+    },
+    "lost_write": {
+      "cases": 872,
+      "first": [
+        "f0/L0/hp+0p",
+        "f0/L0/hp+0p+1q",
+        "f0/L0/hp+0p+3q",
+        "f0/L0/hp+0p+1q+3q",
+        "f0/L0/hp+1p",
+        "f0/L0/hp+1p+0q",
+        "f0/L0/hp+1p+3q",
+        "f0/L0/hp+1p+0q+3q",
+        "f0/L0/hp+2p",
+        "f0/L0/hp+2p+0q",
+        "f0/L0/hp+2p+1q",
+        "f0/L0/hp+2p+3q",
+        "f0/L0/hp+2p+0q+1q",
+        "f0/L0/hp+2p+0q+3q",
+        "f0/L0/hp+2p+1q+3q",
+        "f0/L0/hp+3p",
+        "f0/L0/hp+3p+0q",
+        "f0/L0/hp+3p+1q",
+        "f0/L0/hp+3p+0q+1q",
+        "f0/L0/0p+1p"
+      ]
+    },
+    "ninth_entry": {
+      "cases": 228,
+      "first": [
+        "f0/L8/hp",
+        "f0/L8/0p",
+        "f0/L8/0p+hc",
+        "f0/L8/1p",
+        "f0/L8/1p+hc",
+        "f0/L8/2p",
+        "f0/L8/2p+hc",
+        "f0/L8/3p",
+        "f0/L8/3p+hc",
+        "f0/L8/hp+0p",
+        "f0/L8/hp+1p",
+        "f0/L8/hp+2p",
+        "f0/L8/hp+3p",
+        "f0/L8/0p+1p",
+        "f0/L8/0p+1p+hc",
+        "f0/L8/0p+2p",
+        "f0/L8/0p+2p+hc",
+        "f0/L8/0p+3p",
+        "f0/L8/0p+3p+hc",
+        "f0/L8/1p+2p"
+      ]
+    },
+    "mismatch_unexplained": {
+      "cases": 0,
+      "first": []
+    }
+  }
+}

@@ -1,0 +1,24 @@
+`verilator_config
+// Read-only probes for sweep/fifo_main.cpp: the strobes and data at the four
+// BIO FIFOs (bio_bdma.sv: select_wdata, select_wr, select_rd, regfifo), the
+// host path after its clock crossing, the core stall, and the core state used
+// to tell when a case has finished. The final levels and contents come from
+// SFR_FLEVEL and SFR_RXF#, read over APB. The RTL is not modified.
+public_flat_rd -module "bio_bdma" -var "push_sync"
+public_flat_rd -module "bio_bdma" -var "pull_sync"
+public_flat_rd -module "bio_bdma" -var "fdin_sync"
+public_flat_rd -module "bio_bdma" -var "do_fifo_clr_aclk"
+public_flat_rd -module "bio_bdma" -var "fifo_to_reset_aclk"
+public_flat_rd -module "bio_bdma" -var "mach_regfifo_wr"
+public_flat_rd -module "bio_bdma" -var "mach_regfifo_rd"
+public_flat_rd -module "bio_bdma" -var "mach_regfifo_wdata"
+public_flat_rd -module "bio_bdma" -var "stall"
+public_flat_rd -module "bio_bdma" -var "en_sync"
+public_flat_rd -module "bio_bdma" -var "regfifo_we"
+public_flat_rd -module "bio_bdma" -var "regfifo_wdata"
+public_flat_rd -module "bio_bdma" -var "regfifo_writable"
+public_flat_rd -module "bio_bdma" -var "regfifo_re"
+public_flat_rd -module "bio_bdma" -var "regfifo_rdata"
+public_flat_rd -module "bio_bdma" -var "regfifo_readable"
+public_flat_rd -module "bio_bdma" -var "dbg_pc"
+public_flat_rd -module "bio_bdma" -var "trap"
