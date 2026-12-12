@@ -22,6 +22,10 @@ pernah diminta. Semakan rasmi selepas paut melaporkan PASS, tetapi pin LED tidak
 - Semakan formal terhad dengan SymbiYosys (`formal/`).
 - Kaedah yang sama pada dua blok lagi: daftar acara dan FIFO antara hos dengan teras (`docs/EVENTS-MAP.md`,
   `docs/FIFO-MAP.md`).
+- Enjin kunci awam dalam blok kripto, dijalankan daripada RTL yang diterbitkan: 13 operasi (GCD, tambah dan tolak
+  modulo, J0) memberi jawapan yang sama dengan Python setiap kali jam enjin berjalan. Papan dua pasukan lain (ukuran
+  mereka, bukan kami) berhenti pada keadaan `0x71`; RTL berhenti di situ hanya bila jam enjin dihentikan
+  (`docs/PKE-STALL.md`).
 - Tampalan untuk alat semakan rasmi dan penulis semula C ke himpunan, dengan ujian (`upstream/patches/`).
 - Kit ulang tayang untuk papan Dabao stok melalui konsol USB, tanpa tukar perisian tegar (`silicon/`).
   Kit ini belum dijalankan pada papan; ia diuji dengan konsol palsu.

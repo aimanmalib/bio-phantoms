@@ -192,6 +192,30 @@ Limits: FIFOs 0 and 3, four start levels, at most one host operation per step; t
 flags as event bits and DMA are not driven. Within one FIFO every writer may already write it, so a lost write is a
 hazard for programs, not a breach of isolation. The board kit and the Xous app have no FIFO cases yet.
 
+## 10. Fourth block: the public-key engine (`tools/pke_spike.py`, `tools/pke_map.py`, `docs/PKE-STALL.md`)
+
+This block is in the crypto block, not the BIO, and the question is different: two other teams measured the engine
+on their boards ([ADR 0036](decisions/0036-simulating-the-public-key-engine.md) links both at a commit), and a job
+that needs the compute core never finished. The chip vendor's own Verilator build leaves the engine out.
+`tools/pke_spike.py` fetches the 22 RTL files it needs at the pinned commit, checks each against
+`config/pke-rtl.sha256`, and builds a harness of our own around them (`sweep/pke_*`: the APB bus as plain ports,
+the DMA channels answered from a model of the crypto RAM, and plain models of the cells the RTL uses but does not
+publish). The bus clock and the engine clock are separate inputs; four settings run the same jobs: the engine
+clock at the bus rate, at a third of it, at twice it, and stopped.
+
+Each setting runs the load-only job, the modulus setup with J0, four GCDs and, with the engine clock running, modular
+add and subtract on two moduli ([ADR 0037](decisions/0037-public-key-engine-table.md)); the compute core alone
+computes J0 for three moduli. `tools/pke_map.py` checks every answer again against Python integers from the inputs
+the results record, and writes `docs/PKE-STALL.md`: the boards' observations against the RTL outcome, and the 13
+numbered operations. With the engine clock running every job finishes with Python's answer; with it stopped the
+modulus setup stays at control state `0x71`, as on the boards. `make pke-check` (in `make check`) checks the
+answers and that the table is current without Docker; `make pke-spike` reruns the simulation.
+
+Limits: the Montgomery product is not run (in this harness it returns 0 for every input, not yet traced to the
+harness or the RTL); the RAM macros, clock gate and debug bridge are our models, not the vendor's cells; no netlist,
+timing or clock tree is simulated, which is where the chip and the published RTL can differ. Nothing here was run
+on a board of ours.
+
 ## What this does not cover
 
 - Silicon: no board run yet (see the top of this file).
@@ -205,6 +229,6 @@ hazard for programs, not a breach of isolation. The board kit and the Xous app h
 
 `make check` runs the fast checks (unit tests, lint, the mirror check, the known-word sweep, the replay subset,
 patch tests, and the checks that generated files are current). `make repro` replays the known cases; `make
-errata-map`, `make events-sweep`, `make events-map`, `make fifo-sweep`, `make fifo-map`, `make contexts`, `make formal-find`, `make crosscheck`, `make upstream-scan` and `make silicon`
+errata-map`, `make events-sweep`, `make events-map`, `make fifo-sweep`, `make fifo-map`, `make pke-spike`, `make pke-map`, `make contexts`, `make formal-find`, `make crosscheck`, `make upstream-scan` and `make silicon`
 rebuild the results. Full sweeps take hours on one CPU; `tools/sweep.py run <space> <ctx>` resumes
 an interrupted run from its partial file.

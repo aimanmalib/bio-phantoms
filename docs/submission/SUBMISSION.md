@@ -59,7 +59,7 @@ All of the code in the repo is new. I started on 13 November, ten days into the 
 
 New: the executable spec of the BIO register table, the sweep driver and classifier, the generated errata map, the
 formal properties, the C demo, the patches to bio-sim's check and rewriter with their tests, the event register and FIFO
-sweeps with their maps, the board replay kit, the Xous app, the scan of other entries, the upstream issue, and the pull requests to bio-sim and
+sweeps with their maps, a Verilator harness for the crypto block's public-key engine with a table of two other teams' board results against the published RTL, the board replay kit, the Xous app, the scan of other entries, the upstream issue, and the pull requests to bio-sim and
 xous-core. The Xous app runs as a Xous process under the kernel in hosted mode (make xous-emu, 608 of 608 readings
 match); its BIO answers come from the RTL table, not the chip.
 

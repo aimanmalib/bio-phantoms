@@ -9,6 +9,12 @@ explains it (`docs/decisions/`).
 
 ### Added
 
+- A table of the public-key engine of the crypto block, `docs/PKE-STALL.md` (ADR 0037): what two other teams
+  measured on their boards against the published RTL in simulation, and 13 numbered operations (GCD, modular add
+  and subtract, J0), each checked against Python integers by `tools/pke_map.py`. `make pke-spike` now also runs
+  modular add and subtract on two moduli; `make pke-map` writes the table and `make pke-check`, part of
+  `make check`, checks it without Docker.
+- `make pke-spike` runs the public-key engine RTL in Verilator with a harness of our own (ADR 0036).
 - Four more scenes of the narrated video show real terminal recordings (ADR 0035): the generated errata map
   scrolled, the official and the patched post-link checks on the `stuck` binary with the rewritten listing
   (`tools/check_bin.py`), the `make repro` run, and the board kit against the fake console of the tests

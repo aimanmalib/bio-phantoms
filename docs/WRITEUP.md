@@ -18,15 +18,15 @@ acts on that register.
 
 <p align="center"><img src="media/bitfield.svg" width="720" alt="Bit diagram of the word lui x11,0xff0: the instruction reads no register, but the BIO core decodes bits 19 to 15 as register 30, halt to event, and waits"></p>
 
-The figure is drawn from the specification. The C line `#define LED_PINS 0x00FF0000u`
+The C line `#define LED_PINS 0x00FF0000u`
 compiles to `lui x11,0xff0`, an instruction that loads a constant and reads no register. Bits 19 to 15 of that word
-happen to be 30, which in the BIO is the event register. Once the program has set an event mask, the core stops at
+are 30, the event register. Once the program has set an event mask, the core stops at
 this instruction and waits for an event it never asked for. The official post-link check reports PASS.
 
 <p align="center"><img src="media/waveform.svg" width="720" alt="LED pin traces from the demo: the control build rises at cycle 80, the patched build at cycle 110, the stuck build never rises in 120,000 cycles"></p>
 
-The second figure is the LED pin from `make demo`, three builds of one C file in simulation. With a slightly
-different constant the pin rises at cycle 80. The build above passes the official check and its pin never
+The second figure is the LED pin from `make demo`, three builds of one C file in simulation. With another
+constant it rises at cycle 80. The build above passes the official check and its pin never
 rises in 120,000 cycles. Built from the same source with the patched tools, it rises at cycle 110.
 
 ## What I found
@@ -35,8 +35,8 @@ The documented cases cover two register numbers in some instructions. The publis
 instructions and 16-bit words that hit the same registers, register 30 (the case above), FIFO reads during a pause
 that drain the FIFO, and multi-cycle or illegal instructions that pop a FIFO until it is empty and then stall. Over
 the sweep the official check misses 288,632 of the 303,347 instruction words that hit a phantom register. With my
-patches to the official checker and to the C-to-assembly rewriter it misses 0. The table, one row per class with
-examples, is `docs/ERRATA-MAP.md`.
+patches to the official checker and to the C-to-assembly rewriter it misses 0. One row per class, with
+examples: `docs/ERRATA-MAP.md`.
 
 ## How it was checked
 
@@ -53,13 +53,17 @@ examples, is `docs/ERRATA-MAP.md`.
    with a field of 30 on `lui`, none of them live, and a scan of 22 programs from 16 other public hackathon entries is
    in `docs/HACKATHON-SCAN.md`.
 
-## Two more blocks: the event register and the FIFOs
+## More blocks: events, FIFOs, the public-key engine
 
 The same method on two other BIO blocks, 0 cases left unexplained in each. The event register: when two
-writers hit it in one clock cycle, only one set and one clear count, in the order host, core 0, 1, 2, 3; the rest
-are lost with no error (4,440 of 22,100 cases, `docs/EVENTS-MAP.md`). The FIFOs between host and cores: the
-documents say a contested core write halts until its turn comes. In the RTL the core carries on and its value is
-lost (1,184 writes in 2,272 cases), and a FIFO documented as 8 deep takes a ninth entry (`docs/FIFO-MAP.md`).
+writers hit it in one cycle, one set and one clear count (host, core 0, 1, 2, 3 in order); the rest are lost with
+no error (4,440 of 22,100 cases, `docs/EVENTS-MAP.md`). The FIFOs: a contested core write, documented to halt,
+carries on and its value is lost (1,184 writes in 2,272 cases); a FIFO documented as 8 deep takes a ninth entry
+(`docs/FIFO-MAP.md`).
+
+Two other teams' boards stop the crypto block's public-key engine in control state `0x71`. The published RTL gives
+Python's answer to all 13 operations whenever its engine clock runs, and stops there only with
+that clock stopped (`docs/PKE-STALL.md`).
 
 ## The board
 

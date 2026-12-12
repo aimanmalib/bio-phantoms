@@ -6,7 +6,8 @@ operands (INVINIT) finishes, while the first job that needs the compute core
 stops in control state 0x71 (J0, the Montgomery constant) and never finishes.
 This tool runs the published RTL of the same engine in Verilator, under
 several engine-clock settings, and records what the control state machine
-does and whether the answers are right.
+does and whether the answers are right: four GCDs, J0, and modular add and
+subtract on two moduli (ADR 0037).
 
 Usage:
     tools/pke_spike.py fetch          fetch the pinned RTL into build/upstream/pke and check its hashes
@@ -80,6 +81,32 @@ def load_lines(addr: int, value: int, words: int) -> list[str]:
     return [f"mem {addr + i:x} {(value >> (32 * i)) & 0xffffffff:x}" for i in range(words)]
 
 
+def modular_ref(op: str, x: int, y: int, n: int) -> int:
+    """Reference answer of one modular operation (Python integers)."""
+    if op == "add":
+        return (x + y) % n
+    if op == "sub":
+        return (x - y) % n
+    raise SystemExit(f"pke_spike: unknown modular operation {op!r}")
+
+
+def modular_lines(cfg: dict) -> list[tuple[str, dict]]:
+    """Load each modulus with RSAINIT, then run its operations and read each result."""
+    e, words = cfg["engine"], cfg["engine"]["nw_bits"] // 32
+    cmds: list[tuple[str, dict]] = []
+    cmds: list[tuple[str, dict]] = [(f"apbw 20 {e['opt_mask_modular']:x}", {})] if cfg.get("modular") else []
+    for m in cfg.get("modular", []):
+        n = num(m["n"])
+        cmds += [(c, {}) for c in load_lines(e["pcon_addr"], n, words)]
+        cmds.append((f"run {e['func_rsainit']:x} {e['max_cycles']}", {"job": "rsainit-n", "n": n}))
+        for o in m["ops"]:
+            x, y = num(o["x"]), num(o["y"])
+            cmds += [(c, {}) for c in load_lines(e["gcd_a_addr"], x, words) + load_lines(e["gcd_b_addr"], y, words)]
+            cmds.append((f"run {e['func_' + o['op']]:x} {e['max_cycles']}", {"job": o["op"]}))
+            cmds.append((f"dump {e['out_addr']:x} {words}", {"answer": o["op"], "x": x, "y": y, "n": n}))
+    return cmds
+
+
 def plan(cfg: dict) -> dict[str, list[tuple[str, dict]]]:
     """Command file per scenario: (command line, what its reply means)."""
     e, words = cfg["engine"], cfg["engine"]["nw_bits"] // 32
@@ -99,6 +126,7 @@ def plan(cfg: dict) -> dict[str, list[tuple[str, dict]]]:
                 cmds += [(c, {}) for c in load_lines(e["gcd_a_addr"], a, words) + load_lines(e["gcd_b_addr"], b, words)]
                 cmds.append((f"run {e['func_gcd']:x} {e['max_cycles']}", {"job": "gcd", "a": a, "b": b}))
                 cmds.append((f"dump {e['out_addr']:x} {words}", {"answer": "gcd", "a": a, "b": b}))
+            cmds += modular_lines(cfg)
         out[sc["name"]] = cmds
     core = cfg["core"]
     out["core"] = [("reset", {})] + [(f"run 32 {e['nw_bits']} 0 {num(n):064x} {core['max_cycles']}",
@@ -142,6 +170,8 @@ def judge_scenario(cmds: list[tuple[str, dict]], replies: list[str]) -> tuple[li
     for (_, meaning), reply in zip(cmds, replies):
         if "job" in meaning:
             job = {"job": meaning["job"], **parse_job(reply)}
+            if "n" in meaning:
+                job["n"] = hex(meaning["n"])
             jobs.append(job)
         elif "flags" in meaning:
             jobs[-1]["flags"] = f"0x{int(reply, 16):02x}"
@@ -151,6 +181,12 @@ def judge_scenario(cmds: list[tuple[str, dict]], replies: list[str]) -> tuple[li
             jobs[-1].update({"a": hex(a), "b": hex(b), "want": hex(want), "got": hex(got), "ok": got == want})
             if got != want:
                 wrong.append(f"gcd({a:#x}, {b:#x}) = {got:#x}, want {want:#x}")
+        elif "answer" in meaning:
+            op, x, y, n, got = meaning["answer"], meaning["x"], meaning["y"], meaning["n"], words_value(reply)
+            want = modular_ref(op, x, y, n)
+            jobs[-1].update({"x": hex(x), "y": hex(y), "n": hex(n), "want": hex(want), "got": hex(got), "ok": got == want})
+            if got != want:
+                wrong.append(f"{op}({x:#x}, {y:#x}) mod {n:#x} = {got:#x}, want {want:#x}")
     return jobs, wrong
 
 

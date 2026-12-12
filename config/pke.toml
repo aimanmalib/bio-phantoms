@@ -39,17 +39,28 @@ flags = ["--no-timing", "-O2", "-Wno-fatal", "-Wno-lint", "-Wno-style", "-Wno-BL
 nw_bits = 256
 opt_mask = 3
 pib1_ptr = 0x40
-# SCE RAM word addresses (32-bit words) the engine reads its two GCD operands from.
+# SCE RAM word addresses (32-bit words) the engine reads its two operands from
+# (input buffers 0 and 1: GCD a and b, or x and y of a modular operation).
 gcd_a_addr = 0x300
 gcd_b_addr = 0x340
-# Output buffer: where the engine writes the GCD result.
+# Output buffer: where the engine writes the result.
 out_addr = 0x500
+# Constant segment (pointer 0): where RSAINIT reads the modulus n.
+pcon_addr = 0x200
 # Bus clock cycles before a run counts as stuck.
 max_cycles = 400000
 # Functions run in every scenario (cr_func values of pke.sv).
 func_invinit = 0xfe
 func_rsainit = 0x11
 func_gcd = 0x51
+# Modular add and subtract, run after RSAINIT has loaded n (cr_func values of pke.sv).
+# The Montgomery product (RSAMM, 0x12) is not run: in this harness it returns 0 for
+# every input, and that is not yet traced to the harness or to the RTL (ADR 0037).
+# RSAINIT for them runs with this option mask: the H calculation is skipped, but the
+# second copy of n (NT, in the other RAM bank) is loaded; the operations read it.
+opt_mask_modular = 1
+func_add = 0x19
+func_sub = 0x1a
 
 # Clock scenarios. The bus clock period is 4 steps; pke_period is the engine clock
 # period in steps (0 = engine clock stopped); pke_en drives the clkpkeen input.
@@ -86,6 +97,24 @@ b = "0x7fffffffffffffffffffffffffffffff"
 a = "0x300000000000000000000000000000000000000000000000000"
 b = "0x240000000000000000000000000000000000000"
 
+# Modular operations in every scenario with a running engine clock: RSAINIT loads n
+# (and computes J0), then each operation reads x and y and writes one result.
+# References: add = (x + y) mod n, sub = (x - y) mod n.
+[[modular]]
+n = "0xffffffff00000001000000000000000000000000ffffffffffffffffffffffff"
+ops = [
+  { op = "add", x = 12, y = 18 },
+  { op = "add", x = "0xfffffffe00000001000000000000000000000000ffffffffffffffffffffff00", y = "0x1000" },
+  { op = "sub", x = 12, y = 18 },
+  { op = "sub", x = "0x6b17d1f2e12c4247f8bce6e563a440f277037d812deb33a0f4a13945d898c296", y = "0x4fe342e2fe1a7f9b8ee7eb4a7c0f9e162bce33576b315ececbb6406837bf51f5" },
+]
+[[modular]]
+n = "0x64774b84f38512bf6730d2a0f6b0f6241eabfffeb153ffffb9feffffffffaaab"
+ops = [
+  { op = "add", x = "0x5d00000000000000000000000000000000000000000000000000000000000001", y = "0x1f00000000000000000000000000000000000000000000000000000000000002" },
+  { op = "sub", x = 5, y = "0x1234567890abcdef" },
+]
+
 # Moduli for the compute core alone (J0 = Montgomery constant): the reference is -n^-1 mod 2^256.
 [core]
 max_cycles = 20000
@@ -94,3 +123,38 @@ moduli = [
   "0x64774b84f38512bf6730d2a0f6b0f6241eabfffeb153ffffb9feffffffffaaab",
   "0x17",
 ]
+
+# docs/PKE-STALL.md (tools/pke_map.py): what two other teams measured on their boards
+# (their measurements, linked at a commit), set against this simulation of the
+# published RTL. `job` names a job of results/pke-spike.json; `board` is "done" or
+# "stuck"; the RTL side is read from the results.
+[map]
+out = "docs/PKE-STALL.md"
+
+[[team]]
+id = "ti"
+name = "Trust Issues"
+url = "https://github.com/debjit-bw/dabao-hardware-experiments/blob/87e57a75903aafb9e2ee4d6e803b2b0a9254d791/docs/pke.md"
+[[team]]
+id = "lcs"
+name = "Light client signer"
+url = "https://github.com/Fishbiscuit/light-client-signer/blob/15f6321f041916c74762c179daf87a29ebc7f778/findings.md"
+
+[[board]]
+job = "invinit"
+what = "Load operands only (`INVINIT`, 0xfe)"
+board = "done"
+teams = ["lcs"]
+saw = "finishes"
+[[board]]
+job = "rsainit"
+what = "Load a modulus and compute J0 (`RSAINIT`, 0x11)"
+board = "stuck"
+teams = ["lcs", "ti"]
+saw = "never finishes; control state stays at `0x71` (J0) (findings 128, 134, 137, 143); setting up the BLS12-381 prime hangs"
+[[board]]
+job = "gcd"
+what = "GCD(12, 18) (`GCD`, 0x51)"
+board = "stuck"
+teams = ["ti"]
+saw = "hangs in the compute core; the inputs load"
