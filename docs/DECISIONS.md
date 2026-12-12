@@ -44,5 +44,6 @@ Each design decision in this repository is recorded in its own file in `decision
 | [0038](decisions/0038-required-ai-answer.md) | The form's required AI answer | accepted | 2026-12-12 |
 | [0039](decisions/0039-simulating-the-keccak-core.md) | Simulating the Keccak core of the hash engine | accepted | 2026-12-12 |
 | [0040](decisions/0040-hash-engine-table.md) | The hash engine table and the larger state run | accepted | 2026-12-12 |
+| [0041](decisions/0041-pages-manual-run-and-preview.md) | A manual Pages run and a link preview for the checker | accepted | 2026-12-12 |
 
 A new decision adds a file in `decisions/` and a row here.

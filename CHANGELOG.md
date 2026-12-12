@@ -9,6 +9,9 @@ explains it (`docs/decisions/`).
 
 ### Added
 
+- A manual run of CI (`workflow_dispatch`) that publishes the browser checker to GitHub Pages once the repository
+  is public, and an icon and link preview tags on the page, with `make web-assets` copying both images from
+  `docs/media/` (ADR 0041).
 - A `crypto` step in `make live-demo` (`config/live_demo.toml`, `docs/LIVE-DEMO.md`): `make hash-check pke-check`,
   then the hash and public-key engine tables. A rehearsal ran 7 of 7 steps in 23.6 s of the 180 s budget.
 - A table of the hash engine's Keccak core, `docs/HASH-MAP.md` (ADR 0040): what two other teams observed on their

@@ -11,3 +11,6 @@ video/.hyperframes/
 video/index.html
 video/garis.json
 video/JANA.json
+# Copied from docs/media/ by `make web-assets` (ADR 0041).
+/web/favicon.svg
+/web/social.png
