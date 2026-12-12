@@ -26,7 +26,9 @@ Xous console:
              pass on the same port; with on_boot="vanish" it closes its
              port, as when the board comes back under another name; with
              on_boot="stay" it ignores `boot`, as a board that stays in boot1),
-             anything else gets "Command not recognized".
+             anything else gets "Command not recognized" (or the lines
+             given as boot1_reply, e.g. a board's reply as a volunteer
+             reported it).
   silent     reads everything, sends nothing.
   echo-only  sends every byte back and never answers.
 """
@@ -54,8 +56,9 @@ BOOT1_COMMANDS = "altboot, audit, boot, bootwait, echo, idmode, localecho, lockd
 
 class FakeConsole:
     def __init__(self, expected: dict, bins_dir, mode: str = "pass", programs: dict | None = None,
-                 on_boot: str = "pass"):
+                 on_boot: str = "pass", boot1_reply: list[str] | None = None):
         self.exp, self.mode, self.on_boot = expected, mode, on_boot
+        self.boot1_reply = boot1_reply
         self.bins = {t["id"]: (bins_dir / t["bin"]).read_bytes() for t in expected["tests"]}
         # Other programs `bio reload` accepts (name -> bytes): they start and
         # push nothing, like the demo binaries in silicon/demo/.
@@ -152,7 +155,10 @@ class FakeConsole:
                         return b""
                     self.mode = "pass"
                     return data[i + 1:]
-                self._say(f"Command not recognized: {line.split()[0]}", f"Commands include: {BOOT1_COMMANDS}")
+                if self.boot1_reply is not None:
+                    self._say(*self.boot1_reply)
+                else:
+                    self._say(f"Command not recognized: {line.split()[0]}", f"Commands include: {BOOT1_COMMANDS}")
             elif 0x20 <= b < 0x7F:
                 self.boot1_line += bytes([b])
                 os.write(self.master, bytes([b]))

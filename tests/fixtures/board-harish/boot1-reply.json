@@ -1,0 +1,12 @@
+{
+  "source": "https://discord.com/channels/1506372716553306336/1567671722910552228/1581308320214683748",
+  "posted": "2026-12-12T13:54:42Z",
+  "note": "A volunteer's report of what their Dabao sent, paraphrased from a chat message, not a raw capture. The command list was cut at self_destruct in the message. The port's serial number is replaced by XXXXXX.",
+  "port": "/dev/cu.usbmodemXXXXXX1",
+  "baud": 1000000,
+  "typed": "ver xous",
+  "lines": [
+    "Command not recognized: ver",
+    "Commands include: altboot, audit, boot, boardtype, bootwait, echo, idmode, ifr, localecho, lockdown, paranoid, reset, self_destruct"
+  ]
+}

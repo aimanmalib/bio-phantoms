@@ -199,6 +199,29 @@ class BootTests(unittest.TestCase):
         self.assertIn(f"boot 1 on {loader.port}:", txt)
         self.assertIn(f"using {xous.port} instead", out)
 
+    def test_harish_transcript_classified(self):
+        """The reply a volunteer's Dabao gave to `ver xous` on 12 Dec 2026
+        (tests/fixtures/board-harish/boot1-reply.json, paraphrased from a chat
+        message, list cut at self_destruct; source link in the fixture): the
+        kit must read it as the boot loader, send `boot` and nothing else,
+        and then run on the Xous console that comes back."""
+        report = json.loads((REPO / "tests/fixtures/board-harish/boot1-reply.json").read_text())
+        self.assertEqual(report["typed"], "ver xous", "the kit's probe is what the volunteer typed")
+        self.assertEqual(report["baud"], CFG["baud"])
+        self.assertNotRegex(report["port"], r"V6V", "the port's serial number stays out of the repo")
+        with FakeConsole(EXPECTED, SILICON, "boot1", boot1_reply=report["lines"]) as loader:
+            diag = board_console.probe(loader.port, CFG)
+        self.assertEqual(diag["class"], "boot1")
+        with FakeConsole(EXPECTED, SILICON, "boot1", on_boot="vanish", boot1_reply=report["lines"]) as loader, \
+                FakeConsole(EXPECTED, SILICON, "pass") as xous:
+            rc, out, doc, _ = self.main(usb(loader, gone=(loader, xous)), "--port", loader.port, "--test", "t1-bug2")
+            received = list(loader.received)
+        self.assertEqual(received, ["ver xous", "boot"], "only `boot` is sent to the boot loader")
+        self.assertIn("boot loader (boot1)", out)
+        self.assertEqual(rc, replay.EXIT_MATCH, out)
+        self.assertEqual(doc["ports"][0]["class"], "boot1")
+        self.assertEqual(doc["port"], xous.port)
+
     def test_no_boot_flag_reports_only(self):
         with FakeConsole(EXPECTED, SILICON, "boot1") as loader:
             rc, out, doc, _ = self.main(usb(loader), "--port", loader.port, "--no-boot")
