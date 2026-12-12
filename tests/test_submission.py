@@ -49,9 +49,13 @@ class Submission(unittest.TestCase):
         fields = {f["label"]: t for f, t in form_page.form_fields(self.cfg, self.text)}
         self.assertEqual(fields["Tested on"], "Both" if board else "BIO simulator only")
 
-    def test_form_asks_for_next_and_brought_in(self):
+    def test_board_status_and_brought_in(self):
         fields = {f["label"]: t for f, t in form_page.form_fields(self.cfg, self.text)}
-        self.assertRegex(fields["What does it do and how does it work?"], r"(?m)^Next: ")
+        about = fields["What does it do and how does it work?"]
+        # The board paragraph says where the volunteer run stands; the li example is the second field-30 word.
+        self.assertRegex(about, r"(?m)^On a board: ")
+        self.assertIn("boot loader", about)
+        self.assertIn("1000000", about)
         built = fields["What did you build during the hackathon?"]
         self.assertRegex(built, r"(?m)^New: ")
         self.assertRegex(built, r"(?m)^Brought in ")

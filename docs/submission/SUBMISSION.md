@@ -19,33 +19,32 @@ Verification, BIO I/O engine, Tooling, Xous (Rust OS)
 
 ## What does it do and how does it work?
 
-The Baochip-1x has four BIO cores for real-time I/O. Their registers x16 to x31 are not storage. They are FIFOs, a
-quantum timer, GPIO and event lines. The docs list two errata: a register field that an instruction never reads can
-still pop a FIFO (BUG 1) or halt the core for a quantum (BUG 2). The toolchain checks for those two. I wanted to know
-if that list is complete.
+The Baochip-1x has four BIO cores for real-time I/O. Their registers x16 to x31 are not storage: FIFOs, a quantum
+timer, GPIO and event lines. The docs list two errata: a register field that an instruction never reads can still pop
+a FIFO (BUG 1) or halt the core for a quantum (BUG 2). The toolchain checks for those two. I wanted to know if that
+list is complete.
 
 It is not, and plain C can hit it. `#define LED_PINS 0x00FF0000u` compiles to `lui x11,0xff0`. Bits 19 to 15 of that
 word are 30, the event register. Once the program sets an event mask, the core stops on that line and waits for an
 event it never asked for. The official post-link check says PASS. In simulation the LED pin never rises in 120,000
-cycles.
+cycles. `li x9, 1000000` has the same field, and two BIO programs of another entry here contain it. It is latent
+there: they never set an event mask.
 
-How I checked it: I wrote down, as code, which side effects each instruction is allowed to have. Then I ran 1,310,224
-cases on the unmodified RTL in Verilator, every 16-bit word and 1,048,576 structured 32-bit words. Every mismatch is
-explained by one rule; 0 are left over. A bounded SymbiYosys check, depth 25 from reset, finds no phantom strobe
-outside the map.
+How I checked it: I wrote down, as code, which side effects each instruction may have. Then I ran 1,310,224 cases on
+the unmodified RTL in Verilator. Every mismatch is explained by one rule; 0 are left over. A bounded SymbiYosys
+check, depth 25 from reset, finds no phantom strobe outside the map.
 
 What works today: the official check misses 288,632 of the 303,347 words that hit a phantom register. With my patches
-to bio_errata_check.py and clang2rustasm.py it misses 0, and the same C program runs. The LED rises at cycle 110. The
-patches pass bio-sim's own tests and are filed as bio-sim pull requests 9 and 11, xous-core pull request 1035 and baochip-1x issue 28. `make repro` replays
-26 known cases in the pinned bio-sim image; all 26 match. Over 22 BIO programs from 16 public repos of other
-entries, the official check flags 0 words and the patched one flags 2.
+to bio_errata_check.py and clang2rustasm.py it misses 0, and the same C program runs: the LED rises at cycle 110. The
+patches pass bio-sim's own tests and are filed as bio-sim pull requests 9 and 11, xous-core pull request 1035 and
+baochip-1x issue 28.
 
-Same method, two more blocks. Event register: writes lost with no error in 4,440 of 22,100 cases. FIFOs: a
-contested core write does not halt as documented, its value is lost (1,184 writes in 2,272 cases), and an 8-deep
-FIFO takes a ninth entry.
+Same method, four more blocks. Event register: writes lost with no error in 4,440 of 22,100 cases. FIFOs: a contested
+core write does not halt as documented, its value is lost (1,184 writes in 2,272 cases), and an 8-deep FIFO takes a
+ninth entry. Public-key engine: all 17 operations give Python's answer. Keccak core: 258 states match FIPS 202.
 
-Next: the replay kit on a stock Dabao and the Xous app on a test board. Both are built; neither has run on silicon
-yet. Then the patched check in bio-sim, so every BIO build gets it.
+On a board: a volunteer ran my replay kit on their Dabao on 12 December. The board was in its boot loader, so no test
+ran. The kit now sends `boot` first. No board result yet, so nothing here is a claim about silicon.
 
 I'm not a chip designer. The RTL is open, so I could check this from a laptop in Malaysia.
 
