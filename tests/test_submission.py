@@ -57,6 +57,15 @@ class Submission(unittest.TestCase):
         self.assertRegex(built, r"(?m)^Brought in ")
         self.assertIn("Why did you build it and what problem does it solve?", fields)
 
+    def test_track_ticks_the_four_tracks_the_repo_covers(self):
+        fields = {f["label"]: t for f, t in form_page.form_fields(self.cfg, self.text)}
+        boxes = [b.strip() for b in fields["Track"].split(",")]
+        # silicon/xous/ holds the Xous app, so the Xous track is ticked with the other three.
+        self.assertEqual(boxes, ["Verification", "BIO I/O engine", "Tooling", "Xous (Rust OS)"])
+        self.assertTrue((ROOT / "silicon/xous/Cargo.toml").is_file())
+        hint = {f["label"]: f for f in self.cfg["field"]}["Track"]["hint"]
+        self.assertIn("keempat-empat", hint)
+
     def test_silicon_boxes_and_live_demo(self):
         board = sorted((ROOT / "silicon/results").glob("*.json")) if (ROOT / "silicon/results").is_dir() else []
         fields = {f["label"]: t for f, t in form_page.form_fields(self.cfg, self.text)}

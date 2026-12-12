@@ -92,7 +92,7 @@ max_chars = 140
 
 [[field]]
 label = "Track"
-hint = "Dalam borang ini kotak pilihan: tandakan ketiga-tiga yang disenarai di sini."
+hint = "Dalam borang ini kotak pilihan: tandakan keempat-empat yang disenarai di sini (termasuk Xous (Rust OS) — app Xous dalam silicon/xous/)."
 copy = false
 
 [[field]]

@@ -15,7 +15,7 @@ One C constant can freeze a Baochip BIO core, and the official check passes it. 
 
 ## Track
 
-Verification, BIO I/O engine, Tooling
+Verification, BIO I/O engine, Tooling, Xous (Rust OS)
 
 ## What does it do and how does it work?
 
