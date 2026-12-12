@@ -80,6 +80,8 @@
   "c_writers": "108.59",
   "c_xous": "122",
   "c_zero": "77.26",
+  "clip_cut": "3.0",
+  "clip_wait": "11.4",
   "code_line": "#define LED_PINS 0x00FF0000u",
   "credit": "Built in Malaysia by Aiman Malib",
   "cycle_control": "80",

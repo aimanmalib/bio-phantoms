@@ -1,0 +1,10 @@
+{"version": 2, "width": 84, "height": 16, "timestamp": 1797034622, "env": {"SHELL": null, "TERM": "xterm-256color"}}
+[0.001841, "o", "\u001b[1;32m$\u001b[0m make demo\r\n"]
+[1.004185, "o", "bash tools/fetch-upstream.sh\r\n"]
+[1.023867, "o", "fetch-upstream: bio_sim already at 7e9c9615e1c9\r\n"]
+[1.024823, "o", "fetch-upstream: baochip_1x already at 750f0e844bfd\r\n"]
+[1.025623, "o", "fetch-upstream: xous_core already at 99bbfcc15320\r\n"]
+[1.026444, "o", "fetch-upstream: bio_loader already at a827a3c944c4\r\n"]
+[1.046843, "o", "fetch-upstream: bio_sim/rtl/picorv32.v: sha256 ok\r\nfetch-upstream: bio_sim/rtl/bio_bdma.sv: sha256 ok\r\nfetch-upstream: baochip_1x/rtl/picorv32.v: sha256 ok\r\nfetch-upstream: baochip_1x/rtl/bio_bdma.sv: sha256 ok\r\n"]
+[1.047836, "o", "IMAGE_BUILD='docker build' python3 tools/demo_stuck.py\r\n"]
+[12.452969, "o", "demo stuck: check PASS, 1 phantom U-type word(s), pin 16 first rise none\r\ndemo control: check PASS, 0 phantom U-type word(s), pin 20 first rise 80\r\ndemo patched: check PASS, 0 phantom U-type word(s), pin 16 first rise 110\r\n"]

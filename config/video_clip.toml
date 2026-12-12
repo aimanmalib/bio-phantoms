@@ -1,0 +1,49 @@
+# Settings for the terminal clip that opens the narrated video (video/index.tmpl, scene s1):
+# a real asciinema recording of `make demo`, played back with long waits cut.
+#   python3 tools/video.py --config config/video_clip.toml record   (needs Docker and the network;
+#                                                                     run it after one warm-up `make demo`)
+#   python3 tools/video.py --config config/video_clip.toml clip     (agg, ffmpeg; no Docker)
+# The recorder and its checks are the ones of config/video.toml (ADR 0015); ADR 0034 says why the film opens on it.
+
+cast_dir = "video/assets"
+video = "video/assets/make-demo.mp4"
+work_dir = "build/video-clip"
+
+max_video_seconds = 150
+width = 1920
+height = 1080
+fps = 30
+crf = 20
+
+# Terminal size for the recording: narrow enough to sit beside the pin trace in the film.
+cols = 84
+rows = 16
+command_pause_s = 1.0
+hold_s = 1.0
+prompt = "\u001b[1;32m$\u001b[0m %s\n"
+
+font_family = "DejaVu Sans Mono"
+font_size = 24
+theme = "monokai"
+background = "0x272822"
+# Waits longer than this are cut to this length (seconds): the results land as the narration names them.
+idle_time_limit = 3.0
+last_frame_s = 3.0
+
+caption_font_file = "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"
+caption_max_lines = 2
+caption_max_chars = 88
+
+[clip]
+scene = "make-demo"
+# Length of the clip in seconds: at least the opening scene of video/filem.json (d_s1);
+# tests/test_video_clip.py checks that. The last screen is held until then.
+seconds = 11.8
+# The recorded run, waits already cut, is sped up only if it is longer than this.
+max_run_s = 8.0
+
+[[scene]]
+id = "make-demo"
+kind = "terminal"
+commands = ["make demo"]
+caption = ["make demo: the stuck, control and patched builds in the pinned bio-sim image."]

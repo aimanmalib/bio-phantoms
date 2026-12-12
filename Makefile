@@ -22,6 +22,9 @@
 #                     and config/logo.toml; make social-check (in make check) fails when stale
 #   make figures      redraw docs/media/bitfield.svg and waveform.svg from demo/stuck/RESULTS.md
 #                     and spec/bio_spec.py; make figures-check (in make check) fails when stale
+#   make video-clip-record  record make demo under asciinema for the opening of the narrated video
+#                     (video/assets/make-demo.cast; run make demo once first; ADR 0034)
+#   make video-clip   render that cast to video/assets/make-demo.mp4 (agg, ffmpeg)
 #   make video-film   rewrite video/filem.json (times, cues, on-screen data) from config/video_film.toml,
 #                     the voice timings in video/work/ and repository files; make test checks the data
 #   make spec-sv      cross-check the SystemVerilog mirror formal/bio_spec.sv against
@@ -116,7 +119,7 @@ PYTHON      ?= python3
 IMAGE_BUILD ?= docker build
 BUILD_DIR   ?= build
 
-.PHONY: check test lint repro repro-quick sweep-check sweep-tidy errata-map errata-map-check upstream-test check-against-sweep check-against-sweep-check upstream-scan upstream-scan-check silicon silicon-check contexts contexts-check spec-sv spec-sv-gen formal-find crosscheck demo issue-draft params fetch video-record video gif upstream-head history-scan logo logo-check social social-check figures figures-check video-film kit xous-plan xous-plan-check xous-test xous-emu xous-emu-check events-sweep events-check events-map events-map-check split-check live-demo board-demo board-demo-check board-demo-sim web web-check web-serve web-shot fifo-sweep fifo-check fifo-map fifo-map-check reproducible
+.PHONY: check test lint repro repro-quick sweep-check sweep-tidy errata-map errata-map-check upstream-test check-against-sweep check-against-sweep-check upstream-scan upstream-scan-check silicon silicon-check contexts contexts-check spec-sv spec-sv-gen formal-find crosscheck demo issue-draft params fetch video-record video gif upstream-head history-scan logo logo-check social social-check figures figures-check video-film video-clip-record video-clip kit xous-plan xous-plan-check xous-test xous-emu xous-emu-check events-sweep events-check events-map events-map-check split-check live-demo board-demo board-demo-check board-demo-sim web web-check web-serve web-shot fifo-sweep fifo-check fifo-map fifo-map-check reproducible
 
 check: test lint spec-sv sweep-check repro-quick upstream-test check-against-sweep-check silicon-check contexts-check logo-check social-check figures-check xous-plan-check events-check events-map-check hackathon-scan-check board-demo-check web-check xous-emu-check fifo-check fifo-map-check
 
@@ -291,6 +294,12 @@ spec-sv-gen:
 
 video-record:
 	$(PYTHON) tools/video.py record
+
+video-clip-record: fetch
+	$(PYTHON) tools/video.py --config config/video_clip.toml record
+
+video-clip:
+	$(PYTHON) tools/video.py --config config/video_clip.toml clip
 
 video:
 	$(PYTHON) tools/video.py render

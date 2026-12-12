@@ -157,7 +157,8 @@ class Tracked(unittest.TestCase):
         files = subprocess.run(["git", "-C", str(ROOT), "ls-files", "video"], capture_output=True, text=True,
                                check=True).stdout.split()
         allowed = {"video/demo.mp4", "video/demo.srt", "video/filem.json", "video/hyperframes.json",
-                   "video/index.tmpl", "video/skrip.json"}
+                   "video/index.tmpl", "video/skrip.json",
+                   "video/assets/make-demo.cast", "video/assets/make-demo.mp4"}
         extra = [f for f in files if f not in allowed and not f.startswith("video/assets/fonts/")]
         self.assertEqual(extra, [])
 

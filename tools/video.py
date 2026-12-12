@@ -6,6 +6,8 @@
   python3 tools/video.py render              casts -> agg -> ffmpeg (captions burned in,
                                              cards for text scenes) -> the video file
   python3 tools/video.py gif                 the README GIF from one cast
+  python3 tools/video.py clip                one cast as a silent clip for the narrated video
+                                             (with --config config/video_clip.toml)
   python3 tools/video.py measure             duration, size and resolution (ffprobe)
   python3 tools/video.py lines FILE A-B N    print lines A-B of FILE with numbers, line N
                                              highlighted (used inside the recordings)
@@ -62,6 +64,8 @@ def check_config(cfg: dict) -> None:
         long = [t for t in text if len(t) > cfg["caption_max_chars"]]
         if long:
             raise ValueError(f"scene {s['id']}: line longer than {cfg['caption_max_chars']}: {long[0]!r}")
+    if "gif_render" not in cfg:
+        return
     gif_scene = cfg["gif_render"]["scene"]
     if gif_scene not in [s["id"] for s in terminal_scenes(cfg)]:
         raise ValueError(f"gif scene {gif_scene!r} is not a terminal scene")
@@ -221,6 +225,49 @@ def gif(cfg: dict) -> int:
     return 0
 
 
+def clip_plan(cfg: dict, cast_text: str) -> dict:
+    """Speed and last-frame length that make the cast exactly clip.seconds long."""
+    c = cfg["clip"]
+    run_s = cast_seconds(cast_text, cfg["idle_time_limit"], 0.0)
+    speed = max(1.0, run_s / c["max_run_s"])
+    last = c["seconds"] - run_s / speed
+    if last < 1.0:
+        raise ValueError(f"clip: run of {run_s:.1f} s leaves {last:.1f} s for the last screen")
+    return {"run_s": round(run_s, 2), "speed": round(speed, 3), "last_frame_s": round(last, 2)}
+
+
+def clip(cfg: dict) -> int:
+    """Render clip.scene to cfg["video"]: no captions, no audio, the terminal at its own size."""
+    c = cfg["clip"]
+    cast = ROOT / cfg["cast_dir"] / f"{c['scene']}.cast"
+    text = cast.read_text(errors="replace")
+    bad = cast_problems(text, forbidden_patterns(ROOT))
+    if bad:
+        print(f"video: {cast.relative_to(ROOT)} matches {bad}; not usable", file=sys.stderr)
+        return 1
+    plan = clip_plan(cfg, text)
+    work = ROOT / cfg["work_dir"]
+    work.mkdir(parents=True, exist_ok=True)
+    gif_out = work / f"{c['scene']}.gif"
+    opts = {"font_size": cfg["font_size"], "idle_time_limit": cfg["idle_time_limit"],
+            "last_frame_s": plan["last_frame_s"], "fps_cap": cfg["fps"]}
+    cmd = agg_cmd(cfg, cast, gif_out, opts)
+    cmd[1:1] = ["--speed", str(plan["speed"])]
+    subprocess.run(cmd, check=True, capture_output=True)
+    out = ROOT / cfg["video"]
+    out.parent.mkdir(parents=True, exist_ok=True)
+    vf = f"fps={cfg['fps']},scale=trunc(iw/2)*2:trunc(ih/2)*2:flags=lanczos,format=yuv420p"
+    subprocess.run([tool("ffmpeg"), "-y", "-loglevel", "error", "-i", str(gif_out), "-vf", vf]
+                   + encode_args(cfg) + [str(out)], check=True)
+    v = probe(out)
+    print(f"video: {cfg['video']} {v['duration']:.2f} s, {v['width']}x{v['height']}, {v['size']} bytes;"
+          f" run {plan['run_s']} s with waits cut, speed {plan['speed']}, last screen {plan['last_frame_s']} s")
+    if v["duration"] < c["seconds"] - 0.2 or v["audio_streams"]:
+        print(f"video: clip should be {c['seconds']} s without audio", file=sys.stderr)
+        return 1
+    return 0
+
+
 def probe(path: Path) -> dict:
     res = subprocess.run([tool("ffprobe"), "-v", "error", "-show_entries",
                           "format=duration,size:stream=width,height,codec_name,codec_type",
@@ -277,6 +324,7 @@ def main(argv: list[str] | None = None) -> int:
     sub.add_parser("render")
     sub.add_parser("gif")
     sub.add_parser("measure")
+    sub.add_parser("clip")
     ln = sub.add_parser("lines")
     ln.add_argument("file")
     ln.add_argument("span")
@@ -287,7 +335,8 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     cfg = load(ROOT / args.config)
     return {"record": lambda: record(cfg, args.scenes), "render": lambda: render(cfg),
-            "gif": lambda: gif(cfg), "measure": lambda: measure(cfg)}[args.cmd]()
+            "gif": lambda: gif(cfg), "measure": lambda: measure(cfg),
+            "clip": lambda: clip(cfg)}[args.cmd]()
 
 
 if __name__ == "__main__":

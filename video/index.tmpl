@@ -12,7 +12,7 @@
       @font-face { font-family: "Figtree"; src: url("assets/fonts/figtree-latin.woff2") format("woff2"); font-weight: 300 900; }
       @font-face { font-family: "Geist Mono"; src: url("assets/fonts/geist-mono-latin.woff2") format("woff2"); font-weight: 100 900; }
       :root {
-        --bg: #0b1010; --ink: #fafafa; --muted: #a9b0b0; --line: #282c2c; --accent: #ff2f00; --accent-soft: #2d140e;
+        --bg: #0b1010; --ink: #fafafa; --muted: #a9b0b0; --line: #282c2c; --accent: #ff2f00; --accent-soft: #2d140e; --term: #272822;
         --sans: "Figtree", sans-serif; --mono: "Geist Mono", monospace;
       }
       * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -31,14 +31,18 @@
       #brand span { font: 700 30px/1 var(--sans); letter-spacing: -0.01em; }
 
       /* s1: the C line and the pin */
-      #s1-in { position: absolute; inset: 0; transform-origin: 30% 45%; }
-      #s1-cyc { position: absolute; right: 160px; top: 282px; text-align: right; }
-      #s1-cyc span { display: block; font: 600 132px/1 var(--mono); color: var(--accent); letter-spacing: -0.03em; }
-      #s1-cyc i { display: block; font: normal 500 30px/1 var(--sans); color: var(--muted); margin-top: 14px; }
-      #s1-code { position: absolute; left: 160px; top: 300px; font: 500 52px/1 var(--mono); }
+      #s1-in { position: absolute; inset: 0; }
+      #s1-frame { position: absolute; left: 160px; top: 258px; width: 804px; height: 424px; border: 2px solid var(--line); border-radius: 16px; overflow: hidden; background: var(--term); }
+      #s1-frame .tbar { background: var(--bg); }
+      #s1-term { position: absolute; left: 162px; top: 312px; width: 800px; height: 368px; z-index: 5; }
+      #s1-code { position: absolute; left: 1010px; top: 282px; font: 500 40px/1 var(--mono); }
       #s1-code b { font-weight: 500; color: var(--accent); }
-      #s1-pass { position: absolute; left: 160px; top: 392px; }
-      #s1-wave { position: absolute; left: 160px; top: 500px; width: 1600px; height: 380px; }
+      #s1-pass { position: absolute; left: 1010px; top: 352px; }
+      #s1-pass .pill { font-size: 26px; }
+      #s1-cyc { position: absolute; left: 1010px; top: 446px; }
+      #s1-cyc span { display: block; font: 600 112px/1 var(--mono); color: var(--accent); letter-spacing: -0.03em; }
+      #s1-cyc i { display: block; font: normal 500 30px/1 var(--sans); color: var(--muted); margin-top: 14px; }
+      #s1-wave { position: absolute; left: 160px; top: 700px; width: 1600px; height: 220px; }
       .trace { fill: none; stroke-width: 5; stroke-linejoin: miter; }
       .tl { font: 600 30px var(--sans); fill: var(--ink); }
       .ts { font: 500 24px var(--mono); fill: var(--muted); }
@@ -160,12 +164,15 @@
       <div id="s1" class="clip scene" data-start="0" data-duration="{{d_s1}}" data-track-index="1" data-track-kind="graphics">
         <div id="s1-in">
           <div class="head" id="s1-head">Passes the check. Freezes the core.</div>
+          <div id="s1-frame"><div class="tbar"><i></i><i></i><i></i><span>$ make demo · real run, {{clip_wait}} s wait cut to {{clip_cut}} s</span></div></div>
           <div id="s1-code"></div>
           <div id="s1-pass"><span class="pill">official post-link check: PASS</span></div>
-          <div id="s1-cyc"><span class="mono" id="s1-n">0</span><i>cycles, pin still low</i></div>
-          <svg id="s1-wave" viewBox="0 0 1600 380"></svg>
+          <div id="s1-cyc"><span class="mono" id="s1-n">0</span><i>cycles, pin 16 still low</i></div>
+          <svg id="s1-wave" viewBox="0 0 1600 220"></svg>
         </div>
       </div>
+      <!-- The terminal clip is a real recording of make demo (config/video_clip.toml, ADR 0034); a timed video cannot sit inside the timed scene. -->
+      <video id="s1-term" class="clip" src="assets/make-demo.mp4" data-start="0" data-duration="{{d_s1}}" data-track-index="3" muted playsinline></video>
 
       <div id="s2" class="clip scene" data-start="{{t_s2}}" data-duration="{{d_s2}}" data-track-index="1" data-track-kind="graphics">
         <div class="head" id="s2-head">One word, read the wrong way</div>
@@ -295,11 +302,10 @@
         return out;
       };
       const w1 = wave(document.getElementById("s1-wave"), [
-        { y: 150, label: "control build", pin: "gpio_out[20]", rise: N("{{cycle_control}}"), note: "rises at cycle {{cycle_control}}" },
-        { y: 330, label: "this build", pin: "gpio_out[16]", rise: null, hot: true, note: "never rises in {{cycle_limit}} cycles" },
+        { y: 100, label: "control build", pin: "gpio_out[20]", rise: N("{{cycle_control}}"), note: "rises at cycle {{cycle_control}}" },
+        { y: 196, label: "this build", pin: "gpio_out[16]", rise: null, hot: true, note: "never rises in {{cycle_limit}} cycles" },
       ], 1600, 360, 4.4);
-      // Continuous motion from frame 0: the camera pushes in, the cycle count runs and the stuck trace draws to the limit.
-      tl.fromTo("#s1-in", { scale: 1 }, { scale: 1.07, duration: T("{{t_s2}}"), ease: "none" }, 0);
+      // Continuous motion from frame 0: the recorded run plays, the cycle count runs and the stuck trace draws to the limit.
       const runTo = T("{{c_never}}") + 1.8;
       const cyc = { v: 0 };
       tl.to(cyc, { v: N("{{cycle_limit}}"), duration: runTo - 0.3, ease: "power1.in", onUpdate: () => { document.getElementById("s1-n").textContent = fmt(cyc.v); } }, 0.3);

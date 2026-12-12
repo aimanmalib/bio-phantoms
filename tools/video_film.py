@@ -36,6 +36,7 @@ CONFIG = ROOT / "config" / "video_film.toml"
 FILM = ROOT / "video" / "filem.json"
 VOICE = ROOT / "video" / "work" / "suara"
 SRT = ROOT / "video" / "demo.srt"
+CLIP = ROOT / "config" / "video_clip.toml"
 
 
 def load_config(path: Path = CONFIG) -> dict:
@@ -128,12 +129,22 @@ def logo_pixels(path: Path = ROOT / "docs" / "media" / "logo.svg") -> str:
     return ";".join(px)
 
 
+def clip_keys(path: Path = CLIP) -> dict:
+    """The longest wait in the recorded make demo run and the length it is cut to (config/video_clip.toml)."""
+    with open(path, "rb") as f:
+        clip = tomllib.load(f)
+    cast = ROOT / clip["cast_dir"] / f"{clip['clip']['scene']}.cast"
+    times = [0.0] + [float(json.loads(x)[0]) for x in cast.read_text().splitlines()[1:] if x.strip()]
+    wait = max(b - a for a, b in zip(times, times[1:]))
+    return {"clip_wait": f"{wait:.1f}", "clip_cut": f"{clip['idle_time_limit']:.1f}"}
+
+
 def data_keys(cfg: dict) -> dict:
     d = cfg["data"]
     keys = dict(cfg["text"])
     keys.update(word_hex=d["word_hex"], word_asm=d["word_asm"], patched_asm=d["patched_asm"], code_line=d["code_line"], repo_url=d["repo_url"],
                 word_bits=bits(d["word_hex"]), regs=register_table(), repro_rows=repro_rows(),
-                logo_px=logo_pixels())
+                logo_px=logo_pixels(), **clip_keys())
     return keys
 
 

@@ -9,6 +9,9 @@ explains it (`docs/decisions/`).
 
 ### Added
 
+- The narrated video `video/demo.mp4` now opens on a real recording of `make demo` (`config/video_clip.toml`,
+  `make video-clip-record`, `make video-clip`): the three result lines appear beside the pin traces in the first
+  five seconds, with the one long wait cut and said so on screen (ADR 0034).
 - A `demo` job in `.github/workflows/ci.yml` runs `make demo` after the check job on every push, holds the run
   to the committed `demo/stuck/RESULTS.md` and keeps the table, the simulator logs and the three listings as the
   artifact `demo-run` (ADR 0033).
