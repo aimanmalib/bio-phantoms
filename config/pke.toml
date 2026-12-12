@@ -158,6 +158,11 @@ id = "lcs"
 name = "Light client signer"
 url = "https://github.com/Fishbiscuit/light-client-signer/blob/15f6321f041916c74762c179daf87a29ebc7f778/findings.md"
 
+# A third team's PKE driver (their SDK, their measurement), quoted in the conclusion of
+# the map: it sets the engine clock before every operation. Pinned to a commit and lines.
+[clock_source]
+url = "https://github.com/ArmstrongSubero/dabao-sdk/blob/fcf8a38873fd742b38da0578a9e86e294cbb0d89/src/bao1x/hardware_pke/pke.c#L86-L87"
+
 [[board]]
 job = "invinit"
 what = "Load operands only (`INVINIT`, 0xfe)"

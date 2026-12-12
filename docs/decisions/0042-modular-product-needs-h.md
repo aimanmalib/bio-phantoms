@@ -1,6 +1,6 @@
 # 0042. The modular product needs H, and the harness supplies its start value
 
-Status: accepted
+Status: accepted, amended by 0044
 
 ## Context
 

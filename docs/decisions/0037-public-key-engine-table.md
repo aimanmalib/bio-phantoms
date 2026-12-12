@@ -1,6 +1,6 @@
 # 0037. The public-key engine table and its modular operations
 
-Status: accepted, amended by 0042
+Status: accepted, amended by 0042 and 0044
 
 ## Context
 

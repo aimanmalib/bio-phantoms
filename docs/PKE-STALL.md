@@ -17,8 +17,12 @@ not ours; no board of ours ran the engine.
 Trust Issues also measured the engine clock net (`clkpke`) running at 41 MHz on their board. In this
 simulation the only setting that stops a job at `0x71` is an engine clock that does not reach the core.
 Result class of the simulation: **B** (ADR 0036: right answers whenever the engine clock runs).
-So the chip behaves differently from the published RTL in a part the simulation does not model (the
-netlist, timing in the engine clock domain, its clock or reset tree); this does not tell which.
+A third team's [SDK](https://github.com/ArmstrongSubero/dabao-sdk/blob/fcf8a38873fd742b38da0578a9e86e294cbb0d89/src/bao1x/hardware_pke/pke.c#L86-L87) gives a likely cause. Its PKE driver sets PLL1 to
+VCO / 12 and the PKE divider to 0xFF, and notes that boot1 leaves PLL1 at the raw VCO, "where the PKE
+fails" (their SDK, their measurement). Their entry reports P-256 signatures, X25519 and Ed25519 on the
+board with that driver. This matches class B here: the published RTL is right whenever its engine clock
+is usable. So the two stalls point to clock setup on the board, not to a difference between the chip and
+the RTL. This simulation drives the engine clock directly and cannot confirm that.
 
 ## Operations in the RTL, checked against Python
 

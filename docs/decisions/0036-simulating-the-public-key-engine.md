@@ -1,6 +1,6 @@
 # 0036. Simulating the public-key engine
 
-Status: accepted
+Status: accepted, amended by 0044
 
 ## Context
 

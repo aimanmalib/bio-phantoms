@@ -24,14 +24,16 @@ pernah diminta. Semakan rasmi selepas paut melaporkan PASS, tetapi pin LED tidak
   `docs/FIFO-MAP.md`).
 - Enjin kunci awam dalam blok kripto, dijalankan daripada RTL yang diterbitkan: 17 operasi (GCD, tambah, tolak dan darab
   modulo, J0) memberi jawapan yang sama dengan Python setiap kali jam enjin berjalan. Papan dua pasukan lain (ukuran
-  mereka, bukan kami) berhenti pada keadaan `0x71`; RTL berhenti di situ hanya bila jam enjin dihentikan
+  mereka, bukan kami) berhenti pada keadaan `0x71`; RTL berhenti di situ hanya bila jam enjin dihentikan. SDK
+  pasukan ketiga menunjukkan punca yang mungkin: tetapan jam pada papan, bukan beza antara cip dengan RTL
   (`docs/PKE-STALL.md`).
 - Teras Keccak enjin hash dalam blok kripto, juga daripada RTL yang diterbitkan: 258 keadaan memberi 25 lajur yang
   sama dengan spesifikasi FIPS 202. Pemerhatian dua pasukan lain pada papan mereka (lajur 0 `f1258f7940e1dde7`,
   kata tinggi dahulu, mod «SHA3» tanpa pelapik) sepadan dengan RTL (`docs/HASH-MAP.md`).
 - Tampalan untuk alat semakan rasmi dan penulis semula C ke himpunan, dengan ujian (`upstream/patches/`).
 - Kit ulang tayang untuk papan Dabao stok melalui konsol USB, tanpa tukar perisian tegar (`silicon/`).
-  Kit ini belum dijalankan pada papan; ia diuji dengan konsol palsu.
+  Seorang sukarelawan menjalankan kit ini pada Dabao pada 12 Disember; papan itu berada dalam pemuat but dan tiada
+  ujian berjalan. Kit kini menghantar `boot` dahulu. Belum ada hasil papan; kit diuji dengan konsol palsu.
 
 Setiap angka dalam README bahasa Inggeris ada baris dalam `docs/MEASURED.md` bersama arahan yang menghasilkannya.
 

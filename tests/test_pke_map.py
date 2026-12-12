@@ -88,6 +88,13 @@ class Table(unittest.TestCase):
             self.assertRegex(t["url"], r"^https://github\.com/[^/]+/[^/]+/blob/[0-9a-f]{40}/")
             self.assertIn(t["url"], self.text)
 
+    def test_conclusion_points_to_clock_setup(self):
+        url = self.cfg["clock_source"]["url"]
+        self.assertRegex(url, r"^https://github\.com/ArmstrongSubero/dabao-sdk/blob/fcf8a388[0-9a-f]{32}/")
+        self.assertIn(url, self.text)
+        self.assertIn("clock setup on the board", self.text)
+        self.assertNotIn("differently from the published RTL", self.text)
+
     def test_operations_are_numbered(self):
         nums = [line.split(" | ")[0] for line in self.text.splitlines() if line[:3] in ("| 1", "| 2", "| 3", "| 4")]
         self.assertEqual(nums, ["| 1", "| 2", "| 3", "| 4"])

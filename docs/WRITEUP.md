@@ -61,15 +61,16 @@ carries on and its value is lost (1,184 writes in 2,272 cases); a FIFO documente
 (`docs/FIFO-MAP.md`).
 
 Two other teams' boards stop the crypto block's public-key engine in state `0x71`; the published RTL gives Python's
-answer to all 17 operations unless its engine clock is stopped (`docs/PKE-STALL.md`). The hash engine's Keccak
-core gives FIPS 202 lanes for 258 states, and their board readings agree with it (`docs/HASH-MAP.md`).
+answer to all 17 operations unless its engine clock stops, which points to clock setup on the board
+(`docs/PKE-STALL.md`). The hash engine's Keccak core gives FIPS 202 lanes for 258 states, and their board readings
+agree with it (`docs/HASH-MAP.md`).
 
 ## The board
 
 Nothing here is a claim about silicon yet. There are two ways to run it on a Dabao:
 
 - A replay kit for a stock board (`silicon/run.sh`, `silicon/run.bat`). It loads short test programs through the
-  console's `bio` commands, with no firmware change, and compares what the board reads with what the RTL read.
+  console's `bio` commands, with no firmware change, and compares the board's reads with the RTL's.
 - A Xous app for a test board (`silicon/xous/`) that runs the board cases on all four cores and their FIFOs, with a
   seed from the chip's random number generator.
 
@@ -87,7 +88,7 @@ make demo        # the three builds in the second figure
 make test lint   # unit tests, and a check that every number has a source
 ```
 
-The same commands run on every push in the public CI.
+Public CI runs them on every push.
 
 The files a board owner would load can be rebuilt byte for byte: two fresh machines built the three demo
 binaries and the Xous board image from one commit and got the same SHA-256 for all six files. `make reproducible` records the hashes on your machine to compare with

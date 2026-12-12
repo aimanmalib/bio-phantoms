@@ -98,6 +98,13 @@ explains it (`docs/decisions/`).
 - Data-drawn README figures (`make figures`) and the header mark (`make logo`, ADR 0018).
 - A history scan of every commit before the repository is public (ADR 0017).
 
+### Changed
+
+- The conclusion of `docs/PKE-STALL.md` (ADR 0044): a third team's SDK sets the engine clock before every
+  operation and notes that the boot loader leaves it where the engine fails, so the two board stalls point to
+  clock setup on the board, not to a difference between the chip and the published RTL. The README, its Malay
+  version and the write-up say the same; the README silicon status records the volunteer's run in the boot loader.
+
 ### Earlier work (2026-11-13 to 2026-11-16)
 
 - Scope, specification and its SystemVerilog mirror (ADR 0001 to ADR 0003).

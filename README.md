@@ -13,9 +13,9 @@ Over 1,310,224 simulated cases, the official post-link check misses 288,632 of t
 <p align="center"><img src="docs/media/bitfield.svg" width="720" alt="Bit diagram of the word lui x11,0xff0: the instruction reads no register, but the BIO core decodes bits 19 to 15 as register 30, halt to event, and waits"><br>
 <img src="docs/media/waveform.svg" width="720" alt="LED pin traces from the demo: the control build rises at cycle 80, the patched build at cycle 110, the stuck build never rises in 120,000 cycles"></p>
 
-Silicon status: RTL only so far. The board replay kit in `silicon/` has not been run on a board yet, so nothing
-below is a claim about silicon. The Xous app runs as a Xous process in hosted mode (`make xous-emu`); its BIO answers
-come from the RTL table, not the chip. Every number here has a row in `docs/MEASURED.md` with the command behind it.
+Silicon status: RTL only so far. A volunteer ran the board replay kit in `silicon/` on a Dabao on 12 December; the board was in its boot loader
+and no test ran. The kit now sends `boot` first. There is no board result yet, so nothing below is a claim about silicon. The Xous app runs as a
+Xous process in hosted mode (`make xous-emu`); its BIO answers come from the RTL table, not the chip. Every number here has a row in `docs/MEASURED.md` with the command behind it.
 
 ## Judges in 2 minutes
 
@@ -75,7 +75,7 @@ Two BIO blocks by the same method, 0 cases unexplained in each (`spec/events_spe
 |---|---|---|---|
 | Event register (host and cores set and clear) | 22,100 in one cycle, 5,000 over two | two writers in one cycle: one set and one clear count (host, core 0, 1, 2, 3), the rest are lost with no error, in 4,440 cases; a bit set and cleared in one cycle keeps its value | `docs/EVENTS-MAP.md` |
 | FIFOs between host and cores | 2,272 | a contested core write is documented to halt; it carries on and its value is lost (1,184 writes). A FIFO documented as 8-deep takes a ninth entry (150 cases) | `docs/FIFO-MAP.md` |
-| Public-key engine of the crypto block (not the BIO) | 17 operations (GCD, modular add, subtract and product, J0) at 3 engine clock settings | two other teams' boards stop in control state `0x71`; the published RTL gives Python's answer to every job whenever its engine clock runs and stops there only with that clock stopped, so the chip differs from the RTL in a part this does not model | `docs/PKE-STALL.md` |
+| Public-key engine of the crypto block (not the BIO) | 17 operations (GCD, modular add, subtract and product, J0) at 3 engine clock settings | two other teams' boards stop in control state `0x71`; the published RTL gives Python's answer to every job whenever its engine clock runs and stops there only with that clock stopped; clock setup on the board is the likely cause (a third team's SDK) | `docs/PKE-STALL.md` |
 | Keccak core of the hash engine (crypto block) | 258 states: all-zero, its permutation, 256 random | all 25 lanes equal the FIPS 202 specification in every state, 5,761 cycles each; two other teams' observations from their boards (lane 0 `f1258f7940e1dde7`, high word first, a "SHA3" mode with no padding, 200-byte state) agree with the RTL | `docs/HASH-MAP.md` |
 
 ## Run it on a Dabao
@@ -111,7 +111,7 @@ is a finding; please open an issue with the files from `silicon/results/`.
 
 `make check` runs the unit tests, the number check and a fast check of each result: the executable specification, a
 sample of the sweep, the quick replay, the patched tools against the sweep, the board kit against a fake console, the
-contexts and the header mark. `make test lint` gives 660 tests passing and 0 lint problems; M8 in `docs/MEASURED.md`
+contexts and the header mark. `make test lint` gives 661 tests passing and 0 lint problems; M8 in `docs/MEASURED.md`
 also times all three commands from a fresh copy. `docs/METHOD.md` lists the targets that rebuild each result from scratch.
 
 ## Method
