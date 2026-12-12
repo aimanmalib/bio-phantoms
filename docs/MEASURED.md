@@ -46,6 +46,7 @@ cell by cell; any difference makes `make repro` exit 1.
 | 2026-11-23 | `gh issue create`, `gh pr create` | baochip-1x issue 28 and bio-sim pull request 9 opened; the pull request is 3 commits, 5 files, 350 lines added and 17 removed, and `python3 -m unittest` in its `sw/` runs 32 tests, all pass |
 | 2026-12-10 | `gh pr create` on betrusted-io/xous-core (base `dev` at `19bdc467`); `python3 -m unittest test_erratum_check` in `libs/bio-lib`; `python3 -m unittest test_bio_utype_patch test_clang2rustasm` in `services/dc34-console/src/bio`; `erratum_check.py` over the 21 `.rs` files with `bio_code!` | xous-core pull request 1035 opened: 1 commit, 6 files, 250 lines added and 30 removed; 4 and 6 tests, all pass, and the new tests fail on the scripts at `dev`; the check reports 0 findings before the change and 8 after, in 4 files |
 | 2026-12-11 | `gh pr create` on baochip/bio-sim (base `main` at `7e9c961`); `python3 -m unittest` in `sw/` with and without the change to `bio_errata_check.py` | bio-sim pull request 11 opened: 1 commit, 2 files, 43 lines added; bio-sim's 22 tests in `sw/` (18 existing, 4 new) all pass, and the 4 new tests fail on the check at `main` |
+| 2026-12-12 | `git merge-base --is-ancestor` of bio-sim `main` and the pull request 9 branch; `python3 -m unittest` in `sw/` of that branch (`f3ae9ad`, Python 3.12.3), before the comment on pull request 9 | bio-sim `main` is still `7e9c961` (1 Nov 2026) and is an ancestor of the branch, so no rebase; 32 tests run, all pass, in 2.0 s |
 
 ## Specification (`spec/`, `make params`)
 
