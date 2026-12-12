@@ -65,7 +65,7 @@ class KitZip(unittest.TestCase):
         bins = {f"{root}/bins/{p.name}" for p in (REPO / "silicon" / "bins").glob("*.bin")}
         self.assertTrue(bins)
         self.assertLessEqual(bins, names["en"])
-        for f in ("README_BOARD.txt", "replay.py", "expected.json", "result.schema.json", "run.bat", "run.sh"):
+        for f in ("README_BOARD.txt", "replay.py", "board_console.py", "expected.json", "result.schema.json", "run.bat", "run.sh"):
             self.assertIn(f"{root}/{f}", names["en"])
         ms = {f"{root}/{p.name}" for p in (REPO / "silicon" / CFG["ms_dir"]).iterdir()}
         self.assertEqual(ms, {f"{root}/JALANKAN.bat", f"{root}/BACA-DULU.txt", f"{root}/RAKAM-VIDEO.txt",

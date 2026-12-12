@@ -79,7 +79,7 @@ def run(args, kit: dict, demo_dir: Path, meta: dict, results: list, transcript: 
         meta["status"] = "no-port"
         return replay.EXIT_PORT
     try:
-        ser = serial.Serial(device, cfg["baud"], timeout=0.1)
+        ser = serial.Serial(device, cfg["baud"], timeout=cfg["read_poll_s"])
     except (serial.SerialException, OSError) as e:
         print(f"Cannot open {device}: {e}")
         meta["status"] = "no-port"

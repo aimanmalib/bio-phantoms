@@ -15,6 +15,17 @@ out), old (no `bio rx`: ERR, like a console before v0.10.2), oldver (reports
 v0.10.1 and otherwise answers like pass), nobio (no `bio`
 command), vanish (port closes at the first `bio rx`), slow (each timed-out
 read takes its real time, so a test can press Ctrl-C during it).
+
+Like dabao-console (apps-dabao/dabao-console/src/shell.rs) the Xous modes run
+a line on CR or LF, and an empty line gets no answer. Three modes are not a
+Xous console:
+
+  boot1      the boot loader (bao1x-boot/boot1/src/repl.rs, v0.10.2): echoes
+             each printable byte, drops the others (LF too), runs the line
+             only on CR; `boot` starts Xous (the fake then answers like
+             pass), anything else gets "Command not recognized".
+  silent     reads everything, sends nothing.
+  echo-only  sends every byte back and never answers.
 """
 from __future__ import annotations
 
@@ -35,6 +46,7 @@ CODE_BYTES = 0xF00
 POLL_S = 0.05
 VERSION = "v0.10.2-fake"
 OLD_VERSION = "v0.10.1-fake"
+BOOT1_COMMANDS = "altboot, audit, boot, bootwait, echo, idmode, localecho, lockdown, reset, self_destruct, uf2"
 
 
 class FakeConsole:
@@ -49,6 +61,8 @@ class FakeConsole:
         cfg = expected["console"]
         self.idx_bytes, self.data_bytes = cfg["chunk_index_bytes"], cfg["chunk_data_bytes"]
         self.received: list[str] = []
+        self.raw_in = bytearray()  # every byte the host wrote
+        self.boot1_line = b""
         self.chunks: dict[int, bytes] = {}
         self.clk = 0
         self.running = None  # (test, clock id, rx step index)
@@ -90,16 +104,50 @@ class FakeConsole:
                 data = os.read(self.master, 4096) if ready else b""
             except (OSError, TypeError, ValueError):
                 return
+            self.raw_in += data
+            if self.mode == "silent":
+                continue
+            if self.mode == "echo-only":
+                os.write(self.master, data)
+                continue
+            if self.mode == "boot1":
+                try:
+                    data = self._boot1(data)
+                except OSError:
+                    return
             buf += data
-            while b"\n" in buf:
-                raw, buf = buf.split(b"\n", 1)
+            while True:
+                cut = min((i for i in (buf.find(b"\r"), buf.find(b"\n")) if i >= 0), default=-1)
+                if cut < 0:
+                    break
+                raw, buf = buf[:cut], buf[cut + 1:]
                 line = raw.decode().strip()
+                if not line:
+                    continue
                 self.received.append(line)
                 self._say(f"[console] {line}")
                 try:
                     self._handle(line)
                 except OSError:
                     return
+
+    def _boot1(self, data: bytes) -> bytes:
+        """Feed bytes to the boot loader; returns what is left once `boot` ran."""
+        for i, b in enumerate(data):
+            if b == 0x0D:
+                line, self.boot1_line = self.boot1_line.decode(), b""
+                os.write(self.master, b"\r\n")
+                if not line:
+                    continue
+                self.received.append(line)
+                if line == "boot":
+                    self.mode = "pass"
+                    return data[i + 1:]
+                self._say(f"Command not recognized: {line.split()[0]}", f"Commands include: {BOOT1_COMMANDS}")
+            elif 0x20 <= b < 0x7F:
+                self.boot1_line += bytes([b])
+                os.write(self.master, bytes([b]))
+        return b""
 
     # -- commands ------------------------------------------------------------
     def _handle(self, line: str):

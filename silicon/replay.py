@@ -17,7 +17,8 @@ one of baochip bio-loader (bio_loader.py, Apache-2.0).
 
 Exit status: 0 every reading matches the RTL; 1 the run finished and at least
 one reading differs or could not be read (a finding, see the .txt); 2 no Dabao
-found or the port went away; 3 the firmware is older than the console's
+found, no console answered on the port (the .txt says what it sent), or
+the port went away; 3 the firmware is older than the console's
 min_firmware in expected.json or has no `bio rx`; 130 interrupted.
 
   python3 replay.py                      find the board and run every test
@@ -46,82 +47,21 @@ except ImportError:  # pragma: no cover - message for a machine without pyserial
     sys.exit("pyserial is required: python -m pip install --user pyserial")
 
 HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+from board_console import (RUNNABLE, VERSION_PREFIX, Console, NoReply, PortLost,  # noqa: E402,F401
+                           advice, find_board, probe)
 SCHEMA = "bio-phantoms.board-result.v1"
 EXIT_MATCH, EXIT_DIFFER, EXIT_PORT, EXIT_FIRMWARE, EXIT_INTERRUPT = 0, 1, 2, 3, 130
 LOG_RE = re.compile(r"^(?:INFO|WARN|ERR |DBG |TRCE):(\S+): (.*) \((\S+)\)$")
 WORD_RE = re.compile(r"^[0-9a-f]{1,8}$")
 QUANTUM_RE = re.compile(r"Actual quantum frequency: (\d+)\s*Hz")
 CORE_RE = re.compile(r"Set core to run .*?Core(\d+)")
-VERSION_PREFIX = "Xous version"
 VERSION_RE = re.compile(r"v(\d+)\.(\d+)\.(\d+)")
 TIMEOUT_WORD = "timeout"
-ERR_REPLY = "ERR"
-NO_COMMAND_REPLY = "Commands:"
-ECHO_PREFIX = "[console]"
-
-
-class PortLost(Exception):
-    """The serial port stopped working."""
-
-
-class NoReply(Exception):
-    """No recognised reply within the timeout."""
 
 
 class OldFirmware(Exception):
     """The console has no `bio rx`."""
-
-
-class Console:
-    """Line protocol of dabao-console; every line in and out goes to `transcript`."""
-
-    def __init__(self, ser, cfg: dict, transcript: list):
-        self.ser, self.cfg, self.transcript = ser, cfg, transcript
-        self.buf = b""
-
-    def _line(self, deadline: float):
-        while b"\n" not in self.buf:
-            if time.monotonic() > deadline:
-                return None
-            try:
-                self.buf += self.ser.read(self.ser.in_waiting or 1)
-            except (serial.SerialException, OSError) as e:
-                raise PortLost(str(e)) from e
-        raw, self.buf = self.buf.split(b"\n", 1)
-        text = raw.decode("ascii", errors="replace").strip()
-        self.transcript.append("< " + text)
-        return text
-
-    def command(self, line: str, ok: tuple, timeout: float | None = None) -> tuple:
-        """Send one line, return (reply, other lines) once a line in `ok` (or
-        "<ok>: ..."), "ERR..." or "Commands: ..." arrives. Raises NoReply after `timeout`."""
-        self.transcript.append("> " + line)
-        try:
-            self.ser.write((line + "\n").encode("ascii"))
-        except (serial.SerialException, OSError) as e:
-            raise PortLost(str(e)) from e
-        deadline = time.monotonic() + (timeout or self.cfg["reply_timeout_s"])
-        lines = []
-        while True:
-            text = self._line(deadline)
-            if text is None:
-                raise NoReply(line)
-            if not text or text.startswith(ECHO_PREFIX) or text == line:
-                continue
-            if text in ok or text.split(":")[0] in ok or text.startswith((ERR_REPLY, NO_COMMAND_REPLY)):
-                return text, lines
-            lines.append(text)
-
-    def expect(self, line: str, ok: tuple, timeout: float | None = None) -> list:
-        """`command` with retries; returns the other lines of the accepted reply."""
-        for attempt in range(self.cfg["max_retries"] + 1):
-            try:
-                reply, lines = self.command(line, ok, timeout)
-            except NoReply:
-                reply, lines = None, []
-            if reply in ok:
-                return lines
-        raise NoReply(f"{line!r}: no {'/'.join(ok)} after {attempt + 1} tries")
 
 
 def log_args(lines: list) -> list:
@@ -188,32 +128,10 @@ def upload(con: Console, code: bytes) -> dict:
     return info
 
 
-def probe(device: str, cfg: dict):
-    """Firmware version string when `device` answers `ver xous`, else None."""
-    try:
-        ser = serial.Serial(device, cfg["baud"], timeout=0.1, write_timeout=cfg["probe_timeout_s"])
-    except (serial.SerialException, OSError):
-        return None
-    try:
-        con = Console(ser, cfg, [])
-        ser.reset_input_buffer()
-        reply, _ = con.command("ver xous", (VERSION_PREFIX,), cfg["probe_timeout_s"])
-    except (NoReply, PortLost, serial.SerialException, ValueError):
-        return None
-    finally:
-        ser.close()
-    return reply if reply.startswith(VERSION_PREFIX) else None
-
-
 def find_port(cfg: dict, explicit: str | None):
-    """(device, version); version is None when the board did not answer."""
-    if explicit:
-        return explicit, probe(explicit, cfg)
-    for p in sorted(list_ports.comports(), key=lambda p: p.device):
-        version = probe(p.device, cfg)
-        if version:
-            return p.device, version
-    return None, None
+    """(device, version) of find_board; version is None when no console answered."""
+    device, diag = find_board(cfg, explicit)
+    return device, diag["version"] if diag else None
 
 
 def version_tuple(text):
@@ -231,10 +149,17 @@ def firmware_too_old(version, minimum: str) -> bool:
 
 def check_firmware(con: Console) -> None:
     """`bio rx 0` reads nothing and answers OK on v0.10.2+; older consoles
-    answer ERR (no rx subcommand) or list their commands (no bio at all)."""
-    reply, _ = con.command("bio rx 0", ("OK",))
-    if reply != "OK":
-        raise OldFirmware(reply)
+    answer ERR (no rx subcommand) or list their commands (no bio at all).
+    No reply at all is retried like every other command."""
+    for _ in range(con.cfg["max_retries"] + 1):
+        try:
+            reply, _lines = con.command("bio rx 0", ("OK",))
+        except NoReply:
+            continue
+        if reply != "OK":
+            raise OldFirmware(reply)
+        return
+    raise NoReply("'bio rx 0': no OK, ERR or command list")
 
 
 def ms_since(t0: float) -> int:
@@ -299,13 +224,22 @@ def table(results: list) -> str:
     return "\n".join("  ".join(c.ljust(w) for c, w in zip(row, widths)).rstrip() for row in rows)
 
 
+def probe_lines(diag) -> list:
+    """The probe part of the .txt file: what the port is and every line it sent."""
+    if not diag:
+        return []
+    out = ["", "probe:"] + [f"  {k}: {v}" for k, v in diag.items() if k != "transcript"]
+    return out + ["  transcript:"] + [f"    {x}" for x in diag["transcript"]]
+
+
 def write_results(out_dir: Path, run_id: str, meta: dict, results: list, transcript: list) -> Path:
     out_dir.mkdir(parents=True, exist_ok=True)
     stem = out_dir / f"{meta['started'].replace(':', '').replace('-', '')}-{run_id}"
     doc = dict(meta, schema=SCHEMA, results=results, transcript=transcript)
     stem.with_suffix(".json").write_text(json.dumps(doc, indent=2) + "\n")
-    head = [f"{k}: {v}" for k, v in meta.items()]
-    text = "\n".join(head + ["", table(results), "", "transcript:"] + transcript) + "\n"
+    head = [f"{k}: {v}" for k, v in meta.items() if k != "probe"]
+    text = "\n".join(head + probe_lines(meta.get("probe")) + ["", table(results), "", "transcript:"]
+                     + transcript) + "\n"
     stem.with_suffix(".txt").write_text(text)
     return stem.with_suffix(".txt")
 
@@ -316,16 +250,21 @@ def now() -> str:
 
 def run(args, exp: dict, meta: dict, results: list, transcript: list) -> int:
     cfg = exp["console"]
-    device, version = find_port(cfg, args.port)
-    meta.update(port=device, firmware=version)
+    device, diag = find_board(cfg, args.port)
+    version = diag["version"] if diag else None
+    meta.update(port=device, firmware=version, probe=diag)
     if device is None:
-        print("No Dabao answered `ver xous` on any serial port. Is it plugged in, and is no other "
-              "program (a terminal, bio-loader) holding the port?")
+        print("No serial port found. Is the Dabao plugged in with a data cable?")
         meta["status"] = "no-port"
+        return EXIT_PORT
+    if diag["class"] not in RUNNABLE:
+        print(f"No Dabao console answered on {device} ({diag['class']}, {diag['bytes']} bytes received).")
+        print(advice(diag))
+        meta["status"] = "no-console"
         return EXIT_PORT
     print(f"Dabao on {device}: {version or 'no answer to ver xous'}")
     try:
-        ser = serial.Serial(device, cfg["baud"], timeout=0.1)
+        ser = serial.Serial(device, cfg["baud"], timeout=cfg["read_poll_s"])
     except (serial.SerialException, OSError) as e:
         print(f"Cannot open {device}: {e}")
         meta["status"] = "no-port"

@@ -9,7 +9,7 @@
     "schema": {"const": "bio-phantoms.board-result.v1"},
     "started": {"type": "string"},
     "finished": {"type": "string"},
-    "status": {"enum": ["finished", "no-port", "old-firmware", "port-lost", "no-reply", "interrupted"]},
+    "status": {"enum": ["finished", "no-port", "no-console", "old-firmware", "port-lost", "no-reply", "interrupted"]},
     "exit": {"type": "integer"},
     "score": {"type": "string"},
     "port": {"type": ["string", "null"]},
@@ -19,6 +19,24 @@
     "expected_sha256": {"type": "string"},
     "rtl_sha256": {"type": "object"},
     "transcript": {"type": "array", "items": {"type": "string"}},
+    "probe": {
+      "type": ["object", "null"],
+      "required": ["port", "class", "version", "dtr", "rts", "bytes", "preview", "transcript"],
+      "properties": {
+        "port": {"type": "string"},
+        "class": {"enum": ["xous", "xous-no-ver", "boot1", "echo-only", "garbage", "silent", "busy"]},
+        "version": {"type": ["string", "null"]},
+        "description": {"type": ["string", "null"]},
+        "hwid": {"type": ["string", "null"]},
+        "vid_pid": {"type": ["string", "null"]},
+        "serial_number": {"type": ["string", "null"]},
+        "dtr": {"enum": [true, false, null]},
+        "rts": {"enum": [true, false, null]},
+        "bytes": {"type": "integer"},
+        "preview": {"type": "string"},
+        "transcript": {"type": "array", "items": {"type": "string"}}
+      }
+    },
     "results": {
       "type": "array",
       "items": {

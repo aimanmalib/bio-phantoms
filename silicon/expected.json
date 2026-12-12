@@ -14,6 +14,22 @@
     "rx_extra_reads": 1,
     "reply_timeout_s": 3.0,
     "probe_timeout_s": 1.5,
+    "eol": "\r",
+    "read_poll_s": 0.1,
+    "open_settle_s": 0.3,
+    "drain_s": 0.5,
+    "drain_max_s": 3.0,
+    "wake": true,
+    "raw_preview_bytes": 200,
+    "boot1_markers": [
+      "Command not recognized",
+      "Commands include:"
+    ],
+    "xous_markers": [
+      "Xous version",
+      "[console]",
+      "Commands:"
+    ],
     "line_delay_s": 0.05,
     "chunk_index_bytes": 2,
     "chunk_data_bytes": 64,

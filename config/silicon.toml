@@ -138,6 +138,28 @@ rx_extra_reads = 1
 reply_timeout_s = 3.0
 # Seconds `ver xous` may take when probing a port for a Dabao.
 probe_timeout_s = 1.5
+# Line ending sent after every command. The boot1 boot loader runs a command
+# on CR only (bao1x-boot/boot1/src/repl.rs: LF is dropped or kept in the
+# line); dabao-console runs on CR or LF (apps-dabao/dabao-console/src/shell.rs).
+# CR alone works on both; CR LF would give the Xous shell a second, empty line.
+eol = "\r"
+# Serial read timeout in seconds (one poll of the port).
+read_poll_s = 0.1
+# Seconds to wait after opening a port before reading from it.
+open_settle_s = 0.3
+# Draining before the first command (bio-loader pattern): read until the port
+# has been quiet this many seconds, but never longer than drain_max_s.
+drain_s = 0.5
+drain_max_s = 3.0
+# Send one empty line (just `eol`) after the drain, then drain again, so a
+# console waiting at its prompt shows what it is.
+wake = true
+# Bytes received during the probe that are copied into the results, as text.
+raw_preview_bytes = 200
+# Text that only the boot1 boot loader prints (unknown command reply).
+boot1_markers = ["Command not recognized", "Commands include:"]
+# Text that only the Xous dabao-console prints.
+xous_markers = ["Xous version", "[console]", "Commands:"]
 # Pause between upload chunks (bio-loader default is 0.2).
 line_delay_s = 0.05
 # Upload chunk: 2-byte big-endian index, 64 data bytes, CRC-32 big-endian.
