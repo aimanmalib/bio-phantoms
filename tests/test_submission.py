@@ -68,9 +68,25 @@ class Submission(unittest.TestCase):
         # Yes needs the owner on the call; the repo cannot know that, so the text keeps the default.
         self.assertEqual(fields["If shortlisted, 10-minute live demo on video call?"], "No, judge from the video")
 
-    def test_no_tool_disclosure(self):
-        pattern = r"AI disclosure|Claude|ChatGPT|LLM|generated with AI|AI[- ]assisted|language model"
-        self.assertIsNone(re.search(pattern, self.text, re.I))
+    def test_ai_answer_only_in_its_field(self):
+        # The live form requires this field ("Be specific."); the tools are named there and nowhere else.
+        label = "How did you use AI and for what?"
+        heads = dict(form_page.sections(self.text))
+        self.assertIn(label, heads)
+        fields = {f["label"]: t for f, t in form_page.form_fields(self.cfg, self.text)}
+        answer = fields[label]
+        self.assertTrue(answer)
+        self.assertLessEqual(len(answer.split()), 60)
+        pattern = r"AI disclosure|Claude|ChatGPT|LLM|generated with AI|AI[- ]assisted|language model|ElevenLabs"
+        self.assertRegex(answer, pattern)
+        rest = "\n".join(t for h, t in form_page.sections(self.text) if h != label)
+        self.assertIsNone(re.search(pattern, rest, re.I))
+
+    def test_required_fields_marked(self):
+        f = {x["label"]: x for x in self.cfg["field"]}
+        for label in ("How did you use AI and for what?", "Why did you build it and what problem does it solve?"):
+            self.assertIn("WAJIB", f[label]["hint"], label)
+            self.assertNotIn("pilihan", f[label]["hint"].lower(), label)
 
     def test_numbers_linted(self):
         self.assertIn(PATH, self.lint["number_docs"])
@@ -92,8 +108,8 @@ class Submission(unittest.TestCase):
                                       "Teammates"])
         self.assertEqual(fields["Time Zone"][1], "UTC+08:00: Beijing, Singapore, Taipei, Perth")
         self.assertEqual(fields["Country"][1], "Malaysia")
-        # Left empty on purpose: solo entry, no AI field text, no live-demo time while the answer is No.
-        for label in ("Team name", "Teammates", "How did you use AI and for what?", "Best time window on Dec 16-17"):
+        # Left empty on purpose: solo entry, no live-demo time while the answer is No.
+        for label in ("Team name", "Teammates", "Best time window on Dec 16-17"):
             self.assertEqual(fields[label][1], "", label)
 
     def test_personal_fields_stay_outside_the_repo(self):

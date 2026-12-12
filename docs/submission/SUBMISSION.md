@@ -74,6 +74,11 @@ check that should catch it misses most of these words. A complete check helps ev
 whoever maintains the toolchain. I picked this because the RTL is published. On a closed chip I could not have checked
 any of it.
 
+## How did you use AI and for what?
+
+I used Claude Code (Anthropic) to write the code, tests and docs in this repo, and the video script. The narration is
+my voice, cloned with ElevenLabs.
+
 ## Public source repo
 
 https://github.com/aimanmalib/bio-phantoms

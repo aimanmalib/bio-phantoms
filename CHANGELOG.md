@@ -9,6 +9,8 @@ explains it (`docs/decisions/`).
 
 ### Added
 
+- The submission text answers the form's required field "How did you use AI and for what?", and the
+  copy-and-paste page marks it and the "Why" field as required (ADR 0038).
 - A table of the public-key engine of the crypto block, `docs/PKE-STALL.md` (ADR 0037): what two other teams
   measured on their boards against the published RTL in simulation, and 13 numbered operations (GCD, modular add
   and subtract, J0), each checked against Python integers by `tools/pke_map.py`. `make pke-spike` now also runs

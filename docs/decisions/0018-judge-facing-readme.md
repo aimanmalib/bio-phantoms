@@ -1,6 +1,6 @@
 # 0018. Judge-facing README header
 
-Status: accepted
+Status: accepted, amended by 0038
 
 Supersedes: the disclosure bullet of ADR 0001 and the disclosure part of ADR 0016.
 

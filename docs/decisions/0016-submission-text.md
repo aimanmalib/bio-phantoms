@@ -1,6 +1,6 @@
 # 0016. Submission text
 
-Status: accepted
+Status: accepted, amended by 0038
 
 ## Context
 

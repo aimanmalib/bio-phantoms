@@ -19,9 +19,9 @@ Each design decision in this repository is recorded in its own file in `decision
 | [0013](decisions/0013-hit-contexts.md) | Wider contexts for the hit words, and H4 | accepted | 2026-11-15 |
 | [0014](decisions/0014-sweep-retention.md) | Retention in the sweep work directory | accepted | 2026-11-15 |
 | [0015](decisions/0015-demo-video.md) | Demo video and README GIF from terminal recordings | accepted | 2026-11-16 |
-| [0016](decisions/0016-submission-text.md) | Submission text | accepted | 2026-11-16 |
+| [0016](decisions/0016-submission-text.md) | Submission text | accepted, amended by 0038 | 2026-11-16 |
 | [0017](decisions/0017-history-scan.md) | History scan before the repository is public | accepted | 2026-12-05 |
-| [0018](decisions/0018-judge-facing-readme.md) | Judge-facing README header | accepted | 2026-12-07 |
+| [0018](decisions/0018-judge-facing-readme.md) | Judge-facing README header | accepted, amended by 0038 | 2026-12-07 |
 | [0019](decisions/0019-xous-self-test-app.md) | A Xous app for every BIO core and FIFO | accepted | 2026-12-08 |
 | [0020](decisions/0020-xous-board-image.md) | Board build of the Xous app: developer image, kernel TRNG seed, software digest | accepted | 2026-12-08 |
 | [0021](decisions/0021-second-block-event-register.md) | Second block: the BIO event register | accepted | 2026-12-08 |
@@ -41,5 +41,6 @@ Each design decision in this repository is recorded in its own file in `decision
 | [0035](decisions/0035-four-more-recorded-scenes.md) | Four more scenes of the narrated video show real recordings | accepted | 2026-12-12 |
 | [0036](decisions/0036-simulating-the-public-key-engine.md) | Simulating the public-key engine | accepted | 2026-12-12 |
 | [0037](decisions/0037-public-key-engine-table.md) | The public-key engine table and its modular operations | accepted | 2026-12-12 |
+| [0038](decisions/0038-required-ai-answer.md) | The form's required AI answer | accepted | 2026-12-12 |
 
 A new decision adds a file in `decisions/` and a row here.

@@ -112,13 +112,11 @@ hint = "Apa yang dibina semasa acara, dan apa yang diambil daripada orang lain."
 
 [[field]]
 label = "Why did you build it and what problem does it solve?"
-hint = "Medan pilihan: sebab projek ini dibina."
+hint = "Medan WAJIB dalam borang: sebab projek ini dibina."
 
 [[field]]
 label = "How did you use AI and for what?"
-from = "fixed"
-value = ""
-hint = "Medan pilihan."
+hint = "Medan WAJIB dalam borang («Be specific.»): alat AI yang dipakai dan untuk apa."
 
 [[field]]
 label = "Public source repo"
