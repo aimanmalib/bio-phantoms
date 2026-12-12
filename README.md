@@ -51,7 +51,7 @@ documentation names two cases (BUG 1, BUG 2). The published RTL has more:
 |---|---|---|---|
 | A field of 16-19 the instruction does not read (`lui`, `auipc`, `fence`, ...) | BUG 1 names [19:15] on `lui`, `auipc`, `jal` | [19:15] of 32-bit words only | one FIFO entry is popped and lost |
 | A field of 20 the instruction does not read, in 32-bit and 16-bit words (`c.slli` shift amount 20) | BUG 2 names [24:20] = 20 | [24:20] = 20 of 32-bit words only | the core halts for a quantum; at an even divider it can halt for good |
-| A field of 30 the instruction does not read (`lui x11,0xff0`, which C emits for `0x00FF0000`) | no | no rule | the core waits for an event when the event mask is not 0 |
+| A field of 30 the instruction does not read (`lui x11,0xff0`, which C emits for `0x00FF0000`; `li x9, 1000000` assembles to `lui x9,0xf4` (0x000f44b7)) | no | no rule | the core waits for an event when the event mask is not 0 |
 | A FIFO register read while the core is halted for a quantum or an event | no | no rule | the FIFO is popped on every cycle until it is empty |
 | A FIFO register read by a multi-cycle (`mul` family) or illegal instruction | no | no rule | repeated pops until the FIFO is empty, then a stall for good |
 | An illegal word with a field of 16-19, 20 or 30 | no | no rule | it stalls before the trap, so the trap never comes (field 30: see Limits) |
@@ -111,7 +111,7 @@ is a finding; please open an issue with the files from `silicon/results/`.
 
 `make check` runs the unit tests, the number check and a fast check of each result: the executable specification, a
 sample of the sweep, the quick replay, the patched tools against the sweep, the board kit against a fake console, the
-contexts and the header mark. `make test lint` gives 661 tests passing and 0 lint problems; M8 in `docs/MEASURED.md`
+contexts and the header mark. `make test lint` gives 664 tests passing and 0 lint problems; M8 in `docs/MEASURED.md`
 also times all three commands from a fresh copy. `docs/METHOD.md` lists the targets that rebuild each result from scratch.
 
 ## Method

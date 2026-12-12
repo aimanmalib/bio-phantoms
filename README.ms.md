@@ -15,6 +15,7 @@ banyak lagi.
 Contoh paling mudah: dalam C biasa, pemalar `0x00FF0000` menjadi `lui x11,0xff0`. Medan [19:15] perkataan itu ialah
 30, iaitu daftar acara. Selepas topeng acara ditetapkan, teras berhenti di baris itu dan menunggu acara yang tidak
 pernah diminta. Semakan rasmi selepas paut melaporkan PASS, tetapi pin LED tidak pernah naik dalam simulasi.
+Baris himpunan biasa `li x9, 1000000` juga menjadi `lui x9,0xf4` (`0x000f44b7`), dengan medan [19:15] = 30.
 
 ## Apa yang ada dalam repo ini
 
