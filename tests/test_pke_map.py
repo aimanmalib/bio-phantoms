@@ -61,6 +61,13 @@ class Answers(unittest.TestCase):
         doc["scenarios"][0]["jobs"][1].update(result="timeout")
         self.assertEqual(len(pm.wrong_answers(doc)), 2)
 
+    def test_product_reference_and_a_wrong_product(self):
+        self.assertEqual(pm.reference(job("mul", x="0x3", y="0x5", n="0xb")), 4)
+        self.assertEqual(ps.modular_ref("mul", 3, 5, 11), 4)
+        doc = results()
+        doc["scenarios"][0]["jobs"].append(job("mul", x="0x3", y="0x5", n="0xb", want="0x4", got="0x0", ok=False))
+        self.assertEqual(len(pm.wrong_answers(doc)), 1)
+
     def test_a_stall_with_the_clock_stopped_is_not_wrong(self):
         self.assertFalse([b for b in pm.wrong_answers(results()) if "stopped" in b])
 
@@ -96,6 +103,32 @@ class Plan(unittest.TestCase):
         ops = sum(len(m["ops"]) for m in cfg["modular"])
         self.assertEqual(sum(1 for c in lines if c.startswith("dump")), ops)
         self.assertFalse(cfg["engine"]["opt_mask_modular"] & 2)   # NT is loaded
+
+    def test_hcal_block_writes_the_start_value(self):
+        """A product block runs RSAINIT with the H calculation on and 2^nw_bits mod n after n (ADR 0042)."""
+        n = 0xfffffffb
+        cfg = {"engine": {"nw_bits": 64, "pcon_addr": 0x200, "gcd_a_addr": 0x300, "gcd_b_addr": 0x340,
+                          "out_addr": 0x500, "max_cycles": 10, "opt_mask_modular": 1, "opt_mask_hcal": 0,
+                          "func_rsainit": 0x11, "func_add": 0x19, "func_mul": 0x12},
+               "modular": [{"n": "0xb", "ops": [{"op": "add", "x": 1, "y": 2}]},
+                           {"n": hex(n), "hcal": True, "ops": [{"op": "mul", "x": 3, "y": 5}]}]}
+        lines = [c for c, _ in ps.modular_lines(cfg)]
+        seed = (1 << 64) % n
+        first, second = lines[:lines.index("run 11 10")], lines[lines.index("apbw 20 0"):]
+        self.assertEqual(first[0], "apbw 20 1")
+        self.assertNotIn("mem 202 0", first)
+        self.assertIn(f"mem 202 {seed & 0xffffffff:x}", second)
+        self.assertIn(f"mem 203 {seed >> 32:x}", second)
+        self.assertLess(second.index("mem 203 0"), second.index("run 11 10"))
+        self.assertIn("run 12 10", second)
+
+    def test_committed_results_have_right_products(self):
+        doc = json.loads((ROOT / pm.RESULT).read_text())
+        for sc in pm.running(doc):
+            muls = [j for j in sc["jobs"] if j["job"] == "mul"]
+            self.assertTrue(muls, sc["name"])
+            for j in muls:
+                self.assertEqual(int(j["got"], 16), int(j["x"], 16) * int(j["y"], 16) % int(j["n"], 16))
 
     def test_judge_reads_a_modular_answer(self):
         cmds = [("run 19 10", {"job": "add"}), ("dump 500 8", {"answer": "add", "x": 7, "y": 7, "n": 11})]

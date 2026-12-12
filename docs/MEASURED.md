@@ -220,7 +220,8 @@ to depth 25 from reset, for every instruction stream and every FIFO, event and G
 | 2026-12-12 | `time python3 -m unittest discover -s tests -q` and `make lint` on the shared host, with the Xous track ticked in the submission text (one test of the four tracks) added to `43c3e51` | 610 tests then passed (0 skipped), lint 374 files, 0 problems; 195.4 s for the tests on a busy shared host |
 | 2026-12-12 | `time python3 -m unittest discover -s tests -q` on the shared host, with `tests/test_hash_spec.py` (12 tests of the Keccak specification, its RTL tables and the recorded RTL run, ADR 0039) added to `0c5d8f9` | 622 tests then passed (0 skipped); 195.2 s for the tests on a busy shared host |
 | 2026-12-12 | `time python3 -m unittest discover -s tests -q` on the shared host, with `tests/test_hash_map.py` (14 tests of the hash engine table, ADR 0040) added to `fcebe20` | 636 tests then passed (0 skipped); 160.7 s for the tests on a busy shared host. Superseded by the next row |
-| 2026-12-12 | `time python3 -m unittest discover -s tests -q` and `make lint` on the shared host, with 7 tests of the manual Pages run and the page's link preview (ADR 0041) added to `tests/test_ci_pages.py` on `df4506e` | 643 tests pass (0 skipped), lint 387 files, 0 problems; 69.4 s for the tests on the shared host. This is the one suite count every page uses |
+| 2026-12-12 | `time python3 -m unittest discover -s tests -q` and `make lint` on the shared host, with 7 tests of the manual Pages run and the page's link preview (ADR 0041) added to `tests/test_ci_pages.py` on `df4506e` | 643 tests then passed (0 skipped), lint 387 files, 0 problems; 69.4 s for the tests on the shared host. Superseded by the next row |
+| 2026-12-12 | `time python3 -m unittest discover -s tests -q` and `make lint` on the shared host, with 3 tests of the modular product (ADR 0042) added to `tests/test_pke_map.py` on `1c37c72` | 646 tests pass (0 skipped), lint 388 files, 0 problems; 162.9 s for the tests on a busy shared host. This is the one suite count every page uses |
 
 ## Browser checker (`make web-check`, `tests/test_web_parity.py`, ADR 0030)
 
@@ -304,7 +305,7 @@ comes from the RTL table in `silicon/xous/src/fake.rs`.
 | 2026-12-11 | `make fifo-check` | 8 of 8 known cases give their class and line up, 4.1 s on the shared host including the container, about 50 s more for the first build of the driver; `results/fifo-classes.json` follows from the 2 csv files. The sweep drives the main register page only; the FIFO page aliases are not swept |
 | 2026-12-11 | `make fifo-map`, counted from `results/fifo-*.csv.gz` by `tools/fifo_map.py` | `docs/FIFO-MAP.md`, 2,272 cases (1,472 + 800), 0 `mismatch_unexplained`; cases with each rule: `lost_write` 872, `late_read` 192 (168 + 24), `ninth_entry` 228 (78 + 150). 1,184 core writes neither halted nor were stored, all in space `one`; host writes not stored 10; core writes that halted 40 (10 per core), each to a FIFO holding 9 entries. In all 872 cycles of space `one` with two or three writes that did not halt, the value stored is the first writer's in the order host, core 0, 1, 2, 3. 150 cases end with `SFR_FLEVEL` reading 9. 234 core reads halted and then returned a value, each 2 aclk cycles after the value was stored. `make fifo-map-check` 0.2 s |
 
-## Fourth block: public-key engine (`make pke-spike`, `make pke-check`, ADR 0036, ADR 0037)
+## Fourth block: public-key engine (`make pke-spike`, `make pke-check`, ADR 0036, ADR 0037, ADR 0042)
 
 | Date (UTC) | Command | Result |
 |---|---|---|
@@ -313,6 +314,8 @@ comes from the RTL table in `silicon/xous/src/fake.rs`.
 | 2026-12-12 | Montgomery product `RSAMM` (0x12) in the same harness, Verilator 5.020 from the build machine's packages | returns 0 for 1 × 1 and 12 × 18 with option masks 0, 1 and 2, and for 128-bit and 255-bit inputs with mask 1, in 225 bus cycles; not traced to the harness or the RTL, so not in the table |
 | 2026-12-12 | `make pke-map`, counted from `results/pke-spike.json` by `tools/pke_map.py` | `docs/PKE-STALL.md`: 3 board rows (`INVINIT` same; `RSAINIT` and GCD(12, 18) different), 13 numbered operations (4 GCDs, 3 modular adds, 3 modular subtracts, 3 J0), each equal to Python's answer; GCD bus cycles 151 to 34,796 and `RSAINIT` 683 to 3,891 across the 3 running settings |
 | 2026-12-12 | `make pke-check` on the shared host | 0 wrong answers, table current; no Docker |
+| 2026-12-12 | `make pke-spike` with 2 `hcal` blocks (ADR 0042; pinned bio-sim image, Verilator 5.020, build machine) | verdict B, 0 wrong answers, 318 s. The 14 jobs per running setting above unchanged to the cycle. Added in each of the 3 running settings: `RSAINIT` with option mask 0 and the start value 2²⁵⁶ mod n after n, for 2 moduli (7,786 and 7,810 bus cycles at the same rate, 23,189 and 23,262 at a third, 3,935 and 3,947 at twice; states `0x50`, `0x51`, `0x71`, `0x70`), then 4 products `RSAMM`: 1 × 1 = 1, 12 × 18 = 216 and two 255-bit pairs, all equal to Python's `x * y % n` (225 bus cycles at the same rate, 521 at a third, 151 at twice) |
+| 2026-12-12 | `make pke-map` after the products (ADR 0042) | `docs/PKE-STALL.md`: 3 board rows unchanged, 17 numbered operations (4 GCDs, 3 modular adds, 3 modular subtracts, 4 products, 3 J0), each equal to Python's answer; `make pke-check` 0 wrong answers |
 
 ## Fifth block: Keccak core of the hash engine (`make hash-spike`, `make hash-map`, ADR 0039, ADR 0040)
 

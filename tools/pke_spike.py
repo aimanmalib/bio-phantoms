@@ -87,17 +87,31 @@ def modular_ref(op: str, x: int, y: int, n: int) -> int:
         return (x + y) % n
     if op == "sub":
         return (x - y) % n
+    if op == "mul":
+        return (x * y) % n
     raise SystemExit(f"pke_spike: unknown modular operation {op!r}")
 
 
 def modular_lines(cfg: dict) -> list[tuple[str, dict]]:
-    """Load each modulus with RSAINIT, then run its operations and read each result."""
+    """Load each modulus with RSAINIT, then run its operations and read each result.
+
+    A block with `hcal = true` runs RSAINIT with the H calculation on: the engine reads
+    a start value from the constant segment just after n and doubles it nw_bits times
+    mod n. The harness writes 2^nw_bits mod n there, so H = 2^(2 * nw_bits) mod n,
+    which the Montgomery product needs to return x * y mod n (ADR 0042)."""
     e, words = cfg["engine"], cfg["engine"]["nw_bits"] // 32
     cmds: list[tuple[str, dict]] = []
-    cmds: list[tuple[str, dict]] = [(f"apbw 20 {e['opt_mask_modular']:x}", {})] if cfg.get("modular") else []
+    mask = None
     for m in cfg.get("modular", []):
         n = num(m["n"])
+        want = e["opt_mask_hcal"] if m.get("hcal") else e["opt_mask_modular"]
+        if want != mask:
+            mask = want
+            cmds.append((f"apbw 20 {mask:x}", {}))
         cmds += [(c, {}) for c in load_lines(e["pcon_addr"], n, words)]
+        if m.get("hcal"):
+            seed = (1 << e["nw_bits"]) % n
+            cmds += [(c, {}) for c in load_lines(e["pcon_addr"] + words, seed, words)]
         cmds.append((f"run {e['func_rsainit']:x} {e['max_cycles']}", {"job": "rsainit-n", "n": n}))
         for o in m["ops"]:
             x, y = num(o["x"]), num(o["y"])

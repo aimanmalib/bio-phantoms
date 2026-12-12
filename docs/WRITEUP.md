@@ -61,7 +61,7 @@ carries on and its value is lost (1,184 writes in 2,272 cases); a FIFO documente
 (`docs/FIFO-MAP.md`).
 
 Two other teams' boards stop the crypto block's public-key engine in state `0x71`; the published RTL gives Python's
-answer to all 13 operations unless its engine clock is stopped (`docs/PKE-STALL.md`). The hash engine's Keccak
+answer to all 17 operations unless its engine clock is stopped (`docs/PKE-STALL.md`). The hash engine's Keccak
 core gives FIPS 202 lanes for 258 states, and their board readings agree with it (`docs/HASH-MAP.md`).
 
 ## The board

@@ -40,10 +40,11 @@ Each design decision in this repository is recorded in its own file in `decision
 | [0034](decisions/0034-video-opens-on-a-real-run.md) | The narrated video opens on a real run of make demo | accepted | 2026-12-12 |
 | [0035](decisions/0035-four-more-recorded-scenes.md) | Four more scenes of the narrated video show real recordings | accepted | 2026-12-12 |
 | [0036](decisions/0036-simulating-the-public-key-engine.md) | Simulating the public-key engine | accepted | 2026-12-12 |
-| [0037](decisions/0037-public-key-engine-table.md) | The public-key engine table and its modular operations | accepted | 2026-12-12 |
+| [0037](decisions/0037-public-key-engine-table.md) | The public-key engine table and its modular operations | accepted, amended by 0042 | 2026-12-12 |
 | [0038](decisions/0038-required-ai-answer.md) | The form's required AI answer | accepted | 2026-12-12 |
 | [0039](decisions/0039-simulating-the-keccak-core.md) | Simulating the Keccak core of the hash engine | accepted | 2026-12-12 |
 | [0040](decisions/0040-hash-engine-table.md) | The hash engine table and the larger state run | accepted | 2026-12-12 |
 | [0041](decisions/0041-pages-manual-run-and-preview.md) | A manual Pages run and a link preview for the checker | accepted | 2026-12-12 |
+| [0042](decisions/0042-modular-product-needs-h.md) | The modular product needs H, and the harness supplies its start value | accepted | 2026-12-12 |
 
 A new decision adds a file in `decisions/` and a row here.

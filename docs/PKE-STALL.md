@@ -37,9 +37,15 @@ Bus clock period: 4 steps. Engine clock settings, all running:
 | 8 | modular subtract | x = `0x6b17d1…c296` (255 bits), y = `0x4fe342…51f5` (255 bits), n = `0xffffff…ffff` (256 bits) | `0x1b348f…70a1` (253 bits) | same | 95, 131, 86 |
 | 9 | modular add | x = `0x5d0000…0001` (255 bits), y = `0x1f0000…0002` (253 bits), n = `0x64774b…aaab` (255 bits) | `0x1788b4…5558` (253 bits) | same | 107, 167, 92 |
 | 10 | modular subtract | x = 5, y = `0x123456…cdef` (61 bits), n = `0x64774b…aaab` (255 bits) | `0x64774b…dcc1` (255 bits) | same | 107, 167, 92 |
-| 11 | J0 = −n⁻¹ mod 2²⁵⁶ (compute core alone) | n = `0xffffff…ffff` (256 bits) | `0xffffff…0001` (256 bits) | same | 1,281 engine cycles |
-| 12 | J0 = −n⁻¹ mod 2²⁵⁶ (compute core alone) | n = `0x64774b…aaab` (255 bits) | `0x19ecca…fffd` (253 bits) | same | 1,281 engine cycles |
-| 13 | J0 = −n⁻¹ mod 2²⁵⁶ (compute core alone) | n = 23 | `0x21642c…c859` (254 bits) | same | 1,281 engine cycles |
+| 11 | modular product (`RSAMM`) | x = 1, y = 1, n = `0xffffff…ffff` (256 bits) | 1 | same | 225, 521, 151 |
+| 12 | modular product (`RSAMM`) | x = 12, y = 18, n = `0xffffff…ffff` (256 bits) | 216 | same | 225, 521, 151 |
+| 13 | modular product (`RSAMM`) | x = `0x6b17d1…c296` (255 bits), y = `0x4fe342…51f5` (255 bits), n = `0xffffff…ffff` (256 bits) | `0x823cd1…98be` (256 bits) | same | 225, 521, 151 |
+| 14 | modular product (`RSAMM`) | x = `0x5d0000…0001` (255 bits), y = `0x1f0000…0002` (253 bits), n = `0x64774b…aaab` (255 bits) | `0x440ecc…d301` (255 bits) | same | 225, 521, 151 |
+| 15 | J0 = −n⁻¹ mod 2²⁵⁶ (compute core alone) | n = `0xffffff…ffff` (256 bits) | `0xffffff…0001` (256 bits) | same | 1,281 engine cycles |
+| 16 | J0 = −n⁻¹ mod 2²⁵⁶ (compute core alone) | n = `0x64774b…aaab` (255 bits) | `0x19ecca…fffd` (253 bits) | same | 1,281 engine cycles |
+| 17 | J0 = −n⁻¹ mod 2²⁵⁶ (compute core alone) | n = 23 | `0x21642c…c859` (254 bits) | same | 1,281 engine cycles |
 
-The Montgomery product (`RSAMM`, 0x12) is not in this table: in this harness it returns 0 for every
-input, and that is not yet traced to the harness or to the RTL (ADR 0037).
+The modular product (`RSAMM`, 0x12) is two Montgomery steps, MM(MM(x, H), y), so it needs
+H = 2⁵¹² mod n in the engine RAM. `RSAINIT` with the H calculation on (option mask 0) reads a start value
+from the constant segment just after n and doubles it 256 times mod n; the harness writes 2²⁵⁶ mod n there
+([ADR 0042](decisions/0042-modular-product-needs-h.md)). With no start value, H is 0 and every product is 0.

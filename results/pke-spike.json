@@ -543,6 +543,242 @@
      "want": "0x64774b84f38512bf6730d2a0f6b0f6241eabfffeb153ffffa7caa9876f53dcc1",
      "got": "0x64774b84f38512bf6730d2a0f6b0f6241eabfffeb153ffffa7caa9876f53dcc1",
      "ok": true
+    },
+    {
+     "job": "rsainit-n",
+     "result": "done",
+     "cycles": 7810,
+     "states": [
+      {
+       "state": "0x00",
+       "cycle": 0
+      },
+      {
+       "state": "0x50",
+       "cycle": 1
+      },
+      {
+       "state": "0x51",
+       "cycle": 19
+      },
+      {
+       "state": "0x71",
+       "cycle": 41
+      },
+      {
+       "state": "0x70",
+       "cycle": 1346
+      },
+      {
+       "state": "0xff",
+       "cycle": 7809
+      },
+      {
+       "state": "0x00",
+       "cycle": 7810
+      }
+     ],
+     "n": "0xffffffff00000001000000000000000000000000ffffffffffffffffffffffff"
+    },
+    {
+     "job": "mul",
+     "result": "done",
+     "cycles": 225,
+     "states": [
+      {
+       "state": "0x00",
+       "cycle": 0
+      },
+      {
+       "state": "0x10",
+       "cycle": 1
+      },
+      {
+       "state": "0x11",
+       "cycle": 19
+      },
+      {
+       "state": "0x70",
+       "cycle": 37
+      },
+      {
+       "state": "0x30",
+       "cycle": 206
+      },
+      {
+       "state": "0xff",
+       "cycle": 224
+      },
+      {
+       "state": "0x00",
+       "cycle": 225
+      }
+     ],
+     "x": "0x1",
+     "y": "0x1",
+     "n": "0xffffffff00000001000000000000000000000000ffffffffffffffffffffffff",
+     "want": "0x1",
+     "got": "0x1",
+     "ok": true
+    },
+    {
+     "job": "mul",
+     "result": "done",
+     "cycles": 225,
+     "states": [
+      {
+       "state": "0x00",
+       "cycle": 0
+      },
+      {
+       "state": "0x10",
+       "cycle": 1
+      },
+      {
+       "state": "0x11",
+       "cycle": 19
+      },
+      {
+       "state": "0x70",
+       "cycle": 37
+      },
+      {
+       "state": "0x30",
+       "cycle": 206
+      },
+      {
+       "state": "0xff",
+       "cycle": 224
+      },
+      {
+       "state": "0x00",
+       "cycle": 225
+      }
+     ],
+     "x": "0xc",
+     "y": "0x12",
+     "n": "0xffffffff00000001000000000000000000000000ffffffffffffffffffffffff",
+     "want": "0xd8",
+     "got": "0xd8",
+     "ok": true
+    },
+    {
+     "job": "mul",
+     "result": "done",
+     "cycles": 225,
+     "states": [
+      {
+       "state": "0x00",
+       "cycle": 0
+      },
+      {
+       "state": "0x10",
+       "cycle": 1
+      },
+      {
+       "state": "0x11",
+       "cycle": 19
+      },
+      {
+       "state": "0x70",
+       "cycle": 37
+      },
+      {
+       "state": "0x30",
+       "cycle": 206
+      },
+      {
+       "state": "0xff",
+       "cycle": 224
+      },
+      {
+       "state": "0x00",
+       "cycle": 225
+      }
+     ],
+     "x": "0x6b17d1f2e12c4247f8bce6e563a440f277037d812deb33a0f4a13945d898c296",
+     "y": "0x4fe342e2fe1a7f9b8ee7eb4a7c0f9e162bce33576b315ececbb6406837bf51f5",
+     "n": "0xffffffff00000001000000000000000000000000ffffffffffffffffffffffff",
+     "want": "0x823cd15f6dd3c71933565064513a6b2bd183e554c6a08622f713ebbbface98be",
+     "got": "0x823cd15f6dd3c71933565064513a6b2bd183e554c6a08622f713ebbbface98be",
+     "ok": true
+    },
+    {
+     "job": "rsainit-n",
+     "result": "done",
+     "cycles": 7786,
+     "states": [
+      {
+       "state": "0x00",
+       "cycle": 0
+      },
+      {
+       "state": "0x50",
+       "cycle": 1
+      },
+      {
+       "state": "0x51",
+       "cycle": 19
+      },
+      {
+       "state": "0x71",
+       "cycle": 41
+      },
+      {
+       "state": "0x70",
+       "cycle": 1346
+      },
+      {
+       "state": "0xff",
+       "cycle": 7785
+      },
+      {
+       "state": "0x00",
+       "cycle": 7786
+      }
+     ],
+     "n": "0x64774b84f38512bf6730d2a0f6b0f6241eabfffeb153ffffb9feffffffffaaab"
+    },
+    {
+     "job": "mul",
+     "result": "done",
+     "cycles": 225,
+     "states": [
+      {
+       "state": "0x00",
+       "cycle": 0
+      },
+      {
+       "state": "0x10",
+       "cycle": 1
+      },
+      {
+       "state": "0x11",
+       "cycle": 19
+      },
+      {
+       "state": "0x70",
+       "cycle": 37
+      },
+      {
+       "state": "0x30",
+       "cycle": 206
+      },
+      {
+       "state": "0xff",
+       "cycle": 224
+      },
+      {
+       "state": "0x00",
+       "cycle": 225
+      }
+     ],
+     "x": "0x5d00000000000000000000000000000000000000000000000000000000000001",
+     "y": "0x1f00000000000000000000000000000000000000000000000000000000000002",
+     "n": "0x64774b84f38512bf6730d2a0f6b0f6241eabfffeb153ffffb9feffffffffaaab",
+     "want": "0x440ecc5c41831ffc46a1b1fa050b1a78003a705614e83c843f1a70133137d301",
+     "got": "0x440ecc5c41831ffc46a1b1fa050b1a78003a705614e83c843f1a70133137d301",
+     "ok": true
     }
    ]
   },
@@ -1080,6 +1316,242 @@
      "want": "0x64774b84f38512bf6730d2a0f6b0f6241eabfffeb153ffffa7caa9876f53dcc1",
      "got": "0x64774b84f38512bf6730d2a0f6b0f6241eabfffeb153ffffa7caa9876f53dcc1",
      "ok": true
+    },
+    {
+     "job": "rsainit-n",
+     "result": "done",
+     "cycles": 23262,
+     "states": [
+      {
+       "state": "0x00",
+       "cycle": 0
+      },
+      {
+       "state": "0x50",
+       "cycle": 1
+      },
+      {
+       "state": "0x51",
+       "cycle": 19
+      },
+      {
+       "state": "0x71",
+       "cycle": 41
+      },
+      {
+       "state": "0x70",
+       "cycle": 3914
+      },
+      {
+       "state": "0xff",
+       "cycle": 23261
+      },
+      {
+       "state": "0x00",
+       "cycle": 23262
+      }
+     ],
+     "n": "0xffffffff00000001000000000000000000000000ffffffffffffffffffffffff"
+    },
+    {
+     "job": "mul",
+     "result": "done",
+     "cycles": 521,
+     "states": [
+      {
+       "state": "0x00",
+       "cycle": 0
+      },
+      {
+       "state": "0x10",
+       "cycle": 1
+      },
+      {
+       "state": "0x11",
+       "cycle": 19
+      },
+      {
+       "state": "0x70",
+       "cycle": 37
+      },
+      {
+       "state": "0x30",
+       "cycle": 502
+      },
+      {
+       "state": "0xff",
+       "cycle": 520
+      },
+      {
+       "state": "0x00",
+       "cycle": 521
+      }
+     ],
+     "x": "0x1",
+     "y": "0x1",
+     "n": "0xffffffff00000001000000000000000000000000ffffffffffffffffffffffff",
+     "want": "0x1",
+     "got": "0x1",
+     "ok": true
+    },
+    {
+     "job": "mul",
+     "result": "done",
+     "cycles": 521,
+     "states": [
+      {
+       "state": "0x00",
+       "cycle": 0
+      },
+      {
+       "state": "0x10",
+       "cycle": 1
+      },
+      {
+       "state": "0x11",
+       "cycle": 19
+      },
+      {
+       "state": "0x70",
+       "cycle": 37
+      },
+      {
+       "state": "0x30",
+       "cycle": 502
+      },
+      {
+       "state": "0xff",
+       "cycle": 520
+      },
+      {
+       "state": "0x00",
+       "cycle": 521
+      }
+     ],
+     "x": "0xc",
+     "y": "0x12",
+     "n": "0xffffffff00000001000000000000000000000000ffffffffffffffffffffffff",
+     "want": "0xd8",
+     "got": "0xd8",
+     "ok": true
+    },
+    {
+     "job": "mul",
+     "result": "done",
+     "cycles": 521,
+     "states": [
+      {
+       "state": "0x00",
+       "cycle": 0
+      },
+      {
+       "state": "0x10",
+       "cycle": 1
+      },
+      {
+       "state": "0x11",
+       "cycle": 19
+      },
+      {
+       "state": "0x70",
+       "cycle": 37
+      },
+      {
+       "state": "0x30",
+       "cycle": 502
+      },
+      {
+       "state": "0xff",
+       "cycle": 520
+      },
+      {
+       "state": "0x00",
+       "cycle": 521
+      }
+     ],
+     "x": "0x6b17d1f2e12c4247f8bce6e563a440f277037d812deb33a0f4a13945d898c296",
+     "y": "0x4fe342e2fe1a7f9b8ee7eb4a7c0f9e162bce33576b315ececbb6406837bf51f5",
+     "n": "0xffffffff00000001000000000000000000000000ffffffffffffffffffffffff",
+     "want": "0x823cd15f6dd3c71933565064513a6b2bd183e554c6a08622f713ebbbface98be",
+     "got": "0x823cd15f6dd3c71933565064513a6b2bd183e554c6a08622f713ebbbface98be",
+     "ok": true
+    },
+    {
+     "job": "rsainit-n",
+     "result": "done",
+     "cycles": 23189,
+     "states": [
+      {
+       "state": "0x00",
+       "cycle": 0
+      },
+      {
+       "state": "0x50",
+       "cycle": 1
+      },
+      {
+       "state": "0x51",
+       "cycle": 19
+      },
+      {
+       "state": "0x71",
+       "cycle": 41
+      },
+      {
+       "state": "0x70",
+       "cycle": 3913
+      },
+      {
+       "state": "0xff",
+       "cycle": 23188
+      },
+      {
+       "state": "0x00",
+       "cycle": 23189
+      }
+     ],
+     "n": "0x64774b84f38512bf6730d2a0f6b0f6241eabfffeb153ffffb9feffffffffaaab"
+    },
+    {
+     "job": "mul",
+     "result": "done",
+     "cycles": 521,
+     "states": [
+      {
+       "state": "0x00",
+       "cycle": 0
+      },
+      {
+       "state": "0x10",
+       "cycle": 1
+      },
+      {
+       "state": "0x11",
+       "cycle": 19
+      },
+      {
+       "state": "0x70",
+       "cycle": 37
+      },
+      {
+       "state": "0x30",
+       "cycle": 502
+      },
+      {
+       "state": "0xff",
+       "cycle": 520
+      },
+      {
+       "state": "0x00",
+       "cycle": 521
+      }
+     ],
+     "x": "0x5d00000000000000000000000000000000000000000000000000000000000001",
+     "y": "0x1f00000000000000000000000000000000000000000000000000000000000002",
+     "n": "0x64774b84f38512bf6730d2a0f6b0f6241eabfffeb153ffffb9feffffffffaaab",
+     "want": "0x440ecc5c41831ffc46a1b1fa050b1a78003a705614e83c843f1a70133137d301",
+     "got": "0x440ecc5c41831ffc46a1b1fa050b1a78003a705614e83c843f1a70133137d301",
+     "ok": true
     }
    ]
   },
@@ -1616,6 +2088,242 @@
      "n": "0x64774b84f38512bf6730d2a0f6b0f6241eabfffeb153ffffb9feffffffffaaab",
      "want": "0x64774b84f38512bf6730d2a0f6b0f6241eabfffeb153ffffa7caa9876f53dcc1",
      "got": "0x64774b84f38512bf6730d2a0f6b0f6241eabfffeb153ffffa7caa9876f53dcc1",
+     "ok": true
+    },
+    {
+     "job": "rsainit-n",
+     "result": "done",
+     "cycles": 3947,
+     "states": [
+      {
+       "state": "0x00",
+       "cycle": 0
+      },
+      {
+       "state": "0x50",
+       "cycle": 1
+      },
+      {
+       "state": "0x51",
+       "cycle": 19
+      },
+      {
+       "state": "0x71",
+       "cycle": 41
+      },
+      {
+       "state": "0x70",
+       "cycle": 704
+      },
+      {
+       "state": "0xff",
+       "cycle": 3946
+      },
+      {
+       "state": "0x00",
+       "cycle": 3947
+      }
+     ],
+     "n": "0xffffffff00000001000000000000000000000000ffffffffffffffffffffffff"
+    },
+    {
+     "job": "mul",
+     "result": "done",
+     "cycles": 151,
+     "states": [
+      {
+       "state": "0x00",
+       "cycle": 0
+      },
+      {
+       "state": "0x10",
+       "cycle": 1
+      },
+      {
+       "state": "0x11",
+       "cycle": 19
+      },
+      {
+       "state": "0x70",
+       "cycle": 37
+      },
+      {
+       "state": "0x30",
+       "cycle": 132
+      },
+      {
+       "state": "0xff",
+       "cycle": 150
+      },
+      {
+       "state": "0x00",
+       "cycle": 151
+      }
+     ],
+     "x": "0x1",
+     "y": "0x1",
+     "n": "0xffffffff00000001000000000000000000000000ffffffffffffffffffffffff",
+     "want": "0x1",
+     "got": "0x1",
+     "ok": true
+    },
+    {
+     "job": "mul",
+     "result": "done",
+     "cycles": 151,
+     "states": [
+      {
+       "state": "0x00",
+       "cycle": 0
+      },
+      {
+       "state": "0x10",
+       "cycle": 1
+      },
+      {
+       "state": "0x11",
+       "cycle": 19
+      },
+      {
+       "state": "0x70",
+       "cycle": 37
+      },
+      {
+       "state": "0x30",
+       "cycle": 132
+      },
+      {
+       "state": "0xff",
+       "cycle": 150
+      },
+      {
+       "state": "0x00",
+       "cycle": 151
+      }
+     ],
+     "x": "0xc",
+     "y": "0x12",
+     "n": "0xffffffff00000001000000000000000000000000ffffffffffffffffffffffff",
+     "want": "0xd8",
+     "got": "0xd8",
+     "ok": true
+    },
+    {
+     "job": "mul",
+     "result": "done",
+     "cycles": 151,
+     "states": [
+      {
+       "state": "0x00",
+       "cycle": 0
+      },
+      {
+       "state": "0x10",
+       "cycle": 1
+      },
+      {
+       "state": "0x11",
+       "cycle": 19
+      },
+      {
+       "state": "0x70",
+       "cycle": 37
+      },
+      {
+       "state": "0x30",
+       "cycle": 132
+      },
+      {
+       "state": "0xff",
+       "cycle": 150
+      },
+      {
+       "state": "0x00",
+       "cycle": 151
+      }
+     ],
+     "x": "0x6b17d1f2e12c4247f8bce6e563a440f277037d812deb33a0f4a13945d898c296",
+     "y": "0x4fe342e2fe1a7f9b8ee7eb4a7c0f9e162bce33576b315ececbb6406837bf51f5",
+     "n": "0xffffffff00000001000000000000000000000000ffffffffffffffffffffffff",
+     "want": "0x823cd15f6dd3c71933565064513a6b2bd183e554c6a08622f713ebbbface98be",
+     "got": "0x823cd15f6dd3c71933565064513a6b2bd183e554c6a08622f713ebbbface98be",
+     "ok": true
+    },
+    {
+     "job": "rsainit-n",
+     "result": "done",
+     "cycles": 3935,
+     "states": [
+      {
+       "state": "0x00",
+       "cycle": 0
+      },
+      {
+       "state": "0x50",
+       "cycle": 1
+      },
+      {
+       "state": "0x51",
+       "cycle": 19
+      },
+      {
+       "state": "0x71",
+       "cycle": 41
+      },
+      {
+       "state": "0x70",
+       "cycle": 704
+      },
+      {
+       "state": "0xff",
+       "cycle": 3934
+      },
+      {
+       "state": "0x00",
+       "cycle": 3935
+      }
+     ],
+     "n": "0x64774b84f38512bf6730d2a0f6b0f6241eabfffeb153ffffb9feffffffffaaab"
+    },
+    {
+     "job": "mul",
+     "result": "done",
+     "cycles": 151,
+     "states": [
+      {
+       "state": "0x00",
+       "cycle": 0
+      },
+      {
+       "state": "0x10",
+       "cycle": 1
+      },
+      {
+       "state": "0x11",
+       "cycle": 19
+      },
+      {
+       "state": "0x70",
+       "cycle": 37
+      },
+      {
+       "state": "0x30",
+       "cycle": 132
+      },
+      {
+       "state": "0xff",
+       "cycle": 150
+      },
+      {
+       "state": "0x00",
+       "cycle": 151
+      }
+     ],
+     "x": "0x5d00000000000000000000000000000000000000000000000000000000000001",
+     "y": "0x1f00000000000000000000000000000000000000000000000000000000000002",
+     "n": "0x64774b84f38512bf6730d2a0f6b0f6241eabfffeb153ffffb9feffffffffaaab",
+     "want": "0x440ecc5c41831ffc46a1b1fa050b1a78003a705614e83c843f1a70133137d301",
+     "got": "0x440ecc5c41831ffc46a1b1fa050b1a78003a705614e83c843f1a70133137d301",
      "ok": true
     }
    ]

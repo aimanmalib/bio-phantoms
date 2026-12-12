@@ -53,14 +53,16 @@ max_cycles = 400000
 func_invinit = 0xfe
 func_rsainit = 0x11
 func_gcd = 0x51
-# Modular add and subtract, run after RSAINIT has loaded n (cr_func values of pke.sv).
-# The Montgomery product (RSAMM, 0x12) is not run: in this harness it returns 0 for
-# every input, and that is not yet traced to the harness or to the RTL (ADR 0037).
-# RSAINIT for them runs with this option mask: the H calculation is skipped, but the
-# second copy of n (NT, in the other RAM bank) is loaded; the operations read it.
+# Modular add, subtract and product, run after RSAINIT has loaded n (cr_func values of pke.sv).
+# RSAINIT for add and subtract runs with this option mask: the H calculation is skipped,
+# but the second copy of n (NT) is loaded; the operations read it.
 opt_mask_modular = 1
+# RSAINIT for a [[modular]] block with hcal = true: H calculation on (NT is then not
+# loaded). The product (RSAMM) is MM(MM(x, H), y), so it needs H = 2^512 mod n (ADR 0042).
+opt_mask_hcal = 0
 func_add = 0x19
 func_sub = 0x1a
+func_mul = 0x12
 
 # Clock scenarios. The bus clock period is 4 steps; pke_period is the engine clock
 # period in steps (0 = engine clock stopped); pke_en drives the clkpkeen input.
@@ -99,7 +101,7 @@ b = "0x240000000000000000000000000000000000000"
 
 # Modular operations in every scenario with a running engine clock: RSAINIT loads n
 # (and computes J0), then each operation reads x and y and writes one result.
-# References: add = (x + y) mod n, sub = (x - y) mod n.
+# References: add = (x + y) mod n, sub = (x - y) mod n, mul = x * y mod n.
 [[modular]]
 n = "0xffffffff00000001000000000000000000000000ffffffffffffffffffffffff"
 ops = [
@@ -113,6 +115,22 @@ n = "0x64774b84f38512bf6730d2a0f6b0f6241eabfffeb153ffffb9feffffffffaaab"
 ops = [
   { op = "add", x = "0x5d00000000000000000000000000000000000000000000000000000000000001", y = "0x1f00000000000000000000000000000000000000000000000000000000000002" },
   { op = "sub", x = 5, y = "0x1234567890abcdef" },
+]
+# The product (RSAMM), after RSAINIT with the H calculation on (hcal): the harness
+# writes the start value 2^256 mod n after n in the constant segment.
+[[modular]]
+n = "0xffffffff00000001000000000000000000000000ffffffffffffffffffffffff"
+hcal = true
+ops = [
+  { op = "mul", x = 1, y = 1 },
+  { op = "mul", x = 12, y = 18 },
+  { op = "mul", x = "0x6b17d1f2e12c4247f8bce6e563a440f277037d812deb33a0f4a13945d898c296", y = "0x4fe342e2fe1a7f9b8ee7eb4a7c0f9e162bce33576b315ececbb6406837bf51f5" },
+]
+[[modular]]
+n = "0x64774b84f38512bf6730d2a0f6b0f6241eabfffeb153ffffb9feffffffffaaab"
+hcal = true
+ops = [
+  { op = "mul", x = "0x5d00000000000000000000000000000000000000000000000000000000000001", y = "0x1f00000000000000000000000000000000000000000000000000000000000002" },
 ]
 
 # Moduli for the compute core alone (J0 = Montgomery constant): the reference is -n^-1 mod 2^256.

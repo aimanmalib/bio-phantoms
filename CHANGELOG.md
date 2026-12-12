@@ -9,6 +9,10 @@ explains it (`docs/decisions/`).
 
 ### Added
 
+- The modular product (`RSAMM`) of the public-key engine in `make pke-spike` and `docs/PKE-STALL.md`
+  (ADR 0042): 4 products at 3 engine clock settings, each equal to Python's `x * y % n`, so the table has 17
+  numbered operations. The product needs H = 2⁵¹² mod n; the harness now writes the start value of the H
+  calculation after n, which it left at 0 before, so every product was 0.
 - A manual run of CI (`workflow_dispatch`) that publishes the browser checker to GitHub Pages once the repository
   is public, and an icon and link preview tags on the page, with `make web-assets` copying both images from
   `docs/media/` (ADR 0041).

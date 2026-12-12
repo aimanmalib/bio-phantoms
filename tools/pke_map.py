@@ -22,7 +22,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 RESULT = "results/pke-spike.json"
-FUNCS = {"gcd": "GCD", "add": "modular add", "sub": "modular subtract"}
+FUNCS = {"gcd": "GCD", "add": "modular add", "sub": "modular subtract", "mul": "modular product (`RSAMM`)"}
 
 
 def load_cfg(root: Path = ROOT) -> dict:
@@ -38,6 +38,8 @@ def reference(job: dict) -> int | None:
         return (x + y) % n
     if job["job"] == "sub":
         return (x - y) % n
+    if job["job"] == "mul":
+        return (x * y) % n
     return None
 
 
@@ -160,8 +162,10 @@ def render(doc: dict, cfg: dict) -> str:
         "",
         ops_table(doc),
         "",
-        "The Montgomery product (`RSAMM`, 0x12) is not in this table: in this harness it returns 0 for every",
-        "input, and that is not yet traced to the harness or to the RTL (ADR 0037).",
+        "The modular product (`RSAMM`, 0x12) is two Montgomery steps, MM(MM(x, H), y), so it needs",
+        "H = 2⁵¹² mod n in the engine RAM. `RSAINIT` with the H calculation on (option mask 0) reads a start value",
+        "from the constant segment just after n and doubles it 256 times mod n; the harness writes 2²⁵⁶ mod n there",
+        "([ADR 0042](decisions/0042-modular-product-needs-h.md)). With no start value, H is 0 and every product is 0.",
         "",
     ]
     return "\n".join(lines)

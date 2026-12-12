@@ -204,15 +204,18 @@ publish). The bus clock and the engine clock are separate inputs; four settings 
 clock at the bus rate, at a third of it, at twice it, and stopped.
 
 Each setting runs the load-only job, the modulus setup with J0, four GCDs and, with the engine clock running, modular
-add and subtract on two moduli ([ADR 0037](decisions/0037-public-key-engine-table.md)); the compute core alone
+add, subtract and product on two moduli ([ADR 0037](decisions/0037-public-key-engine-table.md),
+[ADR 0042](decisions/0042-modular-product-needs-h.md)); the compute core alone
 computes J0 for three moduli. `tools/pke_map.py` checks every answer again against Python integers from the inputs
-the results record, and writes `docs/PKE-STALL.md`: the boards' observations against the RTL outcome, and the 13
+the results record, and writes `docs/PKE-STALL.md`: the boards' observations against the RTL outcome, and the 17
 numbered operations. With the engine clock running every job finishes with Python's answer; with it stopped the
 modulus setup stays at control state `0x71`, as on the boards. `make pke-check` (in `make check`) checks the
 answers and that the table is current without Docker; `make pke-spike` reruns the simulation.
 
-Limits: the Montgomery product is not run (in this harness it returns 0 for every input, not yet traced to the
-harness or the RTL); the RAM macros, clock gate and debug bridge are our models, not the vendor's cells; no netlist,
+The product is two Montgomery steps through the H slot, so its modulus setup runs with the H calculation on and the
+harness writes the start value 2²⁵⁶ mod n after n; without it H is 0 and every product is 0 (ADR 0042).
+
+Limits: the RAM macros, clock gate and debug bridge are our models, not the vendor's cells; no netlist,
 timing or clock tree is simulated, which is where the chip and the published RTL can differ. Nothing here was run
 on a board of ours.
 
