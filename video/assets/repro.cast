@@ -1,0 +1,4 @@
+{"version": 2, "width": 84, "height": 16, "timestamp": 1797040375, "env": {"SHELL": null, "TERM": "xterm-256color"}}
+[0.001909, "o", "\u001b[1;32m$\u001b[0m make repro\r\n"]
+[3.003984, "o", "python3 tools/repro.py\r\n"]
+[15.134448, "o", "repro (full): 26 cases, 26 match, container wall time 12.1 s\r\n"]

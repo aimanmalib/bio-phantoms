@@ -1,4 +1,4 @@
-"""The terminal clip that opens the narrated video: a real recording of make demo (config/video_clip.toml, ADR 0034)."""
+"""The terminal clips of the narrated video: real recordings (config/video_clip.toml, ADR 0034, ADR 0035)."""
 from __future__ import annotations
 
 import json
@@ -25,7 +25,8 @@ def cast_lines(text: str) -> list[str]:
 class Clip(unittest.TestCase):
     def setUp(self):
         self.cfg = video.load(CLIP_CFG)
-        self.cast = (ROOT / self.cfg["cast_dir"] / f"{self.cfg['clip']['scene']}.cast").read_text()
+        self.clip = video.clips(self.cfg)[0]
+        self.cast = (ROOT / self.cfg["cast_dir"] / f"{self.clip['scene']}.cast").read_text()
         self.film = json.loads((ROOT / "video" / "filem.json").read_text(encoding="utf-8"))["teks"]
 
     def test_config_loads_without_a_gif(self):
@@ -33,7 +34,8 @@ class Clip(unittest.TestCase):
         video.check_config(self.cfg)
 
     def test_clip_covers_the_opening_scene(self):
-        self.assertGreaterEqual(self.cfg["clip"]["seconds"], float(self.film["d_s1"]))
+        self.assertEqual(self.clip["film_scene"], "s1")
+        self.assertGreaterEqual(self.clip["seconds"], float(self.film["d_s1"]))
 
     def test_recorded_command_is_make_demo(self):
         self.assertEqual(self.cfg["scene"][0]["commands"], ["make demo"])
@@ -53,7 +55,7 @@ class Clip(unittest.TestCase):
         self.assertEqual(video.cast_problems(self.cast, video.forbidden_patterns(ROOT)), [])
 
     def test_played_at_real_speed_and_results_before_the_narration_says_never(self):
-        plan = video.clip_plan(self.cfg, self.cast)
+        plan = video.clip_plan(self.cfg, self.clip, self.cast)
         self.assertEqual(plan["speed"], 1.0)
         self.assertLessEqual(plan["run_s"], float(self.film["c_never"]))
 
@@ -64,24 +66,31 @@ class Clip(unittest.TestCase):
 class Plan(unittest.TestCase):
     CAST = "\n".join(['{"version": 2, "width": 10, "height": 2}', '[1.0, "o", "a"]', '[12.0, "o", "b"]']) + "\n"
 
-    def cfg(self, max_run_s: float, seconds: float = 12.0) -> dict:
-        return {"idle_time_limit": 3.0, "clip": {"seconds": seconds, "max_run_s": max_run_s}}
+    CFG = {"idle_time_limit": 3.0}
+
+    def clip(self, max_run_s: float, seconds: float = 12.0) -> dict:
+        return {"scene": "x", "seconds": seconds, "max_run_s": max_run_s}
 
     def test_waits_cut_then_held_to_the_clip_length(self):
-        self.assertEqual(video.clip_plan(self.cfg(8.0), self.CAST), {"run_s": 4.0, "speed": 1.0, "last_frame_s": 8.0})
+        self.assertEqual(video.clip_plan(self.CFG, self.clip(8.0), self.CAST),
+                         {"run_s": 4.0, "speed": 1.0, "last_frame_s": 8.0})
 
     def test_sped_up_only_past_max_run(self):
-        self.assertEqual(video.clip_plan(self.cfg(2.0), self.CAST)["speed"], 2.0)
+        self.assertEqual(video.clip_plan(self.CFG, self.clip(2.0), self.CAST)["speed"], 2.0)
+
+    def test_a_clip_can_cut_waits_its_own_way(self):
+        c = dict(self.clip(8.0), idle_time_limit=1.0)
+        self.assertEqual(video.clip_plan(self.CFG, c, self.CAST)["run_s"], 2.0)
 
     def test_no_room_for_the_last_screen_is_an_error(self):
         with self.assertRaises(ValueError):
-            video.clip_plan(self.cfg(8.0, seconds=4.5), self.CAST)
+            video.clip_plan(self.CFG, self.clip(8.0, seconds=4.5), self.CAST)
 
     def test_clip_keys_read_the_longest_wait(self):
         with tempfile.TemporaryDirectory() as d:
             (Path(d) / "x.cast").write_text(self.CAST)
             cfg = Path(d) / "c.toml"
-            cfg.write_text(f'cast_dir = "{d}"\nidle_time_limit = 3.0\n[clip]\nscene = "x"\n')
+            cfg.write_text(f'cast_dir = "{d}"\nidle_time_limit = 3.0\n[[clip]]\nscene = "x"\n')
             self.assertEqual(video_film.clip_keys(cfg), {"clip_wait": "11.0", "clip_cut": "3.0"})
 
 

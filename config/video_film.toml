@@ -60,15 +60,12 @@ c_mismatch = { line = "sweep", word = "mismatch" }
 c_formal = { line = "sweep", word = "formal" }
 c_misses = { line = "result", word = "misses" }
 c_zero = { line = "fix", word = "zero" }
-c_rewriter = { line = "fix", word = "rewriter" }
 c_onetenth = { line = "fix", word = "hundred" }
-c_clone = { line = "repro", word = "clone" }
 c_make = { line = "repro", word = "make" }
 c_replays = { line = "repro", word = "replays" }
 c_ci = { line = "repro", word = "c" }
 c_writers = { line = "block2", word = "writers" }
 c_lost = { line = "block2", word = "lost" }
-c_kit = { line = "board", word = "kit" }
 c_xous = { line = "board", word = "zeus" }
 c_neither = { line = "board", word = "neither" }
 

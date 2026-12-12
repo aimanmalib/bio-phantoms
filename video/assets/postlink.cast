@@ -1,0 +1,6 @@
+{"version": 2, "width": 84, "height": 14, "timestamp": 1797040368, "env": {"SHELL": null, "TERM": "xterm-256color"}}
+[0.001926, "o", "\u001b[1;32m$\u001b[0m python3 tools/check_bin.py build/demo/sw/stuck/stuck.bin\r\n"]
+[3.047345, "o", "build/demo/sw/stuck/stuck.bin: 38 bytes of code\r\nofficial check (bio-sim 7e9c961): PASS\r\npatched check (4 patches): FAIL 0x000a=0x00ff05b7 (phantom-rs1-event)\r\n"]
+[3.055228, "o", "\u001b[1;32m$\u001b[0m sed -n '12,18p' build/demo/sw-patched/patched/patched.dis | expand | cut -c1-84\r\n"]
+[6.058157, "o", "   a:   00f005b7                lui     x11,0xf00\r\n"]
+[6.058265, "o", "   e:   fe512e23                sw      x5,-4(x2) # ffc <__bio_postlink_code_end+0xf\r\n  12:   42bd                    li      x5,15\r\n  14:   0292                    slli    x5,x5,0x4\r\n  16:   02b2                    slli    x5,x5,0xc\r\n  18:   9596                    add     x11,x11,x5\r\n  1a:   ffc12283                lw      x5,-4(x2)\r\n"]

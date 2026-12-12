@@ -1,12 +1,12 @@
-# Settings for the terminal clip that opens the narrated video (video/index.tmpl, scene s1):
-# a real asciinema recording of `make demo`, played back with long waits cut.
+# Settings for the terminal clips of the narrated video (video/index.tmpl): real asciinema
+# recordings of the commands below, played back with long waits cut, one silent clip per [[clip]].
 #   python3 tools/video.py --config config/video_clip.toml record   (needs Docker and the network;
 #                                                                     run it after one warm-up `make demo`)
 #   python3 tools/video.py --config config/video_clip.toml clip     (agg, ffmpeg; no Docker)
-# The recorder and its checks are the ones of config/video.toml (ADR 0015); ADR 0034 says why the film opens on it.
+# The recorder and its checks are the ones of config/video.toml (ADR 0015); ADR 0034 says why the
+# film opens on make demo, ADR 0035 why four more scenes show recordings.
 
 cast_dir = "video/assets"
-video = "video/assets/make-demo.mp4"
 work_dir = "build/video-clip"
 
 max_video_seconds = 150
@@ -15,7 +15,8 @@ height = 1080
 fps = 30
 crf = 20
 
-# Terminal size for the recording: narrow enough to sit beside the pin trace in the film.
+# Terminal size for the recordings (a scene can set its own rows): narrow enough to sit beside
+# the graphics of a scene.
 cols = 84
 rows = 16
 command_pause_s = 1.0
@@ -34,16 +35,81 @@ caption_font_file = "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"
 caption_max_lines = 2
 caption_max_chars = 88
 
-[clip]
+# One [[clip]] per recorded scene. scene: the [[scene]] id; film_scene: the scene of video/filem.json
+# the clip fills (tests/test_video_clip.py checks that seconds covers it); video: the output file.
+# The last screen is held until seconds; the run, waits already cut, is sped up only if it is
+# longer than max_run_s.
+[[clip]]
 scene = "make-demo"
-# Length of the clip in seconds: at least the opening scene of video/filem.json (d_s1);
-# tests/test_video_clip.py checks that. The last screen is held until then.
+film_scene = "s1"
+video = "video/assets/make-demo.mp4"
 seconds = 11.8
-# The recorded run, waits already cut, is sped up only if it is longer than this.
 max_run_s = 8.0
+
+[[clip]]
+scene = "errata-map"
+film_scene = "s4r"
+video = "video/assets/errata-map.mp4"
+seconds = 12.8
+max_run_s = 10.0
+
+[[clip]]
+scene = "postlink"
+film_scene = "s5"
+video = "video/assets/postlink.mp4"
+seconds = 17.4
+max_run_s = 12.0
+
+[[clip]]
+scene = "repro"
+film_scene = "s6"
+video = "video/assets/repro.mp4"
+seconds = 16.3
+max_run_s = 9.0
+
+[[clip]]
+scene = "fake-board"
+film_scene = "s8"
+video = "video/assets/fake-board.mp4"
+seconds = 14.6
+max_run_s = 6.0
 
 [[scene]]
 id = "make-demo"
 kind = "terminal"
 commands = ["make demo"]
 caption = ["make demo: the stuck, control and patched builds in the pinned bio-sim image."]
+
+[[scene]]
+id = "errata-map"
+kind = "terminal"
+commands = ["python3 tools/video.py scroll docs/ERRATA-MAP.md --fields 1,3,8,9 --width 84 --to 37 --delay 0.15"]
+caption = ["The generated errata map: cases per class, official and patched check counts."]
+
+[[scene]]
+id = "postlink"
+kind = "terminal"
+rows = 14
+# Long enough that the rewritten listing shows as the narration names the rewriter.
+command_pause_s = 3.0
+commands = [
+  "python3 tools/check_bin.py build/demo/sw/stuck/stuck.bin",
+  "sed -n '12,18p' build/demo/sw-patched/patched/patched.dis | expand | cut -c1-84",
+]
+caption = ["The official check passes the stuck binary; the patched one reports lui x11,0xff0."]
+
+[[scene]]
+id = "repro"
+kind = "terminal"
+command_pause_s = 3.0
+commands = ["make repro"]
+caption = ["make repro: the pinned bio-sim image replays the known cases."]
+
+[[scene]]
+id = "fake-board"
+kind = "terminal"
+# The replay table is 92 characters wide.
+cols = 96
+command_pause_s = 2.0
+commands = ["python3 tools/fake_board.py"]
+caption = ["The board kit against the fake console of the tests: no board, no claim about silicon."]

@@ -133,7 +133,7 @@ def clip_keys(path: Path = CLIP) -> dict:
     """The longest wait in the recorded make demo run and the length it is cut to (config/video_clip.toml)."""
     with open(path, "rb") as f:
         clip = tomllib.load(f)
-    cast = ROOT / clip["cast_dir"] / f"{clip['clip']['scene']}.cast"
+    cast = ROOT / clip["cast_dir"] / f"{clip['clip'][0]['scene']}.cast"
     times = [0.0] + [float(json.loads(x)[0]) for x in cast.read_text().splitlines()[1:] if x.strip()]
     wait = max(b - a for a, b in zip(times, times[1:]))
     return {"clip_wait": f"{wait:.1f}", "clip_cut": f"{clip['idle_time_limit']:.1f}"}

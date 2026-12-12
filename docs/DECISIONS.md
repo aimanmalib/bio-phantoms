@@ -38,5 +38,6 @@ Each design decision in this repository is recorded in its own file in `decision
 | [0032](decisions/0032-third-block-fifos.md) | Third block: the FIFOs between the host and the cores | accepted | 2026-12-11 |
 | [0033](decisions/0033-demo-in-ci.md) | The C demo in the public CI | accepted | 2026-12-11 |
 | [0034](decisions/0034-video-opens-on-a-real-run.md) | The narrated video opens on a real run of make demo | accepted | 2026-12-12 |
+| [0035](decisions/0035-four-more-recorded-scenes.md) | Four more scenes of the narrated video show real recordings | accepted | 2026-12-12 |
 
 A new decision adds a file in `decisions/` and a row here.

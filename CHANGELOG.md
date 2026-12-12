@@ -9,6 +9,10 @@ explains it (`docs/decisions/`).
 
 ### Added
 
+- Four more scenes of the narrated video show real terminal recordings (ADR 0035): the generated errata map
+  scrolled, the official and the patched post-link checks on the `stuck` binary with the rewritten listing
+  (`tools/check_bin.py`), the `make repro` run, and the board kit against the fake console of the tests
+  (`tools/fake_board.py`, labelled as such). `config/video_clip.toml` now has one `[[clip]]` per recorded scene.
 - The narrated video `video/demo.mp4` now opens on a real recording of `make demo` (`config/video_clip.toml`,
   `make video-clip-record`, `make video-clip`): the three result lines appear beside the pin traces in the first
   five seconds, with the one long wait cut and said so on screen (ADR 0034).

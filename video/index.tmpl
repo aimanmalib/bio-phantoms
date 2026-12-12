@@ -95,23 +95,22 @@
       /* s5: the patched tools */
       #s5-bar div { background: var(--ink); }
       #s5-bar span { position: absolute; left: 28px; top: 22px; font: 700 34px/1 var(--sans); color: var(--bg); z-index: 1; }
-      #s5-code { position: absolute; left: 160px; top: 580px; font: 500 40px/1.5 var(--mono); }
-      #s5-old { position: relative; display: inline-block; color: var(--muted); }
-      #s5-strike { position: absolute; left: -6px; right: -6px; top: 52%; height: 5px; background: var(--accent); transform-origin: left center; }
+      #s5-frame { position: absolute; left: 160px; top: 520px; width: 804px; height: 382px; }
+      #s5-term { position: absolute; left: 162px; top: 574px; width: 800px; height: 326px; z-index: 5; }
       #s5-wave { position: absolute; left: 1000px; top: 550px; width: 760px; height: 247px; }
-      #s5-up { position: absolute; left: 160px; top: 840px; font: 500 30px/1.3 var(--sans); color: var(--muted); }
+      #s5-up { position: absolute; left: 1000px; top: 830px; max-width: 760px; font: 500 26px/1.3 var(--sans); color: var(--muted); }
 
       /* s6: the replay */
-      #s6-term { position: absolute; left: 160px; top: 150px; width: 980px; height: 730px; border: 2px solid var(--line); border-radius: 16px; overflow: hidden; }
+      .tframe { border: 2px solid var(--line); border-radius: 16px; overflow: hidden; background: var(--term); }
+      .tframe .tbar { background: var(--bg); }
+      #s4r-frame { position: absolute; left: 960px; top: 300px; width: 804px; height: 424px; }
+      #s4r-term { position: absolute; left: 962px; top: 354px; width: 800px; height: 368px; z-index: 5; }
+      #s6-frame { position: absolute; left: 160px; top: 150px; width: 980px; height: 505px; }
+      #s6-term { position: absolute; left: 162px; top: 204px; width: 976px; height: 449px; z-index: 5; }
       .tbar { height: 52px; border-bottom: 2px solid var(--line); display: flex; align-items: center; gap: 12px; padding: 0 22px; }
       .tbar i { width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--line); display: block; }
       .tbar span { margin-left: 18px; font: 500 22px/1 var(--mono); color: var(--muted); }
-      #s6-lines { padding: 30px 32px; font: 500 27px/1.55 var(--mono); }
-      #s6-lines div { white-space: pre-wrap; }
-      #s6-lines .p { color: var(--muted); }
-      #s6-lines .ok { color: var(--ink); font-weight: 700; }
-      #s6-lines .ok em { font-style: normal; color: var(--accent); }
-      #s6-tag { position: absolute; left: 160px; top: 896px; font: 500 24px/1 var(--mono); color: var(--muted); }
+      #s6-tag { position: absolute; left: 160px; top: 680px; font: 500 24px/1 var(--mono); color: var(--muted); }
       #s6-file { position: absolute; left: 1180px; top: 150px; width: 580px; height: 730px; border: 2px solid var(--line); border-radius: 16px; overflow: hidden; }
       #s6-rows { padding: 18px 24px; font: 500 19px/1.32 var(--mono); }
       #s6-rows div { display: grid; grid-template-columns: 1fr 76px 76px 40px; gap: 10px; color: var(--muted); }
@@ -133,10 +132,9 @@
       #s7-total em { font-style: normal; color: var(--accent); }
 
       /* s8: the board */
-      #s8-kit { position: absolute; left: 160px; top: 320px; width: 700px; border: 2px solid var(--line); border-radius: 16px; padding: 30px 34px; }
-      #s8-kit h3 { font: 700 36px/1.2 var(--sans); margin-bottom: 20px; }
-      #s8-kit div { font: 500 28px/1.6 var(--mono); color: var(--muted); }
-      #s8-grid { position: absolute; left: 960px; top: 320px; }
+      #s8-frame { position: absolute; left: 160px; top: 300px; width: 904px; height: 420px; }
+      #s8-term { position: absolute; left: 162px; top: 354px; width: 900px; height: 364px; z-index: 5; }
+      #s8-grid { position: absolute; left: 1120px; top: 300px; }
       #s8-grid h3 { font: 700 36px/1.2 var(--sans); margin-bottom: 24px; }
       #s8-cells { display: grid; grid-template-columns: repeat(4, 96px); gap: 12px; }
       #s8-cells div { height: 72px; border: 2px solid var(--line); border-radius: 8px; display: flex; align-items: center; justify-content: center; font: 500 20px/1 var(--mono); color: var(--muted); }
@@ -202,31 +200,33 @@
 
       <div id="s4r" class="clip scene" data-start="{{t_s4r}}" data-duration="{{d_s4r}}" data-track-index="1" data-track-kind="graphics">
           <div class="head">What the official check misses</div>
-          <div class="big" id="s4-big" style="top: 300px; color: var(--accent)">{{n_missed}}</div>
-          <div class="bar" style="top: 560px"><div id="s4-fill"></div></div>
-          <div class="bar-l" style="top: 676px">of <b>{{n_hits}}</b> instruction words that touch a phantom register pass the official check</div>
+          <div class="big" id="s4-big" style="top: 300px; font-size: 150px; color: var(--accent)">{{n_missed}}</div>
+          <div class="bar" style="top: 500px; width: 760px"><div id="s4-fill"></div></div>
+          <div class="bar-l" style="top: 616px; max-width: 760px">of <b>{{n_hits}}</b> instruction words that touch a phantom register pass the official check</div>
+          <div id="s4r-frame" class="tframe"><div class="tbar"><i></i><i></i><i></i><span>docs/ERRATA-MAP.md · real file, scrolled</span></div></div>
       </div>
+      <!-- Real recordings (config/video_clip.toml, ADR 0035): each clip is timed with its scene and sits beside it, not inside it. -->
+      <video id="s4r-term" class="clip" src="assets/errata-map.mp4" data-start="{{t_s4r}}" data-duration="{{d_s4r}}" data-track-index="3" muted playsinline></video>
 
       <div id="s5" class="clip scene" data-start="{{t_s5}}" data-duration="{{d_s5}}" data-track-index="1" data-track-kind="graphics">
         <div class="head">With {{n_patches}} patches, it misses {{n_patched_missed}}</div>
         <div class="bar" id="s5-bar" style="top: 330px"><div id="s5-fill"></div><span id="s5-in">all {{n_hits}} reported</span></div>
         <div class="bar-l" style="top: 444px">the patched check reports all <b>{{n_hits}}</b> words; {{n_upstream_tests}} bio-sim tests pass with the patches</div>
-        <div id="s5-code"><div><span id="s5-old">{{word_asm}}<i id="s5-strike"></i></span></div><div id="s5-new">{{patched_asm}} <span style="color: var(--muted)">+ x5 arithmetic</span></div></div>
+        <div id="s5-frame" class="tframe"><div class="tbar"><i></i><i></i><i></i><span>official and patched post-link checks · real run</span></div></div>
         <svg id="s5-wave" viewBox="0 0 800 260"></svg>
         <div id="s5-up">Sent upstream: {{upstream}}</div>
       </div>
 
+      <video id="s5-term" class="clip" src="assets/postlink.mp4" data-start="{{t_s5}}" data-duration="{{d_s5}}" data-track-index="3" muted playsinline></video>
+
       <div id="s6" class="clip scene" data-start="{{t_s6}}" data-duration="{{d_s6}}" data-track-index="1" data-track-kind="graphics">
-        <div id="s6-term"><div class="tbar"><i></i><i></i><i></i><span>terminal</span></div><div id="s6-lines">
-          <div id="s6-l1"><span class="p">$ </span>git clone https://{{repo_url}} &amp;&amp; cd bio-phantoms</div>
-          <div id="s6-l2"><span class="p">$ </span>make repro</div>
-          <div id="s6-l3" class="p">python3 tools/repro.py</div>
-          <div id="s6-l4" class="ok">repro (full): {{repro_cases}} cases, <em>{{repro_cases}} match</em>, container wall time {{repro_wall}} s</div>
-        </div></div>
+        <div id="s6-frame" class="tframe"><div class="tbar"><i></i><i></i><i></i><span>$ make repro · real run</span></div></div>
         <div id="s6-tag">output of a real run, waits shortened</div>
         <div id="s6-file"><div class="tbar"><span style="margin-left:0">repro/RESULTS.md</span></div><div id="s6-rows"></div></div>
         <div id="s6-ci">The same replay runs in public CI on every push</div>
       </div>
+
+      <video id="s6-term" class="clip" src="assets/repro.mp4" data-start="{{t_s6}}" data-duration="{{d_s6}}" data-track-index="3" muted playsinline></video>
 
       <div id="s7" class="clip scene" data-start="{{t_s7}}" data-duration="{{d_s7}}" data-track-index="1" data-track-kind="graphics">
         <div class="head">Second block: the event register</div>
@@ -237,11 +237,12 @@
 
       <div id="s8" class="clip scene" data-start="{{t_s8}}" data-duration="{{d_s8}}" data-track-index="1" data-track-kind="graphics">
         <div class="head">Ready for the board</div>
-        <div id="s8-kit"><h3>Replay kit, stock Dabao</h3>
-          <div>README_BOARD.txt</div><div>replay.py</div><div>expected.json</div><div>run.sh, run.bat</div></div>
+        <div id="s8-frame" class="tframe"><div class="tbar"><i></i><i></i><i></i><span>replay kit · fake console, not a board</span></div></div>
         <div id="s8-grid"><h3>Xous app, test board</h3><div id="s8-cells"></div><div id="s8-axis">{{kit_cores}} cores across, {{kit_fifos}} FIFOs down</div></div>
         <div id="s8-status"><span class="pill hot">Not yet run on silicon</span></div>
       </div>
+
+      <video id="s8-term" class="clip" src="assets/fake-board.mp4" data-start="{{t_s8}}" data-duration="{{d_s8}}" data-track-index="3" muted playsinline></video>
 
       <div id="s9" class="clip scene" data-start="{{t_s9}}" data-duration="{{d_s9}}" data-track-index="1" data-track-kind="graphics">
         <svg id="s9-ghost" viewBox="0 0 64 64" class="ghost" shape-rendering="crispEdges"></svg>
@@ -380,12 +381,10 @@
       tl.fromTo("#s4-big", { opacity: 0 }, { opacity: 1, duration: 0.3 }, T("{{c_misses}}"));
       count("#s4-big", N("{{n_missed}}"), T("{{c_misses}}"), 1.6);
 
-      // s5: the same bar now reported in full; the rewrite; the patched pin rises.
+      // s5: the same bar now reported in full; the recorded checks and rewrite; the patched pin rises.
       document.getElementById("s5-fill").style.width = "100%";
       tl.fromTo("#s5-fill", { scaleX: 0 }, { scaleX: 1, duration: 1.2, ease: "power2.out" }, T("{{c_zero}}") - 0.4);
       tl.fromTo("#s5-in", { opacity: 0 }, { opacity: 1, duration: 0.3 }, T("{{c_zero}}") + 0.6);
-      tl.fromTo("#s5-strike", { scaleX: 0 }, { scaleX: 1, duration: 0.4, ease: "power3.out" }, T("{{c_rewriter}}"));
-      tl.fromTo("#s5-new", { opacity: 0, x: -12 }, { opacity: 1, x: 0, duration: 0.5, ease }, T("{{c_rewriter}}") + 0.5);
       const w5 = wave(document.getElementById("s5-wave"), [
         { y: 100, label: "control", pin: "gpio_out[20]", rise: N("{{cycle_control}}"), note: "cycle {{cycle_control}}" },
         { y: 230, label: "patched", pin: "gpio_out[16]", rise: N("{{cycle_patched}}"), hot: true, note: "cycle {{cycle_patched}}" },
@@ -397,20 +396,15 @@
       tl.to(w5[1].t, { opacity: 1, duration: 0.3 }, T("{{c_onetenth}}"));
       tl.fromTo("#s5-up", { opacity: 0 }, { opacity: 1, duration: 0.5 }, T("{{c_onetenth}}") + 1.4);
 
-      // s6: commands typed as the voice says them; the result file fills row by row; the summary line last.
+      // s6: the recorded make repro run; the result file fills row by row.
       const rows = document.getElementById("s6-rows");
       "{{repro_rows}}".split(";").forEach((r) => {
         const [c, w, e, o, m] = r.split(" ");
         const d = document.createElement("div");
         d.innerHTML = `<span>${c}</span><span>${e}</span><span>${o}</span><span>${m}</span>`; rows.appendChild(d);
       });
-      tl.fromTo("#s6-term", { opacity: 0 }, { opacity: 1, duration: 0.3 }, T("{{t_s6}}"));
-      tl.fromTo("#s6-l1", { clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0% 0 0)", duration: 1.0, ease: "none" }, T("{{c_clone}}"));
-      tl.fromTo("#s6-l2", { clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0% 0 0)", duration: 0.4, ease: "none" }, T("{{c_make}}"));
-      tl.fromTo("#s6-l3", { opacity: 0 }, { opacity: 1, duration: 0.1 }, T("{{c_make}}") + 0.6);
       tl.fromTo("#s6-file", { opacity: 0 }, { opacity: 1, duration: 0.3 }, T("{{c_make}}") + 0.8);
       tl.fromTo("#s6-rows div", { opacity: 0 }, { opacity: 1, duration: 0.1, stagger: 0.12 }, T("{{c_replays}}") - 1.2);
-      tl.fromTo("#s6-l4", { opacity: 0 }, { opacity: 1, duration: 0.2 }, T("{{c_replays}}") + 2.0);
       tl.fromTo("#s6-tag", { opacity: 0 }, { opacity: 1, duration: 0.3 }, T("{{c_make}}") + 0.6);
       tl.fromTo("#s6-ci", { opacity: 0 }, { opacity: 1, duration: 0.4 }, T("{{c_ci}}"));
 
@@ -446,12 +440,11 @@
       tl.fromTo("#s7-rows i", { scaleX: 0 }, { scaleX: 1, duration: 0.8, stagger: 0.15, ease }, T("{{c_lost}}"));
       tl.fromTo("#s7-total", { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.5, ease }, T("{{c_lost}}") + 1.4);
 
-      // s8: the kit, the cores-by-FIFOs grid of the Xous app, and the plain status.
+      // s8: the recorded kit run on the fake console, the cores-by-FIFOs grid of the Xous app, and the plain status.
       const cells = document.getElementById("s8-cells");
       for (let f = 0; f < N("{{kit_fifos}}"); f++) for (let c = 0; c < N("{{kit_cores}}"); c++) {
         const d = document.createElement("div"); d.textContent = "c" + c + " f" + f; cells.appendChild(d);
       }
-      tl.fromTo("#s8-kit", { opacity: 0, x: -16 }, { opacity: 1, x: 0, duration: 0.5, ease }, T("{{c_kit}}") - 0.3);
       tl.fromTo("#s8-grid", { opacity: 0 }, { opacity: 1, duration: 0.4 }, T("{{c_xous}}") - 0.3);
       tl.to("#s8-cells div", { borderColor: "#fafafa", color: "#fafafa", duration: 0.2, stagger: 0.12 }, T("{{c_xous}}") + 0.4);
       tl.fromTo("#s8-status", { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.5, ease }, T("{{c_neither}}"));

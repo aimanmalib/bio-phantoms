@@ -22,9 +22,9 @@
 #                     and config/logo.toml; make social-check (in make check) fails when stale
 #   make figures      redraw docs/media/bitfield.svg and waveform.svg from demo/stuck/RESULTS.md
 #                     and spec/bio_spec.py; make figures-check (in make check) fails when stale
-#   make video-clip-record  record make demo under asciinema for the opening of the narrated video
-#                     (video/assets/make-demo.cast; run make demo once first; ADR 0034)
-#   make video-clip   render that cast to video/assets/make-demo.mp4 (agg, ffmpeg)
+#   make video-clip-record  record the terminal scenes of the narrated video under asciinema
+#                     (video/assets/*.cast; run make demo once first; ADR 0034, ADR 0035)
+#   make video-clip   render those casts to video/assets/*.mp4 (agg, ffmpeg)
 #   make video-film   rewrite video/filem.json (times, cues, on-screen data) from config/video_film.toml,
 #                     the voice timings in video/work/ and repository files; make test checks the data
 #   make spec-sv      cross-check the SystemVerilog mirror formal/bio_spec.sv against

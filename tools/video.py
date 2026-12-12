@@ -6,8 +6,10 @@
   python3 tools/video.py render              casts -> agg -> ffmpeg (captions burned in,
                                              cards for text scenes) -> the video file
   python3 tools/video.py gif                 the README GIF from one cast
-  python3 tools/video.py clip                one cast as a silent clip for the narrated video
-                                             (with --config config/video_clip.toml)
+  python3 tools/video.py clip [scene ...]    each [[clip]] cast as a silent clip for the narrated
+                                             video (with --config config/video_clip.toml)
+  python3 tools/video.py scroll FILE         print a Markdown file line by line (table rows cut
+                                             to --fields), for a scrolling shot in a recording
   python3 tools/video.py measure             duration, size and resolution (ffprobe)
   python3 tools/video.py lines FILE A-B N    print lines A-B of FILE with numbers, line N
                                              highlighted (used inside the recordings)
@@ -28,6 +30,7 @@ import re
 import shlex
 import subprocess
 import sys
+import time
 import tomllib
 from pathlib import Path
 
@@ -84,7 +87,7 @@ def scene_script(cfg: dict, scene: dict) -> str:
     lines = ["set -e", "set -o pipefail"]
     for cmd in scene["commands"]:
         lines.append(f"printf {shlex.quote(cfg['prompt'])} {shlex.quote(cmd)}")
-        lines.append(f"sleep {cfg['command_pause_s']}")
+        lines.append(f"sleep {scene.get('command_pause_s', cfg['command_pause_s'])}")
         lines.append(f"bash -o pipefail -c {shlex.quote(cmd)}")
     lines.append(f"sleep {cfg['hold_s']}")
     return "\n".join(lines) + "\n"
@@ -124,7 +127,7 @@ def record(cfg: dict, ids: list[str]) -> int:
         script.write_text(scene_script(cfg, scene))
         out = casts / f"{scene['id']}.cast"
         cmd = [tool("asciinema"), "rec", "--overwrite", "--quiet",
-               "--cols", str(cfg["cols"]), "--rows", str(cfg["rows"]),
+               "--cols", str(scene.get("cols", cfg["cols"])), "--rows", str(scene.get("rows", cfg["rows"])),
                "-c", f"bash {shlex.quote(str(script.relative_to(ROOT)))}", str(out)]
         print(f"video: recording {scene['id']}", flush=True)
         subprocess.run(cmd, cwd=ROOT, env=env, check=True, stdin=subprocess.DEVNULL)
@@ -225,45 +228,58 @@ def gif(cfg: dict) -> int:
     return 0
 
 
-def clip_plan(cfg: dict, cast_text: str) -> dict:
-    """Speed and last-frame length that make the cast exactly clip.seconds long."""
-    c = cfg["clip"]
-    run_s = cast_seconds(cast_text, cfg["idle_time_limit"], 0.0)
+def clips(cfg: dict) -> list[dict]:
+    """The [[clip]] entries of a clip config: one silent terminal clip each for the narrated video."""
+    return cfg.get("clip", [])
+
+
+def clip_plan(cfg: dict, c: dict, cast_text: str) -> dict:
+    """Speed and last-frame length that make the cast exactly c["seconds"] long."""
+    run_s = cast_seconds(cast_text, c.get("idle_time_limit", cfg["idle_time_limit"]), 0.0)
     speed = max(1.0, run_s / c["max_run_s"])
     last = c["seconds"] - run_s / speed
     if last < 1.0:
-        raise ValueError(f"clip: run of {run_s:.1f} s leaves {last:.1f} s for the last screen")
+        raise ValueError(f"clip {c.get('scene')}: run of {run_s:.1f} s leaves {last:.1f} s for the last screen")
     return {"run_s": round(run_s, 2), "speed": round(speed, 3), "last_frame_s": round(last, 2)}
 
 
-def clip(cfg: dict) -> int:
-    """Render clip.scene to cfg["video"]: no captions, no audio, the terminal at its own size."""
-    c = cfg["clip"]
+def clip(cfg: dict, ids: list[str] | None = None) -> int:
+    """Render each [[clip]] scene to its video: no captions, no audio, the terminal at its own size."""
+    rc = 0
+    for c in clips(cfg):
+        if ids and c["scene"] not in ids:
+            continue
+        rc |= clip_one(cfg, c)
+    return rc
+
+
+def clip_one(cfg: dict, c: dict) -> int:
     cast = ROOT / cfg["cast_dir"] / f"{c['scene']}.cast"
     text = cast.read_text(errors="replace")
     bad = cast_problems(text, forbidden_patterns(ROOT))
     if bad:
         print(f"video: {cast.relative_to(ROOT)} matches {bad}; not usable", file=sys.stderr)
         return 1
-    plan = clip_plan(cfg, text)
+    plan = clip_plan(cfg, c, text)
     work = ROOT / cfg["work_dir"]
     work.mkdir(parents=True, exist_ok=True)
     gif_out = work / f"{c['scene']}.gif"
-    opts = {"font_size": cfg["font_size"], "idle_time_limit": cfg["idle_time_limit"],
+    opts = {"font_size": c.get("font_size", cfg["font_size"]),
+            "idle_time_limit": c.get("idle_time_limit", cfg["idle_time_limit"]),
             "last_frame_s": plan["last_frame_s"], "fps_cap": cfg["fps"]}
     cmd = agg_cmd(cfg, cast, gif_out, opts)
     cmd[1:1] = ["--speed", str(plan["speed"])]
     subprocess.run(cmd, check=True, capture_output=True)
-    out = ROOT / cfg["video"]
+    out = ROOT / c["video"]
     out.parent.mkdir(parents=True, exist_ok=True)
     vf = f"fps={cfg['fps']},scale=trunc(iw/2)*2:trunc(ih/2)*2:flags=lanczos,format=yuv420p"
     subprocess.run([tool("ffmpeg"), "-y", "-loglevel", "error", "-i", str(gif_out), "-vf", vf]
                    + encode_args(cfg) + [str(out)], check=True)
     v = probe(out)
-    print(f"video: {cfg['video']} {v['duration']:.2f} s, {v['width']}x{v['height']}, {v['size']} bytes;"
+    print(f"video: {c['video']} {v['duration']:.2f} s, {v['width']}x{v['height']}, {v['size']} bytes;"
           f" run {plan['run_s']} s with waits cut, speed {plan['speed']}, last screen {plan['last_frame_s']} s")
     if v["duration"] < c["seconds"] - 0.2 or v["audio_streams"]:
-        print(f"video: clip should be {c['seconds']} s without audio", file=sys.stderr)
+        print(f"video: clip {c['scene']} should be {c['seconds']} s without audio", file=sys.stderr)
         return 1
     return 0
 
@@ -305,6 +321,18 @@ def measure(cfg: dict) -> int:
     return rc
 
 
+def scroll_lines(path: Path, fields: list[int], width: int) -> list[str]:
+    """Lines of a Markdown file for a scrolling shot: table rows cut to the given 1-based
+    columns, other lines as they are; every line cut to width characters."""
+    out = []
+    for line in path.read_text(errors="replace").splitlines():
+        if line.startswith("|"):
+            cells = [x.strip() for x in line.strip().strip("|").split("|")]
+            line = " | ".join(cells[i - 1] for i in fields if i <= len(cells))
+        out.append(line[:width])
+    return out
+
+
 def show_lines(path: Path, span: str, mark: int) -> list[str]:
     a, b = (int(x) for x in span.split("-"))
     text = path.read_text(errors="replace").splitlines()
@@ -324,19 +352,31 @@ def main(argv: list[str] | None = None) -> int:
     sub.add_parser("render")
     sub.add_parser("gif")
     sub.add_parser("measure")
-    sub.add_parser("clip")
+    sub.add_parser("clip").add_argument("scenes", nargs="*")
+    sc = sub.add_parser("scroll")
+    sc.add_argument("file")
+    sc.add_argument("--fields", default="1", help="table columns to keep, 1-based, comma-separated")
+    sc.add_argument("--width", type=int, default=80)
+    sc.add_argument("--to", type=int, help="last line to print (default: the end of the file)")
+    sc.add_argument("--delay", type=float, default=0.1, help="seconds between lines")
     ln = sub.add_parser("lines")
     ln.add_argument("file")
     ln.add_argument("span")
     ln.add_argument("mark", type=int)
     args = ap.parse_args(argv)
+    if args.cmd == "scroll":
+        lines = scroll_lines(Path(args.file), [int(x) for x in args.fields.split(",")], args.width)
+        for line in lines[:args.to]:
+            print(line, flush=True)
+            time.sleep(args.delay)
+        return 0
     if args.cmd == "lines":
         print("\n".join(show_lines(Path(args.file), args.span, args.mark)))
         return 0
     cfg = load(ROOT / args.config)
     return {"record": lambda: record(cfg, args.scenes), "render": lambda: render(cfg),
             "gif": lambda: gif(cfg), "measure": lambda: measure(cfg),
-            "clip": lambda: clip(cfg)}[args.cmd]()
+            "clip": lambda: clip(cfg, args.scenes)}[args.cmd]()
 
 
 if __name__ == "__main__":
