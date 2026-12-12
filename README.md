@@ -111,8 +111,8 @@ is a finding; please open an issue with the files from `silicon/results/`.
 
 `make check` runs the unit tests, the number check and a fast check of each result: the executable specification, a
 sample of the sweep, the quick replay, the patched tools against the sweep, the board kit against a fake console, the
-contexts and the header mark. `make test lint` gives 664 tests passing and 0 lint problems; M8 in `docs/MEASURED.md`
-also times all three commands from a fresh copy. `docs/METHOD.md` lists the targets that rebuild each result from scratch.
+contexts and the header mark. `make test lint` gives 664 tests passing (12 skip before `make fetch`) and 0 lint
+problems; M8 in `docs/MEASURED.md` times all three from a fresh copy, `docs/METHOD.md` lists the rebuild targets.
 
 ## Method
 
