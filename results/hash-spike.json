@@ -1,0 +1,195 @@
+{
+ "about": "Keccak core of the Baochip-1x hash engine, published RTL in Verilator, against spec/hash_spec.py (ADR 0039).",
+ "rtl": {
+  "repo": "https://github.com/baochip/baochip-1x",
+  "commit": "750f0e844bfd0a1bb238aa40c99ee1949e3f7ed5",
+  "file": "rtl/modules/crypto_hash/rtl/hashcore_sha3.sv"
+ },
+ "simulator": "Verilator 5.020 2024-01-01 rev (Debian 5.020-1)",
+ "states": [
+  {
+   "state": "zero",
+   "result": "done",
+   "cycles": 5761,
+   "lane0": "0xf1258f7940e1dde7",
+   "lanes_differ": [],
+   "ok": true
+  },
+  {
+   "state": "zero-twice",
+   "result": "done",
+   "cycles": 5761,
+   "lane0": "0x2d5c954df96ecb3c",
+   "lanes_differ": [],
+   "ok": true
+  },
+  {
+   "state": "random-0",
+   "result": "done",
+   "cycles": 5761,
+   "lane0": "0x1ca8ad71c7eb9040",
+   "lanes_differ": [],
+   "ok": true
+  },
+  {
+   "state": "random-1",
+   "result": "done",
+   "cycles": 5761,
+   "lane0": "0x901ed44513f07c9a",
+   "lanes_differ": [],
+   "ok": true
+  },
+  {
+   "state": "random-2",
+   "result": "done",
+   "cycles": 5761,
+   "lane0": "0x8c4be453d661578a",
+   "lanes_differ": [],
+   "ok": true
+  },
+  {
+   "state": "random-3",
+   "result": "done",
+   "cycles": 5761,
+   "lane0": "0x380b0d5e748d673d",
+   "lanes_differ": [],
+   "ok": true
+  },
+  {
+   "state": "random-4",
+   "result": "done",
+   "cycles": 5761,
+   "lane0": "0x009fe1e3bb07590f",
+   "lanes_differ": [],
+   "ok": true
+  },
+  {
+   "state": "random-5",
+   "result": "done",
+   "cycles": 5761,
+   "lane0": "0x805ce23453bf8254",
+   "lanes_differ": [],
+   "ok": true
+  },
+  {
+   "state": "random-6",
+   "result": "done",
+   "cycles": 5761,
+   "lane0": "0xb113acd4b995bacd",
+   "lanes_differ": [],
+   "ok": true
+  },
+  {
+   "state": "random-7",
+   "result": "done",
+   "cycles": 5761,
+   "lane0": "0xc09602a7b3f7c2a3",
+   "lanes_differ": [],
+   "ok": true
+  },
+  {
+   "state": "random-8",
+   "result": "done",
+   "cycles": 5761,
+   "lane0": "0xcf1f9e8a59811c12",
+   "lanes_differ": [],
+   "ok": true
+  },
+  {
+   "state": "random-9",
+   "result": "done",
+   "cycles": 5761,
+   "lane0": "0x6018211212a26263",
+   "lanes_differ": [],
+   "ok": true
+  },
+  {
+   "state": "random-10",
+   "result": "done",
+   "cycles": 5761,
+   "lane0": "0x5f318ab9621dac3f",
+   "lanes_differ": [],
+   "ok": true
+  },
+  {
+   "state": "random-11",
+   "result": "done",
+   "cycles": 5761,
+   "lane0": "0xc38d3fb39562f0d3",
+   "lanes_differ": [],
+   "ok": true
+  },
+  {
+   "state": "random-12",
+   "result": "done",
+   "cycles": 5761,
+   "lane0": "0x6d6e62b8cbc0c3e0",
+   "lanes_differ": [],
+   "ok": true
+  },
+  {
+   "state": "random-13",
+   "result": "done",
+   "cycles": 5761,
+   "lane0": "0x541d231afde2b13f",
+   "lanes_differ": [],
+   "ok": true
+  },
+  {
+   "state": "random-14",
+   "result": "done",
+   "cycles": 5761,
+   "lane0": "0x14994f1e4a83b732",
+   "lanes_differ": [],
+   "ok": true
+  },
+  {
+   "state": "random-15",
+   "result": "done",
+   "cycles": 5761,
+   "lane0": "0x686101361efd2416",
+   "lanes_differ": [],
+   "ok": true
+  }
+ ],
+ "zero_state": {
+  "lane0_rtl": "0xf1258f7940e1dde7",
+  "lane0_their_board": "0xf1258f7940e1dde7",
+  "same": true,
+  "their_source": "https://github.com/Fishbiscuit/light-client-signer/blob/15f6321f041916c74762c179daf87a29ebc7f778/findings.md",
+  "words_high_first": [
+   "f1258f79",
+   "40e1dde7"
+  ]
+ },
+ "rtl_reading": {
+  "tables_equal_core_testbench": true,
+  "sha3_mode": {
+   "file": "rtl/modules/crypto_top/rtl/combohasha.sv",
+   "line": 311,
+   "steps": [
+    "MFSM_LD_MSG",
+    "MFSM_HF",
+    "MFSM_WB_HOUT",
+    "MFSM_WB_SOB",
+    "MFSM_DONE",
+    "MFSM_IDLE"
+   ],
+   "pad_step": false
+  },
+  "sha3_sizes": {
+   "file": "rtl/modules/crypto_top/rtl/combohasha.sv",
+   "line": 533
+  },
+  "word_address": {
+   "file": "rtl/modules/crypto_top/rtl/hashcore.sv",
+   "line": 180
+  },
+  "word_order": {
+   "file": "rtl/modules/crypto_top/rtl/hashcore.sv",
+   "line": 183
+  }
+ },
+ "raw_mode_their_source": "https://github.com/debjit-bw/dabao-hardware-experiments/blob/87e57a75903aafb9e2ee4d6e803b2b0a9254d791/docs/hash-engine.md",
+ "wrong": []
+}

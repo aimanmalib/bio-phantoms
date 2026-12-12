@@ -217,7 +217,8 @@ to depth 25 from reset, for every instruction stream and every FIFO, event and G
 | 2026-12-12 | `time make test lint` on the shared host, after `make fetch`, with `tests/test_video_link.py` (4 tests: one video URL in the README header, README.ms.md and the submission text) added to `1c4ce52` | 595 tests then passed (0 skipped), lint 358 files, 0 problems; 104.0 s for the tests on a busy shared host |
 | 2026-12-12 | `time make test lint` on the shared host, after `make fetch`, with `tests/test_pke_map.py` (13 tests of the public-key engine table and its modular jobs, ADR 0037) added to `1cae61e` | 608 tests then passed (0 skipped), lint 373 files, 0 problems; 116.7 s for the tests on a busy shared host |
 | 2026-12-12 | `time python3 -m unittest discover -s tests -q` and `make lint` on the shared host, with the required AI answer in the submission text (ADR 0038: one test of that answer replaced by two) added to `dc18bc7` | 609 tests then passed (0 skipped), lint 374 files, 0 problems; 103.8 s for the tests on a busy shared host. Superseded by the next row |
-| 2026-12-12 | `time python3 -m unittest discover -s tests -q` and `make lint` on the shared host, with the Xous track ticked in the submission text (one test of the four tracks) added to `43c3e51` | 610 tests pass (0 skipped), lint 374 files, 0 problems; 195.4 s for the tests on a busy shared host. This is the one suite count every page uses |
+| 2026-12-12 | `time python3 -m unittest discover -s tests -q` and `make lint` on the shared host, with the Xous track ticked in the submission text (one test of the four tracks) added to `43c3e51` | 610 tests then passed (0 skipped), lint 374 files, 0 problems; 195.4 s for the tests on a busy shared host |
+| 2026-12-12 | `time python3 -m unittest discover -s tests -q` on the shared host, with `tests/test_hash_spec.py` (12 tests of the Keccak specification, its RTL tables and the recorded RTL run, ADR 0039) added to `0c5d8f9` | 622 tests pass (0 skipped); 195.2 s for the tests on a busy shared host. This is the one suite count every page uses |
 
 ## Browser checker (`make web-check`, `tests/test_web_parity.py`, ADR 0030)
 
@@ -310,6 +311,14 @@ comes from the RTL table in `silicon/xous/src/fake.rs`.
 | 2026-12-12 | Montgomery product `RSAMM` (0x12) in the same harness, Verilator 5.020 from the build machine's packages | returns 0 for 1 × 1 and 12 × 18 with option masks 0, 1 and 2, and for 128-bit and 255-bit inputs with mask 1, in 225 bus cycles; not traced to the harness or the RTL, so not in the table |
 | 2026-12-12 | `make pke-map`, counted from `results/pke-spike.json` by `tools/pke_map.py` | `docs/PKE-STALL.md`: 3 board rows (`INVINIT` same; `RSAINIT` and GCD(12, 18) different), 13 numbered operations (4 GCDs, 3 modular adds, 3 modular subtracts, 3 J0), each equal to Python's answer; GCD bus cycles 151 to 34,796 and `RSAINIT` 683 to 3,891 across the 3 running settings |
 | 2026-12-12 | `make pke-check` on the shared host | 0 wrong answers, table current; no Docker |
+
+## Fifth block: Keccak core of the hash engine (`make hash-spike`, ADR 0039)
+
+| Date (UTC) | Command | Result |
+|---|---|---|
+| 2026-12-12 | `make hash-spike` on `0c5d8f9` with this change (pinned bio-sim image, Verilator 5.020, build machine) | 18 of 18 states give the same 25 lanes in the RTL as in `spec/hash_spec.py` (the all-zero state, its permutation and 16 random states from seed 20261212), each in 5,761 core cycles; lane 0 of the permuted all-zero state is `f1258f7940e1dde7`, the value in their board measurement (finding 116). The 29 parameter words derived from FIPS 202 equal the core testbench's. SHA3 mode steps in `combohasha.sv` line 311: no padding step; lane halves in `hashcore.sv` lines 180 and 183: high word first. 351 s on the build machine including the image download. 4 RTL files fetched and checked against `config/hash-rtl.sha256` |
+| 2026-12-12 | Control: the same build with round constant 0 changed from 1 to 3 in the command file (Verilator 5.020 from the build machine's packages) | 18 of 18 states differ from the specification |
+| 2026-12-12 | `tests/test_hash_spec.py` on the shared host | `sha3_256` of `spec/hash_spec.py` equals `hashlib.sha3_256` for 10 message lengths from 0 to 500 bytes (around the 136-byte rate); with one rotation offset changed it does not |
 
 ## split_var check (`make split-check`, `tools/split_check.py`, ADR 0023)
 

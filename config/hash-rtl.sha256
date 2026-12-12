@@ -1,0 +1,4 @@
+1f19fd8d2ac098d7ced4166f166693d06d974ad01dbac0fa0869be1633ecab02  rtl/modules/common/rtl/template.sv
+9153f2ef01fa87ba9291d185823774cfb808feefd2ce6aa0b4f5b02fde856ccc  rtl/modules/crypto_hash/rtl/hashcore_sha3.sv
+36629e99abb8f212829741e4f04a47bb17d64290fd658fdd3f6675e0996b81aa  rtl/modules/crypto_top/rtl/hashcore.sv
+9b18134db2f57704ded6bb4a089599ebf9598c0130a6f39a33022e8386e39080  rtl/modules/crypto_top/rtl/combohasha.sv

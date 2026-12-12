@@ -1,0 +1,43 @@
+# The Keccak core of the hash engine of the Baochip-1x crypto block in simulation (ADR 0039).
+# tools/hash_spike.py fetches the RTL below at build time (sparse, from the pinned
+# commit), checks every file against its hash, builds sweep/hash_main.cpp around
+# crypto_hash/rtl/hashcore_sha3.sv with Verilator and compares each permuted
+# state with spec/hash_spec.py. The RTL is never copied into this repository.
+
+[upstream]
+repo = "https://github.com/baochip/baochip-1x"
+# Same commit as [baochip_1x] in config/upstream.toml.
+commit = "750f0e844bfd0a1bb238aa40c99ee1949e3f7ed5"
+work_dir = "build/upstream/hash"
+# SHA-256 of each RTL file, in `sha256sum` format. Only hashcore_sha3.sv is compiled
+# (template.sv is its include); combohasha.sv and hashcore.sv are read for the
+# sequence of the SHA3 mode and the word order (tools/hash_spike.py, `anchors`).
+sha256_file = "config/hash-rtl.sha256"
+core = "rtl/modules/crypto_hash/rtl/hashcore_sha3.sv"
+sequencer = "rtl/modules/crypto_top/rtl/combohasha.sv"
+wrapper = "rtl/modules/crypto_top/rtl/hashcore.sv"
+
+[sim]
+# Pinned bio-sim image (same digest as config/upstream.toml); it carries Verilator 5.020.
+image = "ghcr.io/baochip/bio-sim@sha256:05dc63ee0b8fd1371363474871d46b238c415b60f2efb6b07f1444b6ab35af68"
+docker = "docker"
+cpus = "2"
+build_timeout_s = 1200
+flags = ["--no-timing", "-O2", "-Wno-fatal", "-Wno-lint", "-Wno-style"]
+# Clock cycles allowed for one permutation before the harness reports a timeout.
+max_cycles = 20000
+
+[states]
+# Random 1600-bit states run through the RTL and the specification, after the
+# all-zero state and its second application. Fixed seed: the run is repeatable.
+seed = 20261212
+count = 16
+
+[silicon]
+# Another team's board measurement, not ours: lane 0 after one permutation of the
+# all-zero state, read back high 32-bit word first (finding 116).
+source = "https://github.com/Fishbiscuit/light-client-signer/blob/15f6321f041916c74762c179daf87a29ebc7f778/findings.md"
+zero_state_lane0 = "0xf1258f7940e1dde7"
+# A second team's reading of the same RTL, used on their board: the "SHA3" mode is the
+# raw permutation, with no padding (section "Keccak hiding behind SHA3").
+raw_mode_source = "https://github.com/debjit-bw/dabao-hardware-experiments/blob/87e57a75903aafb9e2ee4d6e803b2b0a9254d791/docs/hash-engine.md"

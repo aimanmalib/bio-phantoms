@@ -247,29 +247,32 @@ def judge(cfg: dict, outdir: Path) -> int:
     return 1 if wrong else 0
 
 
-def run(cfg: dict) -> int:
-    work = ROOT / "build/pke/bundle"
-    bundle(cfg, work)
-    sim = cfg["sim"]
+def run_in_image(sim: dict, work: Path) -> None:
+    """Run build.sh of a bundle folder in the pinned bio-sim image."""
     subprocess.run([sim["docker"], "run", "--rm", f"--cpus={sim['cpus']}", "-v", f"{work}:/w", "-w", "/w",
                     "--entrypoint", "sh", sim["image"], "build.sh"], check=True, timeout=sim["build_timeout_s"])
-    return judge(cfg, work / "out")
 
 
-def main(argv: list[str]) -> int:
-    cfg = load_cfg()
+def cli(argv: list[str], cfg: dict, bundle_fn, judge_fn, work: Path, usage: str) -> int:
+    """The fetch / bundle / run / judge commands shared by the RTL spike tools."""
     if argv[:1] == ["fetch"]:
         print(fetch(cfg))
         return 0
     if len(argv) == 2 and argv[0] == "bundle":
-        bundle(cfg, Path(argv[1]).resolve())
+        bundle_fn(cfg, Path(argv[1]).resolve())
         return 0
     if argv[:1] == ["run"]:
-        return run(cfg)
+        bundle_fn(cfg, work)
+        run_in_image(cfg["sim"], work)
+        return judge_fn(cfg, work / "out")
     if len(argv) == 2 and argv[0] == "judge":
-        return judge(cfg, Path(argv[1]))
-    print(__doc__, file=sys.stderr)
+        return judge_fn(cfg, Path(argv[1]))
+    print(usage, file=sys.stderr)
     return 2
+
+
+def main(argv: list[str]) -> int:
+    return cli(argv, load_cfg(), bundle, judge, ROOT / "build/pke/bundle", __doc__)
 
 
 if __name__ == "__main__":

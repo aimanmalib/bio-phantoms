@@ -54,6 +54,9 @@
 #   make pke-map      rewrite docs/PKE-STALL.md (their boards against the RTL) from
 #                     results/pke-spike.json; make pke-check (in make check) fails on a
 #                     wrong answer or a stale file (ADR 0037; no simulation)
+#   make hash-spike   run the Keccak core of the hash engine in the RTL against
+#                     spec/hash_spec.py (config/hash.toml, ADR 0039) in the pinned bio-sim
+#                     image; rewrites results/hash-spike.json and fails on any lane that differs
 #   make sweep-tidy   list the old driver builds and finished raw sweep files that
 #                     `tools/sweep.py tidy --apply` would remove or compress (ADR 0014)
 #   make errata-map   explain the sweep mismatches (tools/explain.py) and regenerate
@@ -125,7 +128,7 @@ PYTHON      ?= python3
 IMAGE_BUILD ?= docker build
 BUILD_DIR   ?= build
 
-.PHONY: check test lint repro repro-quick sweep-check sweep-tidy errata-map errata-map-check upstream-test check-against-sweep check-against-sweep-check upstream-scan upstream-scan-check silicon silicon-check contexts contexts-check spec-sv spec-sv-gen formal-find crosscheck demo issue-draft params fetch video-record video gif upstream-head history-scan logo logo-check social social-check figures figures-check video-film video-clip-record video-clip kit xous-plan xous-plan-check xous-test xous-emu xous-emu-check events-sweep events-check events-map events-map-check split-check live-demo board-demo board-demo-check board-demo-sim web web-check web-serve web-shot fifo-sweep fifo-check fifo-map fifo-map-check pke-spike pke-map pke-check reproducible
+.PHONY: check test lint repro repro-quick sweep-check sweep-tidy errata-map errata-map-check upstream-test check-against-sweep check-against-sweep-check upstream-scan upstream-scan-check silicon silicon-check contexts contexts-check spec-sv spec-sv-gen formal-find crosscheck demo issue-draft params fetch video-record video gif upstream-head history-scan logo logo-check social social-check figures figures-check video-film video-clip-record video-clip kit xous-plan xous-plan-check xous-test xous-emu xous-emu-check events-sweep events-check events-map events-map-check split-check live-demo board-demo board-demo-check board-demo-sim web web-check web-serve web-shot fifo-sweep fifo-check fifo-map fifo-map-check pke-spike pke-map pke-check hash-spike reproducible
 
 check: test lint spec-sv sweep-check repro-quick upstream-test check-against-sweep-check silicon-check contexts-check logo-check social-check figures-check xous-plan-check events-check events-map-check hackathon-scan-check board-demo-check web-check xous-emu-check fifo-check fifo-map-check pke-check
 
@@ -227,6 +230,9 @@ pke-map:
 
 pke-check:
 	$(PYTHON) tools/pke_map.py --check
+
+hash-spike:
+	$(PYTHON) tools/hash_spike.py run
 
 sweep-tidy:
 	$(PYTHON) tools/sweep.py tidy
