@@ -103,7 +103,7 @@ max_words = 400
 
 [[field]]
 label = "Which parts of the Baochip silicon does it use?"
-hint = "Dalam borang ini kotak pilihan: tandakan BIO cores dan MMU / Xous sahaja. Jangan tandakan Crypto, Signing atau IRIS sebelum papan berjalan."
+hint = "Dalam borang ini kotak pilihan: tandakan BIO cores, MMU / Xous dan Crypto / Signing (dua enjin blok kripto dijalankan daripada RTL: docs/PKE-STALL.md, docs/HASH-MAP.md). Jika Crypto dan Signing kotak berasingan, tandakan Crypto sahaja. Jangan tandakan IRIS sebelum papan berjalan."
 copy = false
 
 [[field]]

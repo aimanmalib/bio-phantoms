@@ -26,6 +26,9 @@ pernah diminta. Semakan rasmi selepas paut melaporkan PASS, tetapi pin LED tidak
   modulo, J0) memberi jawapan yang sama dengan Python setiap kali jam enjin berjalan. Papan dua pasukan lain (ukuran
   mereka, bukan kami) berhenti pada keadaan `0x71`; RTL berhenti di situ hanya bila jam enjin dihentikan
   (`docs/PKE-STALL.md`).
+- Teras Keccak enjin hash dalam blok kripto, juga daripada RTL yang diterbitkan: 258 keadaan memberi 25 lajur yang
+  sama dengan spesifikasi FIPS 202. Pemerhatian dua pasukan lain pada papan mereka (lajur 0 `f1258f7940e1dde7`,
+  kata tinggi dahulu, mod «SHA3» tanpa pelapik) sepadan dengan RTL (`docs/HASH-MAP.md`).
 - Tampalan untuk alat semakan rasmi dan penulis semula C ke himpunan, dengan ujian (`upstream/patches/`).
 - Kit ulang tayang untuk papan Dabao stok melalui konsol USB, tanpa tukar perisian tegar (`silicon/`).
   Kit ini belum dijalankan pada papan; ia diuji dengan konsol palsu.

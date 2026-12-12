@@ -31,7 +31,7 @@ max_cycles = 20000
 # Random 1600-bit states run through the RTL and the specification, after the
 # all-zero state and its second application. Fixed seed: the run is repeatable.
 seed = 20261212
-count = 16
+count = 256
 
 [silicon]
 # Another team's board measurement, not ours: lane 0 after one permutation of the
@@ -41,3 +41,41 @@ zero_state_lane0 = "0xf1258f7940e1dde7"
 # A second team's reading of the same RTL, used on their board: the "SHA3" mode is the
 # raw permutation, with no padding (section "Keccak hiding behind SHA3").
 raw_mode_source = "https://github.com/debjit-bw/dabao-hardware-experiments/blob/87e57a75903aafb9e2ee4d6e803b2b0a9254d791/docs/hash-engine.md"
+
+[map]
+# tools/hash_map.py writes this table from results/hash-spike.json; make hash-check checks it.
+out = "docs/HASH-MAP.md"
+# Rows of the states table shown by name; the random ones are counted, not listed.
+listed = ["zero", "zero-twice", "random-0"]
+
+[[team]]
+id = "lcs"
+name = "Light client signer"
+url = "https://github.com/Fishbiscuit/light-client-signer/blob/15f6321f041916c74762c179daf87a29ebc7f778/findings.md"
+[[team]]
+id = "ti"
+name = "Trust Issues"
+url = "https://github.com/debjit-bw/dabao-hardware-experiments/blob/87e57a75903aafb9e2ee4d6e803b2b0a9254d791/docs/hash-engine.md"
+
+# What other teams saw on their boards (their observations, not ours), and which
+# reading of the RTL run each one is set against (tools/hash_map.py, `rtl_cell`).
+[[observation]]
+what = "Lane 0 after one permutation of the all-zero state"
+teams = ["lcs"]
+saw = "`f1258f7940e1dde7` (finding 116)"
+rtl = "zero_lane0"
+[[observation]]
+what = "Order of the two 32-bit halves of a 64-bit lane"
+teams = ["lcs"]
+saw = "high word first, no byte swap (finding 116)"
+rtl = "word_order"
+[[observation]]
+what = "What the \"SHA3\" mode does"
+teams = ["ti"]
+saw = "the raw Keccak-f[1600] permutation with no padding; their driver pads in software (from reading the RTL, used on their board)"
+rtl = "sha3_steps"
+[[observation]]
+what = "State size of the \"SHA3\" mode"
+teams = ["ti"]
+saw = "200 bytes loaded and written back"
+rtl = "sha3_sizes"

@@ -67,15 +67,16 @@ with the patched tools, the same source runs.
 
 <p align="center"><img src="docs/media/demo.gif" width="720" alt="Terminal recording: the official post-link check passes the C demo, and the core never raises its pin"></p>
 
-## More blocks: the event register, the FIFOs and the public-key engine
+## More blocks: the event register, the FIFOs and two crypto engines
 
-Two BIO blocks by the same method, 0 cases unexplained in each (`spec/events_spec.py`, `spec/fifo_spec.py`), and the crypto block's public-key engine run from its published RTL (ADR 0036, ADR 0037):
+Two BIO blocks by the same method, 0 cases unexplained in each (`spec/events_spec.py`, `spec/fifo_spec.py`), and two engines of the crypto block run from their published RTL (ADR 0036, ADR 0037, ADR 0039, ADR 0040):
 
 | Block | Cases | Found in the RTL | Map |
 |---|---|---|---|
 | Event register (host and cores set and clear) | 22,100 in one cycle, 5,000 over two | two writers in one cycle: one set and one clear count (host, core 0, 1, 2, 3), the rest are lost with no error, in 4,440 cases; a bit set and cleared in one cycle keeps its value | `docs/EVENTS-MAP.md` |
 | FIFOs between host and cores | 2,272 | a contested core write is documented to halt; it carries on and its value is lost (1,184 writes). A FIFO documented as 8-deep takes a ninth entry (150 cases) | `docs/FIFO-MAP.md` |
 | Public-key engine of the crypto block (not the BIO) | 13 operations (GCD, modular add and subtract, J0) at 3 engine clock settings | two other teams' boards stop in control state `0x71`; the published RTL gives Python's answer to every job whenever its engine clock runs and stops there only with that clock stopped, so the chip differs from the RTL in a part this does not model | `docs/PKE-STALL.md` |
+| Keccak core of the hash engine (crypto block) | 258 states: all-zero, its permutation, 256 random | all 25 lanes equal the FIPS 202 specification in every state, 5,761 cycles each; two other teams' observations from their boards (lane 0 `f1258f7940e1dde7`, high word first, a "SHA3" mode with no padding, 200-byte state) agree with the RTL | `docs/HASH-MAP.md` |
 
 ## Run it on a Dabao
 
@@ -103,14 +104,14 @@ is a finding; please open an issue with the files from `silicon/results/`.
 - **Open.** Apache-2.0. Upstream sources are fetched at pinned commits and checked by hash; every result has a
   `make` target and a row in `docs/MEASURED.md`. Clean builds on two machines give the same bytes for the three demo
   binaries and the Xous board image (`results/reproducible.json`, ADR 0029).
-- **Uses the silicon.** Three blocks of the BIO (register file, event register, FIFOs) and the crypto block's public-key
-  engine, all from the published RTL. The board kit uses one core and FIFO0 through the stock console.
+- **Uses the silicon.** Three blocks of the BIO (register file, event register, FIFOs) and two engines of the crypto
+  block (public-key, Keccak core of the hash), all from the published RTL. The board kit uses one core and FIFO0 through the stock console.
 
 ## Tests
 
 `make check` runs the unit tests, the number check and a fast check of each result: the executable specification, a
 sample of the sweep, the quick replay, the patched tools against the sweep, the board kit against a fake console, the
-contexts and the header mark. `make test lint` gives 622 tests passing and 0 lint problems; M8 in `docs/MEASURED.md`
+contexts and the header mark. `make test lint` gives 636 tests passing and 0 lint problems; M8 in `docs/MEASURED.md`
 also times all three commands from a fresh copy. `docs/METHOD.md` lists the targets that rebuild each result from scratch.
 
 ## Method
@@ -136,8 +137,7 @@ of 30 on `lui`; 8 of the 9 never write the event mask and the ninth writes 0.
 ## Limits
 
 - The formal result is bounded: depth 25 from reset, one core, no induction. It is not an unbounded proof.
-- Not swept: 32-bit words outside the structured space, other dividers, longer instruction sequences, several
-  cores at once. The formal check covers every word, but only to that depth and for three properties.
+- Not swept: 32-bit words outside the structured space, other dividers, longer instruction sequences, several cores at once. The formal check covers every word, but only to that depth and for three properties.
 - The first sweep driver, like the bio-sim harness as published, was built in a way that loses every write to the
   event register (a Verilator build effect, not the RTL; ADR 0023, `make split-check`). With that fixed, 224 of 258
   sampled illegal words that wait on an event do trap once an event is written. The sweep was not run again.

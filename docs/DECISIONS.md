@@ -43,5 +43,6 @@ Each design decision in this repository is recorded in its own file in `decision
 | [0037](decisions/0037-public-key-engine-table.md) | The public-key engine table and its modular operations | accepted | 2026-12-12 |
 | [0038](decisions/0038-required-ai-answer.md) | The form's required AI answer | accepted | 2026-12-12 |
 | [0039](decisions/0039-simulating-the-keccak-core.md) | Simulating the Keccak core of the hash engine | accepted | 2026-12-12 |
+| [0040](decisions/0040-hash-engine-table.md) | The hash engine table and the larger state run | accepted | 2026-12-12 |
 
 A new decision adds a file in `decisions/` and a row here.

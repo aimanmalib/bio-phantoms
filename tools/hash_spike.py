@@ -20,6 +20,7 @@ Settings: config/hash.toml.
 """
 from __future__ import annotations
 
+import hashlib
 import json
 import random
 import re
@@ -137,6 +138,11 @@ def bundle(cfg: dict, dest: Path) -> None:
     (dest / "cmds-hash.txt").write_text("\n".join(commands(cfg)) + "\n")
 
 
+def lanes_digest(lanes: list[int]) -> str:
+    """SHA-256 of the 25 lanes as 16-digit hex words, lane 0 first: lets tools/hash_map.py check every lane."""
+    return hashlib.sha256(" ".join(f"{v:016x}" for v in lanes).encode()).hexdigest()
+
+
 def judge_lines(cfg: dict, replies: list[str]) -> tuple[list[dict], list[str]]:
     named = states(cfg)
     perms = [r for r in replies if r.startswith(("done", "timeout"))]
@@ -149,7 +155,7 @@ def judge_lines(cfg: dict, replies: list[str]) -> tuple[list[dict], list[str]]:
         want = hs.keccak_f(st)
         diff = [i for i in range(25) if i >= len(got) or got[i] != want[i]]
         rows.append({"state": name, "result": parts[0], "cycles": int(parts[1]), "lane0": f"0x{got[0]:016x}" if got else "",
-                     "lanes_differ": diff, "ok": parts[0] == "done" and not diff})
+                     "lanes_sha256": lanes_digest(got), "lanes_differ": diff, "ok": parts[0] == "done" and not diff})
         if not rows[-1]["ok"]:
             wrong.append(f"{name}: {parts[0]}, lanes {diff} differ from the specification")
     return rows, wrong

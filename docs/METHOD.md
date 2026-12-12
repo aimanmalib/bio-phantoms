@@ -216,6 +216,22 @@ harness or the RTL); the RAM macros, clock gate and debug bridge are our models,
 timing or clock tree is simulated, which is where the chip and the published RTL can differ. Nothing here was run
 on a board of ours.
 
+## 11. Fifth block: the Keccak core of the hash engine (`spec/hash_spec.py`, `tools/hash_spike.py`, `tools/hash_map.py`, `docs/HASH-MAP.md`)
+
+Also in the crypto block. Two other teams use the engine's "SHA3" mode on their boards as a raw Keccak-f[1600]
+permutation ([ADR 0039](decisions/0039-simulating-the-keccak-core.md) links both at a commit). `spec/hash_spec.py`
+computes the permutation from FIPS 202 and its SHA3-256 equals Python's `hashlib`. The published core
+(`hashcore_sha3.sv`) runs in Verilator with a harness of our own that plays its RAM and lane registers; the
+all-zero state, its permutation and 256 random states from a fixed seed go through it, and every lane is compared
+with the specification. Four lines of two more RTL files are read and checked on every run: the steps of the SHA3
+mode and its state size (`combohasha.sv`), and the order of a lane's 32-bit halves (`hashcore.sv`).
+`tools/hash_map.py` sets the teams' observations against these readings in `docs/HASH-MAP.md`
+([ADR 0040](decisions/0040-hash-engine-table.md)) and checks every recorded state against the specification again;
+`make hash-check` (in `make check`) runs it without Docker, `make hash-spike` reruns the simulation.
+
+Limits: only the permutation core runs; the engine's other modes and its bus interface are read, not simulated.
+Nothing here was run on a board of ours.
+
 ## What this does not cover
 
 - Silicon: no board run yet (see the top of this file).
@@ -229,6 +245,6 @@ on a board of ours.
 
 `make check` runs the fast checks (unit tests, lint, the mirror check, the known-word sweep, the replay subset,
 patch tests, and the checks that generated files are current). `make repro` replays the known cases; `make
-errata-map`, `make events-sweep`, `make events-map`, `make fifo-sweep`, `make fifo-map`, `make pke-spike`, `make pke-map`, `make contexts`, `make formal-find`, `make crosscheck`, `make upstream-scan` and `make silicon`
+errata-map`, `make events-sweep`, `make events-map`, `make fifo-sweep`, `make fifo-map`, `make pke-spike`, `make pke-map`, `make hash-spike`, `make hash-map`, `make contexts`, `make formal-find`, `make crosscheck`, `make upstream-scan` and `make silicon`
 rebuild the results. Full sweeps take hours on one CPU; `tools/sweep.py run <space> <ctx>` resumes
 an interrupted run from its partial file.

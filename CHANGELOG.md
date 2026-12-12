@@ -9,6 +9,10 @@ explains it (`docs/decisions/`).
 
 ### Added
 
+- A table of the hash engine's Keccak core, `docs/HASH-MAP.md` (ADR 0040): what two other teams observed on their
+  boards against the published RTL, and 258 states (256 random ones, up from 16) whose 25 lanes all equal the
+  FIPS 202 specification. `make hash-map` writes it; `make hash-check`, part of `make check`, checks every state
+  again without Docker. The submission text ticks the Crypto / Signing box for the two crypto engines.
 - The submission text ticks the Xous (Rust OS) track with the other three, since `silicon/xous/` holds
   the Xous app.
 - The submission text answers the form's required field "How did you use AI and for what?", and the

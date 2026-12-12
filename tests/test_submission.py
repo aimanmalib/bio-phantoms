@@ -70,10 +70,13 @@ class Submission(unittest.TestCase):
         board = sorted((ROOT / "silicon/results").glob("*.json")) if (ROOT / "silicon/results").is_dir() else []
         fields = {f["label"]: t for f, t in form_page.form_fields(self.cfg, self.text)}
         boxes = {b.strip() for b in fields["Which parts of the Baochip silicon does it use?"].split(",")}
-        # The form's boxes; "MMU / Xous" is one box. The others need a board run first.
-        allowed = {"BIO cores", "MMU / Xous"} | ({"Crypto", "Signing", "IRIS"} if board else set())
+        # The form's boxes; "MMU / Xous" and "Crypto / Signing" are one box each. The crypto box rests on
+        # the two crypto engines run from the published RTL, like the BIO box; IRIS needs a board run first.
+        crypto = all((ROOT / f).is_file() for f in ("docs/PKE-STALL.md", "docs/HASH-MAP.md"))
+        allowed = {"BIO cores", "MMU / Xous"} | ({"Crypto / Signing"} if crypto else set()) | ({"IRIS"} if board else set())
         self.assertLessEqual(boxes, allowed)
         self.assertIn("BIO cores", boxes)
+        self.assertEqual("Crypto / Signing" in boxes, crypto)
         # Yes needs the owner on the call; the repo cannot know that, so the text keeps the default.
         self.assertEqual(fields["If shortlisted, 10-minute live demo on video call?"], "No, judge from the video")
 
