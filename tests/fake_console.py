@@ -23,7 +23,10 @@ Xous console:
   boot1      the boot loader (bao1x-boot/boot1/src/repl.rs, v0.10.2): echoes
              each printable byte, drops the others (LF too), runs the line
              only on CR; `boot` starts Xous (the fake then answers like
-             pass), anything else gets "Command not recognized".
+             pass on the same port; with on_boot="vanish" it closes its
+             port, as when the board comes back under another name; with
+             on_boot="stay" it ignores `boot`, as a board that stays in boot1),
+             anything else gets "Command not recognized".
   silent     reads everything, sends nothing.
   echo-only  sends every byte back and never answers.
 """
@@ -50,8 +53,9 @@ BOOT1_COMMANDS = "altboot, audit, boot, bootwait, echo, idmode, localecho, lockd
 
 
 class FakeConsole:
-    def __init__(self, expected: dict, bins_dir, mode: str = "pass", programs: dict | None = None):
-        self.exp, self.mode = expected, mode
+    def __init__(self, expected: dict, bins_dir, mode: str = "pass", programs: dict | None = None,
+                 on_boot: str = "pass"):
+        self.exp, self.mode, self.on_boot = expected, mode, on_boot
         self.bins = {t["id"]: (bins_dir / t["bin"]).read_bytes() for t in expected["tests"]}
         # Other programs `bio reload` accepts (name -> bytes): they start and
         # push nothing, like the demo binaries in silicon/demo/.
@@ -140,7 +144,12 @@ class FakeConsole:
                 if not line:
                     continue
                 self.received.append(line)
+                if line == "boot" and self.on_boot == "stay":
+                    continue
                 if line == "boot":
+                    if self.on_boot == "vanish":
+                        self.close_master()
+                        return b""
                     self.mode = "pass"
                     return data[i + 1:]
                 self._say(f"Command not recognized: {line.split()[0]}", f"Commands include: {BOOT1_COMMANDS}")

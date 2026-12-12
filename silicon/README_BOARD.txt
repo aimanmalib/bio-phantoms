@@ -38,6 +38,27 @@ Reading the result
 Exit status: 0 all match, 1 finished with a difference, 2 no board or the
 port went away, 3 firmware too old, 130 stopped with Ctrl-C.
 
+If the board does not answer
+  The kit first probes the port: it waits, reads what the board sends, sends
+  one empty line and `ver xous`, and keeps every byte. Each port it tries is
+  printed as "port: class, N bytes received".
+  - boot1: the Dabao is in its boot loader, not in the Xous console (this
+    happens when PROG was held while plugging in, or the board is set to
+    wait in the boot loader). The kit sends `boot`, as the official VS Code
+    extension does, up to three times, and looks for the board again: its
+    port may come back under another name. `boot` is the only boot loader
+    command the kit ever sends; nothing is flashed or changed. With
+    --no-boot it only reports. Still stuck: unplug and plug in the board
+    without pressing PROG.
+  - Two ports: the boot loader and the Xous console can show up as two
+    different serial ports. When --port does not answer, the kit tries the
+    other USB ports and says which one it used.
+  - silent (0 bytes) or busy: close every other program on the port (a
+    serial terminal, bio-loader, VS Code), unplug and plug in the board, and
+    run again. A board running an image without the USB console stays silent.
+  In every case, send the .txt file from results/: its "probe:" part shows
+  exactly what came back.
+
 Stuck-LED demo on the header pins (optional, about one minute)
   The C program from demo/stuck/ in three builds, loaded with the same
   console commands; nothing is flashed. You need one LED and a 330 ohm to

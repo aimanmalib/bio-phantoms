@@ -205,26 +205,113 @@ def probe(device: str, cfg: dict) -> dict:
     return diag
 
 
-def find_board(cfg: dict, explicit: str | None):
-    """(device, diagnosis). With `explicit` only that port is probed; else the
-    first port whose console can run the replay, or the most telling of the
-    others (boot1 before echo-only before silent ...), or (None, None)."""
-    if explicit:
-        return explicit, probe(explicit, cfg)
-    best = None
-    for p in sorted(list_ports.comports(), key=lambda p: p.device):
-        diag = probe(p.device, cfg)
-        if diag["class"] in RUNNABLE:
-            return p.device, diag
-        if best is None or CLASSES.index(diag["class"]) < CLASSES.index(best["class"]):
-            best = diag
-    return (best["port"], best) if best else (None, None)
+# The only boot1 command the kit may send (whatever the config says).
+BOOT1_SAFE = frozenset({"boot"})
 
+
+def devices(cfg: dict) -> list:
+    """USB serial ports, those named like a Dabao port (likely_ports) first."""
+    likely = [x.lower() for x in cfg["likely_ports"]]
+
+    def rank(p):
+        name = p.device.lower()
+        return next((i for i, x in enumerate(likely) if x in name), len(likely)), p.device
+    return [p.device for p in sorted(list_ports.comports(), key=rank) if getattr(p, "vid", None) is not None]
+
+
+def send_boot(device: str, cfg: dict) -> list:
+    """Send the boot1 command (BOOT1_SAFE only) once on `device`; its transcript."""
+    cmd = cfg["boot1_command"]
+    if cmd not in BOOT1_SAFE:
+        raise ValueError(f"the kit never sends {cmd!r} to the boot loader")
+    transcript = []
+    try:
+        ser = serial.Serial(device, cfg["baud"], timeout=cfg["read_poll_s"], write_timeout=cfg["probe_timeout_s"])
+    except (serial.SerialException, OSError, ValueError) as e:
+        return [f"cannot open: {e}"]
+    con = Console(ser, cfg, transcript)
+    try:
+        con.drain()
+        con.send(cmd)
+        con.drain()
+    except (PortLost, serial.SerialException, OSError):
+        transcript.append("port went away after the command")
+    finally:
+        try:
+            ser.close()
+        except (serial.SerialException, OSError):
+            pass
+    return transcript
+
+
+def wait_ports(before: set, cfg: dict) -> list:
+    """After `boot`: wait for the port list to change, then for a port to come
+    back; returns the ports that were not there before (may be empty)."""
+    start = time.monotonic()
+    while time.monotonic() - start < cfg["boot_vanish_s"]:
+        if set(devices(cfg)) != before:
+            break
+        time.sleep(cfg["read_poll_s"])
+    else:
+        return []
+    while time.monotonic() - start < cfg["boot_wait_s"]:
+        now = set(devices(cfg))
+        if now - before or (now and now >= before):
+            break
+        time.sleep(cfg["read_poll_s"])
+    time.sleep(cfg["open_settle_s"])
+    return sorted(set(devices(cfg)) - before)
+
+
+def better(best, diag):
+    """The more telling of two probes (CLASSES order)."""
+    if best is None or CLASSES.index(diag["class"]) < CLASSES.index(best["class"]):
+        return diag
+    return best
+
+
+def find_board(cfg: dict, explicit: str | None, boot: bool = True, say=print):
+    """(diagnosis, log). Probes `explicit` first, then every USB port, and
+    stops at the first console that can run the replay; else keeps the most
+    telling probe (boot1 before echo-only before silent ...). A board in boot1
+    is sent `boot` (unless boot is False), at most boot_attempts times, and
+    every port is probed again, since the Xous port may have another name.
+    log = {"ports": [{port, class, bytes}], "boot": [{port, attempt, transcript}]};
+    the diagnosis is None when there is no port at all."""
+    log = {"ports": [], "boot": []}
+
+    def scan(first):
+        best = None
+        for device in first + [d for d in devices(cfg) if d not in first]:
+            diag = probe(device, cfg)
+            log["ports"].append({"port": device, "class": diag["class"], "bytes": diag["bytes"]})
+            say(f"  {device}: {diag['class']}, {diag['bytes']} bytes received")
+            if diag["class"] in RUNNABLE:
+                return diag
+            best = better(best, diag)
+        return best
+
+    best = scan([explicit] if explicit else [])
+    while boot and best is not None and best["class"] == "boot1" and len(log["boot"]) < cfg["boot_attempts"]:
+        port = best["port"]
+        say(BOOT1_NOTE.format(port=port, cmd=cfg["boot1_command"]))
+        before = set(devices(cfg))
+        sent = send_boot(port, cfg)
+        log["boot"].append({"port": port, "attempt": len(log["boot"]) + 1, "transcript": sent})
+        new = wait_ports(before, cfg)
+        best = scan(new + [port])
+    if best is not None:
+        best["boot_sent"] = len(log["boot"])
+    return best, log
+
+
+BOOT1_NOTE = ("The Dabao on {port} is in its boot loader (boot1), not in the Xous console. Sending `{cmd}` "
+              "as the official VS Code extension does, then looking for the board again.")
 
 ADVICE = {
     "boot1": "The Dabao on {port} is in its boot loader (boot1), not in the Xous console: it answered "
-             "`ver xous` with its own command list. Type `boot` and Enter in a serial terminal on that port, "
-             "or unplug and plug in the board again without pressing PROG, then run the kit again.",
+             "`ver xous` with its own command list. {boot_note}Unplug and plug in the board again without "
+             "pressing PROG, or type `boot` and Enter in a serial terminal on that port, then run the kit again.",
     "echo-only": "{port} echoed what the kit sent but never answered it ({bytes} bytes: {preview}). The board "
                  "may be in a mode without a console. Unplug and plug in the board again, then run the kit again.",
     "silent": "{port} opened, but the board sent 0 bytes, also after a wake-up line and `ver xous`. It may run "
@@ -239,5 +326,8 @@ ADVICE = {
 
 def advice(diag: dict) -> str:
     """One paragraph for a probe that did not find a usable console."""
-    text = ADVICE[diag["class"]].format(**{"error": "", **diag})
+    sent = diag.get("boot_sent", 0)
+    note = (f"The kit sent `boot` {sent} times and it stayed there. " if sent
+            else "The kit did not send `boot` (--no-boot). ")
+    text = ADVICE[diag["class"]].format(**{"error": "", "boot_note": note, **diag})
     return text + " What the board sent is in the probe part of the .txt file in results/; please share that file."

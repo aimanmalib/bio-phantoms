@@ -8,6 +8,8 @@ only on CR and echoes it without a line end, so a kit that ends commands with
 LF and reads lines up to LF sees nothing at all."""
 from __future__ import annotations
 
+import contextlib
+import io
 import json
 import subprocess
 import sys
@@ -15,6 +17,7 @@ import tempfile
 import time
 import unittest
 from pathlib import Path
+from unittest import mock
 
 REPO = Path(__file__).resolve().parent.parent
 SILICON = REPO / "silicon"
@@ -52,10 +55,10 @@ class ConsoleModeTests(unittest.TestCase):
     def open(self, fake):
         return serial.Serial(fake.port, CFG["baud"], timeout=CFG["read_poll_s"])
 
-    def replay(self, mode):
+    def replay(self, mode, *extra):
         with FakeConsole(EXPECTED, SILICON, mode) as fake:
             proc = subprocess.run([sys.executable, str(SILICON / "replay.py"), "--port", fake.port,
-                                   "--out", str(self.out)], capture_output=True, text=True, timeout=RUN_TIMEOUT_S)
+                                   "--out", str(self.out), *extra], capture_output=True, text=True, timeout=RUN_TIMEOUT_S)
             time.sleep(0.2)
             port, received, raw_in = fake.port, list(fake.received), bytes(fake.raw_in)
         files = sorted(self.out.glob("*.json"))
@@ -104,7 +107,7 @@ class ConsoleModeTests(unittest.TestCase):
             with self.subTest(mode=mode):
                 for f in self.out.glob("*"):
                     f.unlink()
-                rc, out, doc, txt, port, received, _ = self.replay(mode)
+                rc, out, doc, txt, port, received, _ = self.replay(mode, "--no-boot")
                 self.assertEqual(rc, replay.EXIT_PORT, out)
                 self.assertEqual(doc["status"], "no-console")
                 self.assertEqual(doc["probe"]["class"], mode)
@@ -136,6 +139,117 @@ class ConsoleModeTests(unittest.TestCase):
         self.assertNotIn(b"\n", raw_in, "commands end with the configured CR only")
         self.assertEqual(received[-1], "bio clear")
 
+
+def usb(*fakes, gone=None):
+    """A list_ports.comports stand-in: the fakes whose port is still open, as
+    USB ports, plus a port without a USB id that must never be probed.
+    `gone` = fakes listed only once that fake (the boot loader) closed."""
+    def comports():
+        ports = [mock.Mock(device="/dev/ttyS0", vid=None)]
+        ports += [mock.Mock(device=f.port, vid=0x1209) for f in fakes if f.master is not None]
+        if gone is not None and gone[0].master is None:
+            ports += [mock.Mock(device=f.port, vid=0x1209) for f in gone[1:]]
+        return ports
+    return comports
+
+
+@unittest.skipIf(serial is None, "pyserial is not installed")
+class BootTests(unittest.TestCase):
+    """A board in boot1 is sent `boot` (and nothing else), the other ports are
+    tried, and --no-boot only reports. Runs replay.main in this process with
+    the port list replaced by the fakes."""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.out = Path(self.tmp.name)
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def main(self, comports, *argv):
+        buf = io.StringIO()
+        with mock.patch.object(board_console.list_ports, "comports", side_effect=comports), \
+                contextlib.redirect_stdout(buf):
+            rc = replay.main(["--out", str(self.out), *argv])
+        doc = json.loads(next(self.out.glob("*.json")).read_text())
+        self.assertEqual(absorb_board.check(doc, SCHEMA), [], "result follows the schema")
+        return rc, buf.getvalue(), doc, next(self.out.glob("*.txt")).read_text()
+
+    def fast_expected(self):
+        """expected.json with a short wait for the boot loader port to go."""
+        exp = dict(EXPECTED, console=dict(CFG, boot_vanish_s=0.3))
+        path = self.out / "fast" / "expected.json"
+        path.parent.mkdir()
+        path.write_text(json.dumps(exp))
+        return str(path)
+
+    def test_boot1_auto_boot_then_run(self):
+        with FakeConsole(EXPECTED, SILICON, "boot1", on_boot="vanish") as loader, \
+                FakeConsole(EXPECTED, SILICON, "pass") as xous:
+            rc, out, doc, txt = self.main(usb(loader, gone=(loader, xous)), "--port", loader.port)
+            received = list(loader.received)
+        self.assertEqual(rc, replay.EXIT_MATCH, out)
+        self.assertEqual(received, ["ver xous", "boot"])
+        self.assertIn("boot loader (boot1)", out)
+        self.assertEqual(doc["port"], xous.port, "the Xous console came back under another name")
+        self.assertEqual(doc["score"], f"{N_RUNS} of {N_RUNS} readings match the RTL")
+        self.assertEqual([b["port"] for b in doc["boot"]], [loader.port])
+        self.assertEqual(doc["probe"]["boot_sent"], 1)
+        self.assertEqual([p["class"] for p in doc["ports"]][:1], ["boot1"])
+        self.assertIn(f"boot 1 on {loader.port}:", txt)
+        self.assertIn(f"using {xous.port} instead", out)
+
+    def test_no_boot_flag_reports_only(self):
+        with FakeConsole(EXPECTED, SILICON, "boot1") as loader:
+            rc, out, doc, _ = self.main(usb(loader), "--port", loader.port, "--no-boot")
+            received = list(loader.received)
+        self.assertEqual(rc, replay.EXIT_PORT, out)
+        self.assertEqual(doc["status"], "no-console")
+        self.assertEqual(doc["probe"]["class"], "boot1")
+        self.assertEqual(doc["boot"], [])
+        self.assertNotIn("boot", received)
+        self.assertIn("--no-boot", out)
+
+    def test_other_ports_tried(self):
+        with FakeConsole(EXPECTED, SILICON, "silent") as quiet, FakeConsole(EXPECTED, SILICON, "pass") as xous:
+            rc, out, doc, txt = self.main(usb(quiet, xous), "--port", quiet.port, "--test", "t1-bug2")
+        self.assertEqual(rc, replay.EXIT_MATCH, out)
+        self.assertEqual([(p["port"], p["class"]) for p in doc["ports"]],
+                         [(quiet.port, "silent"), (xous.port, "xous")], "the USB ports, not /dev/ttyS0")
+        self.assertIn(f"{quiet.port}: silent, 0 bytes", out)
+        self.assertIn(f"{quiet.port} answered as silent (0 bytes), not as a Dabao console; using {xous.port}", out)
+        self.assertEqual(doc["port"], xous.port)
+        self.assertIn(f"  {xous.port}: xous,", txt)
+
+    def test_only_boot_command_sent_to_boot1(self):
+        with FakeConsole(EXPECTED, SILICON, "boot1", on_boot="stay") as loader:
+            rc, out, doc, _ = self.main(usb(loader), "--port", loader.port, "--expected", self.fast_expected())
+            received = list(loader.received)
+            with self.assertRaises(ValueError):
+                board_console.send_boot(loader.port, dict(CFG, boot1_command="reset"))
+            time.sleep(0.2)
+            after = list(loader.received)
+        self.assertEqual(CFG["boot1_command"], "boot")
+        self.assertEqual(board_console.BOOT1_SAFE, {"boot"})
+        self.assertEqual(rc, replay.EXIT_PORT, out)
+        self.assertEqual(received.count("boot"), CFG["boot_attempts"])
+        self.assertEqual(set(received), {"ver xous", "boot"}, "no boot1 command but `boot`")
+        self.assertEqual(after, received, "a command outside the allow list is not sent")
+        self.assertEqual(len(doc["boot"]), CFG["boot_attempts"])
+        self.assertIn(f"sent `boot` {CFG['boot_attempts']} times", out)
+
+
+class BoardReadmeTests(unittest.TestCase):
+    def test_readmes_say_what_to_do_when_the_board_does_not_answer(self):
+        en = (SILICON / "README_BOARD.txt").read_text()
+        ms = (SILICON / "ms" / "BACA-DULU.txt").read_text()
+        self.assertIn("If the board does not answer", en)
+        self.assertIn("Jika papan tidak menjawab", ms)
+        for text in (en, ms):
+            self.assertIn("boot1", text)
+            self.assertIn("--no-boot", text)
+            self.assertIn("PROG", text)
+            self.assertIn("probe:", text)
 
 @unittest.skipIf(serial is None, "pyserial is not installed")
 class ClassifyTests(unittest.TestCase):

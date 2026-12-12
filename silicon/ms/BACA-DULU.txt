@@ -16,3 +16,16 @@ KIT ULANGAN PAPAN DABAO (bio-phantoms) - baca dahulu (2 minit)
 7. "differs" dalam jadual bukan kerosakan - itu dapatan yang mahu kita lihat. Kirim fail itu seperti biasa,
    jangan ubah expected.json.
 8. Papan KEDUA untuk ujian sahaja (pilihan): baca PASANG-PAPAN-UJIAN.txt. Jangan guna papan utama.
+9. Jika papan tidak menjawab: skrip menguji port dahulu dan mencetak setiap port yang dicuba
+   ("port: kelas, N bytes received").
+   - boot1 = Dabao berada dalam pemuat but (boot loader), bukan konsol Xous (contohnya PROG ditekan
+     semasa memasang kabel). Skrip mengirim "boot", sama seperti sambungan VS Code rasmi, hingga tiga
+     kali, kemudian mencari papan semula (nama port boleh berubah). "boot" ialah SATU-SATUNYA arahan
+     pemuat but yang skrip kirim; tiada apa dipasang atau diubah. --no-boot = lapor sahaja. Masih
+     tersangkut: cabut dan pasang semula papan tanpa menekan PROG.
+   - Dua port: pemuat but dan konsol Xous boleh muncul sebagai dua port bersiri berbeza. Jika --port
+     tidak menjawab, skrip mencuba port USB lain dan menyebut port yang dipakai.
+   - silent (0 bytes) atau busy: tutup program lain pada port itu (terminal, bio-loader, VS Code),
+     cabut dan pasang semula papan, kemudian ulang.
+   Dalam semua kes, kirim fail .txt dalam folder results: bahagian "probe:" menunjukkan apa yang
+   papan kirim balik.

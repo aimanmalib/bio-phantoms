@@ -160,6 +160,18 @@ raw_preview_bytes = 200
 boot1_markers = ["Command not recognized", "Commands include:"]
 # Text that only the Xous dabao-console prints.
 xous_markers = ["Xous version", "[console]", "Commands:"]
+# A board in boot1 is sent this command, the one the official VS Code
+# extension sends (bao-vscode-ext bootService.ts); the kit sends no other
+# boot1 command. It is sent at most boot_attempts times per run.
+boot1_command = "boot"
+boot_attempts = 3
+# After `boot`: seconds to wait for the port list to change (the boot loader
+# port going away), then at most boot_wait_s in all for a port to come back.
+boot_vanish_s = 3.0
+boot_wait_s = 10.0
+# Name parts of the ports a Dabao usually gets (macOS, Linux, Windows); these
+# USB ports are probed first. Ports without a USB id are never probed.
+likely_ports = ["usbmodem", "ttyACM", "COM"]
 # Pause between upload chunks (bio-loader default is 0.2).
 line_delay_s = 0.05
 # Upload chunk: 2-byte big-endian index, 64 data bytes, CRC-32 big-endian.

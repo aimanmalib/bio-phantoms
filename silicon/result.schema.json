@@ -34,7 +34,32 @@
         "rts": {"enum": [true, false, null]},
         "bytes": {"type": "integer"},
         "preview": {"type": "string"},
-        "transcript": {"type": "array", "items": {"type": "string"}}
+        "transcript": {"type": "array", "items": {"type": "string"}},
+        "boot_sent": {"type": "integer"}
+      }
+    },
+    "ports": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["port", "class", "bytes"],
+        "properties": {
+          "port": {"type": "string"},
+          "class": {"enum": ["xous", "xous-no-ver", "boot1", "echo-only", "garbage", "silent", "busy"]},
+          "bytes": {"type": "integer"}
+        }
+      }
+    },
+    "boot": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["port", "attempt", "transcript"],
+        "properties": {
+          "port": {"type": "string"},
+          "attempt": {"type": "integer"},
+          "transcript": {"type": "array", "items": {"type": "string"}}
+        }
       }
     },
     "results": {

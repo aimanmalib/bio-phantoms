@@ -72,11 +72,16 @@ def show(con, build: dict, code: bytes, clock_hz: int, hold: float | None) -> di
 def run(args, kit: dict, demo_dir: Path, meta: dict, results: list, transcript: list) -> int:
     exp = json.loads(Path(args.expected).read_text())
     cfg = exp["console"]
-    device, version = replay.find_port(cfg, args.port)
-    meta.update(port=device, firmware=version)
+    diag, log = replay.find_board(cfg, args.port, boot=not args.no_boot)
+    device, version = (diag["port"], diag["version"]) if diag else (None, None)
+    meta.update(port=device, firmware=version, probe_class=diag and diag["class"], boot_sent=len(log["boot"]))
     if device is None:
-        print("No Dabao answered `ver xous` on any serial port.")
+        print("No serial port found. Is the Dabao plugged in with a data cable?")
         meta["status"] = "no-port"
+        return replay.EXIT_PORT
+    if diag["class"] not in replay.RUNNABLE:
+        print(replay.advice(diag))
+        meta["status"] = "no-console"
         return replay.EXIT_PORT
     try:
         ser = serial.Serial(device, cfg["baud"], timeout=cfg["read_poll_s"])
@@ -138,6 +143,8 @@ def write_results(out_dir: Path, run_id: str, meta: dict, results: list, transcr
 def main(argv: list | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--port", help="serial port (default: the first that answers `ver xous`)")
+    ap.add_argument("--no-boot", action="store_true",
+                    help="only report a board in its boot loader, do not send it `boot`")
     ap.add_argument("--expected", default=str(HERE / "expected.json"), help="console settings")
     ap.add_argument("--demo", default=str(HERE / "demo" / "demo.json"))
     ap.add_argument("--out", default=str(HERE / "results"), help="results folder")

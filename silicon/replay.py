@@ -24,6 +24,12 @@ min_firmware in expected.json or has no `bio rx`; 130 interrupted.
   python3 replay.py                      find the board and run every test
   python3 replay.py --port COM5          use this port
   python3 replay.py --test t1-bug2 --clock odd
+  python3 replay.py --no-boot            report a board in boot1, send nothing
+
+A board in its boot loader (boot1) is sent `boot`, as the official VS Code
+extension does, and every USB port is probed again; `boot` is the only boot1
+command the kit ever sends. When --port does not answer, the other USB ports
+are tried and each one is reported.
 """
 from __future__ import annotations
 
@@ -130,8 +136,8 @@ def upload(con: Console, code: bytes) -> dict:
 
 def find_port(cfg: dict, explicit: str | None):
     """(device, version) of find_board; version is None when no console answered."""
-    device, diag = find_board(cfg, explicit)
-    return device, diag["version"] if diag else None
+    diag, _ = find_board(cfg, explicit)
+    return (diag["port"], diag["version"]) if diag else (None, None)
 
 
 def version_tuple(text):
@@ -232,13 +238,28 @@ def probe_lines(diag) -> list:
     return out + ["  transcript:"] + [f"    {x}" for x in diag["transcript"]]
 
 
+def port_note(asked: str, ports: list, used) -> str:
+    """Why the kit is not using the port given with --port."""
+    seen = next((p for p in ports if p["port"] == asked), None)
+    what = f"answered as {seen['class']} ({seen['bytes']} bytes), not as a Dabao console" if seen else "was not probed"
+    return f"{asked} {what}; " + (f"using {used} instead." if used else "no other port answered either.")
+
+
+def port_lines(meta: dict) -> list:
+    """Every port probed and every `boot` sent, for the .txt file."""
+    out = ["", "ports:"] + [f"  {p['port']}: {p['class']}, {p['bytes']} bytes" for p in meta.get("ports", [])]
+    for b in meta.get("boot", []):
+        out += [f"boot {b['attempt']} on {b['port']}:"] + [f"  {x}" for x in b["transcript"]]
+    return out
+
+
 def write_results(out_dir: Path, run_id: str, meta: dict, results: list, transcript: list) -> Path:
     out_dir.mkdir(parents=True, exist_ok=True)
     stem = out_dir / f"{meta['started'].replace(':', '').replace('-', '')}-{run_id}"
     doc = dict(meta, schema=SCHEMA, results=results, transcript=transcript)
     stem.with_suffix(".json").write_text(json.dumps(doc, indent=2) + "\n")
-    head = [f"{k}: {v}" for k, v in meta.items() if k != "probe"]
-    text = "\n".join(head + probe_lines(meta.get("probe")) + ["", table(results), "", "transcript:"]
+    head = [f"{k}: {v}" for k, v in meta.items() if k not in ("probe", "ports", "boot")]
+    text = "\n".join(head + port_lines(meta) + probe_lines(meta.get("probe")) + ["", table(results), "", "transcript:"]
                      + transcript) + "\n"
     stem.with_suffix(".txt").write_text(text)
     return stem.with_suffix(".txt")
@@ -250,9 +271,11 @@ def now() -> str:
 
 def run(args, exp: dict, meta: dict, results: list, transcript: list) -> int:
     cfg = exp["console"]
-    device, diag = find_board(cfg, args.port)
-    version = diag["version"] if diag else None
-    meta.update(port=device, firmware=version, probe=diag)
+    diag, log = find_board(cfg, args.port, boot=not args.no_boot)
+    device, version = (diag["port"], diag["version"]) if diag else (None, None)
+    meta.update(port=device, firmware=version, probe=diag, ports=log["ports"], boot=log["boot"])
+    if args.port and device != args.port:
+        print(port_note(args.port, log["ports"], device))
     if device is None:
         print("No serial port found. Is the Dabao plugged in with a data cable?")
         meta["status"] = "no-port"
@@ -318,6 +341,8 @@ def run(args, exp: dict, meta: dict, results: list, transcript: list) -> int:
 def main(argv: list | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--port", help="serial port (default: the first that answers `ver xous`)")
+    ap.add_argument("--no-boot", action="store_true",
+                    help="only report a board in its boot loader, do not send it `boot`")
     ap.add_argument("--expected", default=str(HERE / "expected.json"))
     ap.add_argument("--out", default=str(HERE / "results"), help="results folder")
     ap.add_argument("--id", default="dabao", help="name part of the results files")
