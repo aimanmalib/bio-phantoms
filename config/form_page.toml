@@ -126,8 +126,7 @@ hint = "Pautan repo. Mesti terbuka kepada umum semasa Submit."
 
 [[field]]
 label = "Demo video, 2-3min"
-hint = "Tampal pautan YouTube Unlisted video demo (2 hingga 3 minit), bukan teks ini."
-copy = false
+hint = "Pautan YouTube Unlisted video demo, 143.1 saat. Jika versi baharu dimuat naik, pautan ini ditukar dahulu dalam repo."
 
 [[field]]
 label = "Write-up or blog post"
