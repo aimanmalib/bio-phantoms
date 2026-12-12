@@ -1,0 +1,96 @@
+# The public-key engine (PKE) of the Baochip-1x crypto block in simulation (ADR 0036).
+# tools/pke_spike.py fetches the RTL below at build time (sparse, from the pinned
+# commit), checks every file against its hash, builds the harness of sweep/pke_*
+# with Verilator and runs the scenarios. The RTL is never copied into this repository.
+
+[upstream]
+repo = "https://github.com/baochip/baochip-1x"
+# Same commit as [baochip_1x] in config/upstream.toml.
+commit = "750f0e844bfd0a1bb238aa40c99ee1949e3f7ed5"
+work_dir = "build/upstream/pke"
+
+# SHA-256 of each RTL file the harness compiles, in `sha256sum` format
+# (paths in the upstream repository).
+sha256_file = "config/pke-rtl.sha256"
+
+[sim]
+# Pinned bio-sim image (same digest as config/upstream.toml); it carries Verilator 5.020.
+image = "ghcr.io/baochip/bio-sim@sha256:05dc63ee0b8fd1371363474871d46b238c415b60f2efb6b07f1444b6ab35af68"
+docker = "docker"
+cpus = "2"
+build_timeout_s = 1800
+# Order in which the harness compiles the RTL (relative to rtl/modules/).
+files = [
+  "common/rtl/gnrl_sramc_pkg.sv", "common/rtl/ram_interface_def.sv", "common/rtl/amba_interface_def.sv",
+  "amba/rtl/apb_sfr.sv", "crypto_top/rtl/scedma_pkg.sv", "common/rtl/gnrl_sync.sv", "common/rtl/insauth.v",
+  "crypto_top/rtl/sce_dmachnl.sv", "crypto_top/rtl/cryptoram_verilate.sv",
+  "crypto_pke/rtl/mac_cell.sv", "crypto_pke/rtl/mac_ref.sv", "crypto_pke/rtl/mimm_dpram.sv", "crypto_pke/rtl/mimm.sv",
+  "crypto_pke/rtl/QRegCal.sv", "crypto_pke/rtl/PkeCtrl.sv", "crypto_pke/rtl/PkeCore.sv", "crypto_pke/rtl/PkeRamMux.v",
+  "crypto_pke/rtl/mgmr_mul.v", "crypto_pke/rtl/com_alg.v", "crypto_top/rtl/pke.sv",
+]
+# Verilator 5.020 needs these waivers for the published RTL (delays in RAM wrappers,
+# mixed blocking/non-blocking writes in mac_cell.sv); none changes the logic.
+flags = ["--no-timing", "-O2", "-Wno-fatal", "-Wno-lint", "-Wno-style", "-Wno-BLKANDNBLK",
+         "-Wno-TIMESCALEMOD", "-Wno-MULTIDRIVEN"]
+
+[engine]
+# Engine registers (pke.sv): operand width in bits, option mask (bit 0 = skip the
+# H calculation, bit 1 = skip NT), segment pointers of input buffers 0 and 1 and the output buffer.
+nw_bits = 256
+opt_mask = 3
+pib1_ptr = 0x40
+# SCE RAM word addresses (32-bit words) the engine reads its two GCD operands from.
+gcd_a_addr = 0x300
+gcd_b_addr = 0x340
+# Output buffer: where the engine writes the GCD result.
+out_addr = 0x500
+# Bus clock cycles before a run counts as stuck.
+max_cycles = 400000
+# Functions run in every scenario (cr_func values of pke.sv).
+func_invinit = 0xfe
+func_rsainit = 0x11
+func_gcd = 0x51
+
+# Clock scenarios. The bus clock period is 4 steps; pke_period is the engine clock
+# period in steps (0 = engine clock stopped); pke_en drives the clkpkeen input.
+[[scenario]]
+name = "same"
+pke_period = 4
+pke_en = 1
+[[scenario]]
+name = "slow"
+pke_period = 12
+pke_en = 1
+[[scenario]]
+name = "fast"
+pke_period = 2
+pke_en = 1
+[[scenario]]
+name = "stopped"
+pke_period = 0
+pke_en = 1
+# After the stuck run, start the engine clock and wait again.
+restart_period = 4
+
+# GCD operands (decimal or 0x hex); the reference answer is Python's math.gcd.
+[[gcd]]
+a = 12
+b = 18
+[[gcd]]
+a = "0x6e5d4c07"
+b = "0x342a18ad"
+[[gcd]]
+a = "0x7fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffed"
+b = "0x7fffffffffffffffffffffffffffffff"
+[[gcd]]
+a = "0x300000000000000000000000000000000000000000000000000"
+b = "0x240000000000000000000000000000000000000"
+
+# Moduli for the compute core alone (J0 = Montgomery constant): the reference is -n^-1 mod 2^256.
+[core]
+max_cycles = 20000
+moduli = [
+  "0xffffffff00000001000000000000000000000000ffffffffffffffffffffffff",
+  "0x64774b84f38512bf6730d2a0f6b0f6241eabfffeb153ffffb9feffffffffaaab",
+  "0x17",
+]

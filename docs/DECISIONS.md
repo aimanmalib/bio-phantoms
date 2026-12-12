@@ -39,5 +39,6 @@ Each design decision in this repository is recorded in its own file in `decision
 | [0033](decisions/0033-demo-in-ci.md) | The C demo in the public CI | accepted | 2026-12-11 |
 | [0034](decisions/0034-video-opens-on-a-real-run.md) | The narrated video opens on a real run of make demo | accepted | 2026-12-12 |
 | [0035](decisions/0035-four-more-recorded-scenes.md) | Four more scenes of the narrated video show real recordings | accepted | 2026-12-12 |
+| [0036](decisions/0036-simulating-the-public-key-engine.md) | Simulating the public-key engine | accepted | 2026-12-12 |
 
 A new decision adds a file in `decisions/` and a row here.

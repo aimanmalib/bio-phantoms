@@ -1,0 +1,63 @@
+// Harness top for the whole public-key engine (pke.sv): bus clock, engine
+// clock and SCE clock as separate inputs, APB as flat ports, and the two DMA
+// channel ports reduced to the fields the C++ driver answers (it plays the
+// SCE RAM segments the engine reads its operands from and writes results to).
+// A wrapper is needed because the top module of a Verilator model cannot
+// have interface ports. The published RTL is not modified.
+import scedma_pkg::*;
+module pke_top (
+  input  logic        clk, clksce, clkpke, clkpkeen, resetn,
+  input  logic        psel, penable, pwrite,
+  input  logic [11:0] paddr,
+  input  logic [31:0] pwdata,
+  output logic [31:0] prdata,
+  output logic        rp_rd, wp_wr,
+  output logic [31:0] rp_addr, wp_addr, wp_wdat,
+  input  logic [31:0] rp_rdat,
+  input  logic        rp_vld,
+  output logic        busy, done,
+  output logic [7:0]  mfsm
+);
+  apbif #(.PAW(12)) apbs();
+  ahbif ahbs();
+  rbif rbs[0:1]();
+  rbif rbsmimm();
+  chnlreq_t rpreq, wpreq;
+  chnlres_t rpres, wpres;
+  logic [0:7] err, intr;
+
+  assign apbs.psel = psel;
+  assign apbs.penable = penable;
+  assign apbs.pwrite = pwrite;
+  assign apbs.paddr = paddr;
+  assign apbs.pwdata = pwdata;
+  assign apbs.pstrb = 4'hf;
+  assign apbs.pprot = 3'h0;
+  assign apbs.apbactive = 1'b1;
+  assign prdata = apbs.prdata;
+  assign ahbs.hsel = 1'b0;
+  assign ahbs.htrans = 2'b00;
+  assign ahbs.hwrite = 1'b0;
+  assign ahbs.hreadym = 1'b1;
+
+  pke #() u (
+    .clk, .resetn, .cmsatpg(1'b0), .cmsbist(1'b0),
+    .rbs, .rbsmimm, .clksce, .clksceen(1'b1), .clkpke, .clkpkeen,
+    .ramclr(1'b0), .apbs(apbs), .apbx(apbs), .ahbs, .ahbslock(1'b0),
+    .chnl_rpreq(rpreq), .chnl_wpreq(wpreq), .chnl_rpres(rpres), .chnl_wpres(wpres),
+    .busy, .done, .err, .intr
+  );
+
+  assign rp_rd = rpreq.segrd;
+  assign rp_addr = 32'(rpreq.segaddr) + 32'(rpreq.segptr);
+  assign wp_wr = wpreq.segwr;
+  assign wp_addr = 32'(wpreq.segaddr) + 32'(wpreq.segptr);
+  assign wp_wdat = 32'(wpreq.segwdat);
+  assign rpres.segready = 1'b1;
+  assign rpres.segrdat = rp_rdat;
+  assign rpres.segrdatvld = rp_vld;
+  assign wpres.segready = 1'b1;
+  assign wpres.segrdat = '0;
+  assign wpres.segrdatvld = 1'b1;
+  assign mfsm = u.mfsm;
+endmodule

@@ -1,0 +1,115 @@
+// Behavioural models of the cells that the published crypto RTL instantiates
+// but does not publish (standard cells, the RAM test mux and the vendor
+// dual-port RAM macro). They are part of this harness only: each one is the
+// plain function its port names describe, so the simulation exercises the
+// published PkeCore logic. The RTL itself is not modified.
+
+`define rf_2p_hdc_inst .ret1n(1'b1)
+
+interface rbif #(parameter AW = 8, parameter DW = 72);
+  logic [15:0] ramtrm = '0;
+  modport slave (input ramtrm);
+  modport slavedp (input ramtrm);
+  modport master (output ramtrm);
+endinterface
+
+// Clock gate: latch the enable while the clock is low (scan enable forces it on).
+module ICG (input wire CK, input wire EN, input wire SE, output wire CKG);
+  reg en_l;
+  always @(CK or EN or SE) if (!CK) en_l = EN | SE;
+  assign CKG = CK & en_l;
+endmodule
+
+module CLKCELL_BUF (input wire A, output wire Z);
+  assign Z = A;
+endmodule
+
+module CLKCELL_MUX2 (input wire A, input wire B, input wire S, output wire Z);
+  assign Z = S ? B : A;
+endmodule
+
+// RAM test mux, functional mode only (no BIST): ports pass straight through.
+module rbdpmux #(parameter AW = 8, parameter DW = 72) (
+  input logic cmsatpg, cmsbist,
+  input logic clka, clkb, cena, cenb, gwena, gwenb,
+  input logic [DW-1:0] wena, wenb, da, db,
+  input logic [AW-1:0] aa, ab,
+  output logic [DW-1:0] qa, qb,
+  output logic rb_clka, rb_clkb, rb_cena, rb_cenb, rb_gwena, rb_gwenb,
+  output logic [DW-1:0] rb_wena, rb_wenb, rb_da, rb_db,
+  output logic [AW-1:0] rb_aa, rb_ab,
+  input logic [DW-1:0] rb_qa, rb_qb,
+  rbif.slavedp rbs
+);
+  assign {rb_clka, rb_clkb, rb_cena, rb_cenb, rb_gwena, rb_gwenb} = {clka, clkb, cena, cenb, gwena, gwenb};
+  assign {rb_wena, rb_wenb, rb_da, rb_db, rb_aa, rb_ab} = {wena, wenb, da, db, aa, ab};
+  assign qa = rb_qa;
+  assign qb = rb_qb;
+endmodule
+
+// Two-port register file: port A reads, port B writes (active-low enables,
+// per-bit active-low write mask), one cycle read latency.
+module sce_mimmdpram #(parameter AW = 8, parameter DW = 72) (
+  input logic clka, cena, clkb, cenb, ret1n,
+  input logic [AW-1:0] aa, ab,
+  input logic [DW-1:0] wenb, db,
+  output logic [DW-1:0] qa
+);
+  logic [DW-1:0] mem [0:(1<<AW)-1];
+  always @(posedge clka) if (!cena) qa <= mem[aa];
+  always @(posedge clkb) if (!cenb) mem[ab] <= (mem[ab] & wenb) | (db & ~wenb);
+endmodule
+
+// Single-port RAM test mux, functional mode only: ports pass straight through.
+module rbspmux #(parameter AW = 8, parameter DW = 72) (
+  input logic cmsatpg, cmsbist,
+  rbif.slave rbs,
+  input logic clk, cen, gwen,
+  input logic [DW-1:0] wen, d,
+  input logic [AW-1:0] a,
+  output logic [DW-1:0] q,
+  output logic rb_clk, rb_cen, rb_gwen,
+  output logic [DW-1:0] rb_wen, rb_d,
+  output logic [AW-1:0] rb_a,
+  input logic [DW-1:0] rb_q
+);
+  assign {rb_clk, rb_cen, rb_gwen, rb_wen, rb_d, rb_a} = {clk, cen, gwen, wen, d, a};
+  assign q = rb_q;
+endmodule
+
+// The engine's AHB debug window onto its RAM (an Arm CMSDK bridge, not
+// published). The harness never selects it, so this model only answers
+// "ready, no transfer".
+module cmsdk_ahb_to_sram #(parameter AW = 16) (
+  input logic HCLK, HRESETn, HSEL, HREADY, HWRITE,
+  input logic [1:0] HTRANS,
+  input logic [2:0] HSIZE,
+  input logic [AW-1:0] HADDR,
+  input logic [31:0] HWDATA, SRAMRDATA,
+  output logic HREADYOUT, HRESP,
+  output logic [31:0] HRDATA, SRAMWDATA,
+  output logic [AW-3:0] SRAMADDR,
+  output logic [3:0] SRAMWEN,
+  output logic SRAMCS
+);
+  assign {HREADYOUT, HRESP, HRDATA, SRAMWDATA, SRAMADDR, SRAMWEN, SRAMCS} = {1'b1, 1'b0, 32'h0, 32'h0, {(AW-2){1'b0}}, 4'h0, 1'b0};
+endmodule
+
+// The engine's 512 x 72 data RAM macro: read on !cen, write the bits whose
+// active-low mask is clear when !gwen; one cycle read latency.
+module sce_pkeram_4k (
+  output logic [71:0] q,
+  input logic clk, cen, gwen, ret1n,
+  input logic [71:0] wen, d,
+  input logic [8:0] a,
+  // Timing trim pins of the macro; no function in this model.
+  input logic [2:0] ema,
+  input logic [1:0] emaw, wablm, rawlm,
+  input logic emas, wabl, rawl
+);
+  logic [71:0] mem [0:511];
+  always @(posedge clk) if (!cen) begin
+    q <= mem[a];
+    if (!gwen) mem[a] <= (mem[a] & wen) | (d & ~wen);
+  end
+endmodule

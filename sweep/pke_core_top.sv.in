@@ -1,0 +1,47 @@
+// Harness top for the public-key compute core (PkeCore). It exists because the
+// top module of a Verilator model cannot have interface ports: it ties the RAM test
+// interface off and places the two 512 x 64 data RAMs that pke.sv gives the
+// core (cryptoram m0/m1: one cycle read latency) next to it, with a backdoor
+// for the C++ driver. The published RTL is not modified.
+module pke_core_top (
+  input  logic         clk, resetn, start,
+  input  logic [7:0]   ir,
+  input  logic [13:0]  nlen, elen,
+  input  logic [255:0] n0,
+  output logic         done,
+  output logic [255:0] qreg,
+  output logic [1:0]   qstate,
+  // Backdoor: write one 64-bit row of RAM 0 or 1, or read it.
+  input  logic         bd_we, bd_sel,
+  input  logic [8:0]   bd_addr,
+  input  logic [63:0]  bd_wdata,
+  output logic [63:0]  bd_rdata
+);
+  rbif rbs();
+  logic rd0, wr0, rd1, wr1, perr, mirdy;
+  logic [8:0] a0, a1;
+  logic [63:0] wd0, wd1, rq0, rq1;
+  logic [63:0] ram0 [0:511] /*verilator public*/;
+  logic [63:0] ram1 [0:511] /*verilator public*/;
+
+  PkeCore u (
+    .Clk(clk), .Resetn(resetn), .PkeIR(ir), .NLen(nlen), .ELen(elen), .N0Dat(n0),
+    .PkeStart(start), .PkeInt(done), .ModInvRdy(mirdy), .parityerr(perr),
+    .mmsel(1'b0), .mimm_opt(8'h0), .mimm_dbrnd(64'h0),
+    .PkeRamRd0(rd0), .PkeRamWr0(wr0), .PkeRamAddr0(a0), .PkeRamDat0(wd0), .RamPkeDat0(rq0),
+    .PkeRamRd1(rd1), .PkeRamWr1(wr1), .PkeRamAddr1(a1), .PkeRamDat1(wd1), .RamPkeDat1(rq1),
+    .cmsatpg(1'b0), .cmsbist(1'b0), .rbs(rbs)
+  );
+
+  always @(posedge clk) begin
+    if (rd0) rq0 <= ram0[a0];
+    if (rd1) rq1 <= ram1[a1];
+    if (wr0) ram0[a0] <= wd0;
+    if (wr1) ram1[a1] <= wd1;
+    if (bd_we && !bd_sel) ram0[bd_addr] <= bd_wdata;
+    if (bd_we &&  bd_sel) ram1[bd_addr] <= bd_wdata;
+  end
+  assign bd_rdata = bd_sel ? ram1[bd_addr] : ram0[bd_addr];
+  assign qreg = u.uQCal.QReg;
+  assign qstate = u.uQCal.QState;
+endmodule

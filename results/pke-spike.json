@@ -1,0 +1,799 @@
+{
+ "about": "Public-key engine of the Baochip-1x crypto block, published RTL in Verilator (ADR 0036).",
+ "rtl": {
+  "repo": "https://github.com/baochip/baochip-1x",
+  "commit": "750f0e844bfd0a1bb238aa40c99ee1949e3f7ed5"
+ },
+ "simulator": "Verilator 5.020 2024-01-01 rev (Debian 5.020-1)",
+ "bus_clock_period_steps": 4,
+ "stuck_state": "0x71",
+ "verdict": "B",
+ "scenarios": [
+  {
+   "name": "same",
+   "pke_period": 4,
+   "pke_en": 1,
+   "jobs": [
+    {
+     "job": "invinit",
+     "result": "done",
+     "cycles": 56,
+     "states": [
+      {
+       "state": "0x00",
+       "cycle": 0
+      },
+      {
+       "state": "0x57",
+       "cycle": 1
+      },
+      {
+       "state": "0x58",
+       "cycle": 19
+      },
+      {
+       "state": "0x56",
+       "cycle": 37
+      },
+      {
+       "state": "0xff",
+       "cycle": 55
+      },
+      {
+       "state": "0x00",
+       "cycle": 56
+      }
+     ],
+     "flags": "0x09"
+    },
+    {
+     "job": "rsainit",
+     "result": "done",
+     "cycles": 1325,
+     "states": [
+      {
+       "state": "0x00",
+       "cycle": 0
+      },
+      {
+       "state": "0x50",
+       "cycle": 1
+      },
+      {
+       "state": "0x71",
+       "cycle": 19
+      },
+      {
+       "state": "0xff",
+       "cycle": 1324
+      },
+      {
+       "state": "0x00",
+       "cycle": 1325
+      }
+     ],
+     "flags": "0x0b"
+    },
+    {
+     "job": "gcd",
+     "result": "done",
+     "cycles": 226,
+     "states": [
+      {
+       "state": "0x00",
+       "cycle": 0
+      },
+      {
+       "state": "0x14",
+       "cycle": 1
+      },
+      {
+       "state": "0x15",
+       "cycle": 19
+      },
+      {
+       "state": "0x70",
+       "cycle": 37
+      },
+      {
+       "state": "0x36",
+       "cycle": 207
+      },
+      {
+       "state": "0xff",
+       "cycle": 225
+      },
+      {
+       "state": "0x00",
+       "cycle": 226
+      }
+     ],
+     "a": "0xc",
+     "b": "0x12",
+     "want": "0x6",
+     "got": "0x6",
+     "ok": true
+    },
+    {
+     "job": "gcd",
+     "result": "done",
+     "cycles": 1258,
+     "states": [
+      {
+       "state": "0x00",
+       "cycle": 0
+      },
+      {
+       "state": "0x14",
+       "cycle": 1
+      },
+      {
+       "state": "0x15",
+       "cycle": 19
+      },
+      {
+       "state": "0x70",
+       "cycle": 37
+      },
+      {
+       "state": "0x36",
+       "cycle": 1239
+      },
+      {
+       "state": "0xff",
+       "cycle": 1257
+      },
+      {
+       "state": "0x00",
+       "cycle": 1258
+      }
+     ],
+     "a": "0x6e5d4c07",
+     "b": "0x342a18ad",
+     "want": "0x61",
+     "got": "0x61",
+     "ok": true
+    },
+    {
+     "job": "gcd",
+     "result": "done",
+     "cycles": 11650,
+     "states": [
+      {
+       "state": "0x00",
+       "cycle": 0
+      },
+      {
+       "state": "0x14",
+       "cycle": 1
+      },
+      {
+       "state": "0x15",
+       "cycle": 19
+      },
+      {
+       "state": "0x70",
+       "cycle": 37
+      },
+      {
+       "state": "0x36",
+       "cycle": 11631
+      },
+      {
+       "state": "0xff",
+       "cycle": 11649
+      },
+      {
+       "state": "0x00",
+       "cycle": 11650
+      }
+     ],
+     "a": "0x7fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffed",
+     "b": "0x7fffffffffffffffffffffffffffffff",
+     "want": "0x1",
+     "got": "0x1",
+     "ok": true
+    },
+    {
+     "job": "gcd",
+     "result": "done",
+     "cycles": 7897,
+     "states": [
+      {
+       "state": "0x00",
+       "cycle": 0
+      },
+      {
+       "state": "0x14",
+       "cycle": 1
+      },
+      {
+       "state": "0x15",
+       "cycle": 19
+      },
+      {
+       "state": "0x70",
+       "cycle": 37
+      },
+      {
+       "state": "0x36",
+       "cycle": 7878
+      },
+      {
+       "state": "0xff",
+       "cycle": 7896
+      },
+      {
+       "state": "0x00",
+       "cycle": 7897
+      }
+     ],
+     "a": "0x300000000000000000000000000000000000000000000000000",
+     "b": "0x240000000000000000000000000000000000000",
+     "want": "0xc0000000000000000000000000000000000000",
+     "got": "0xc0000000000000000000000000000000000000",
+     "ok": true
+    }
+   ]
+  },
+  {
+   "name": "slow",
+   "pke_period": 12,
+   "pke_en": 1,
+   "jobs": [
+    {
+     "job": "invinit",
+     "result": "done",
+     "cycles": 56,
+     "states": [
+      {
+       "state": "0x00",
+       "cycle": 0
+      },
+      {
+       "state": "0x57",
+       "cycle": 1
+      },
+      {
+       "state": "0x58",
+       "cycle": 19
+      },
+      {
+       "state": "0x56",
+       "cycle": 37
+      },
+      {
+       "state": "0xff",
+       "cycle": 55
+      },
+      {
+       "state": "0x00",
+       "cycle": 56
+      }
+     ],
+     "flags": "0x09"
+    },
+    {
+     "job": "rsainit",
+     "result": "done",
+     "cycles": 3891,
+     "states": [
+      {
+       "state": "0x00",
+       "cycle": 0
+      },
+      {
+       "state": "0x50",
+       "cycle": 1
+      },
+      {
+       "state": "0x71",
+       "cycle": 19
+      },
+      {
+       "state": "0xff",
+       "cycle": 3890
+      },
+      {
+       "state": "0x00",
+       "cycle": 3891
+      }
+     ],
+     "flags": "0x0b"
+    },
+    {
+     "job": "gcd",
+     "result": "done",
+     "cycles": 522,
+     "states": [
+      {
+       "state": "0x00",
+       "cycle": 0
+      },
+      {
+       "state": "0x14",
+       "cycle": 1
+      },
+      {
+       "state": "0x15",
+       "cycle": 19
+      },
+      {
+       "state": "0x70",
+       "cycle": 37
+      },
+      {
+       "state": "0x36",
+       "cycle": 503
+      },
+      {
+       "state": "0xff",
+       "cycle": 521
+      },
+      {
+       "state": "0x00",
+       "cycle": 522
+      }
+     ],
+     "a": "0xc",
+     "b": "0x12",
+     "want": "0x6",
+     "got": "0x6",
+     "ok": true
+    },
+    {
+     "job": "gcd",
+     "result": "done",
+     "cycles": 3620,
+     "states": [
+      {
+       "state": "0x00",
+       "cycle": 0
+      },
+      {
+       "state": "0x14",
+       "cycle": 1
+      },
+      {
+       "state": "0x15",
+       "cycle": 19
+      },
+      {
+       "state": "0x70",
+       "cycle": 37
+      },
+      {
+       "state": "0x36",
+       "cycle": 3601
+      },
+      {
+       "state": "0xff",
+       "cycle": 3619
+      },
+      {
+       "state": "0x00",
+       "cycle": 3620
+      }
+     ],
+     "a": "0x6e5d4c07",
+     "b": "0x342a18ad",
+     "want": "0x61",
+     "got": "0x61",
+     "ok": true
+    },
+    {
+     "job": "gcd",
+     "result": "done",
+     "cycles": 34796,
+     "states": [
+      {
+       "state": "0x00",
+       "cycle": 0
+      },
+      {
+       "state": "0x14",
+       "cycle": 1
+      },
+      {
+       "state": "0x15",
+       "cycle": 19
+      },
+      {
+       "state": "0x70",
+       "cycle": 37
+      },
+      {
+       "state": "0x36",
+       "cycle": 34777
+      },
+      {
+       "state": "0xff",
+       "cycle": 34795
+      },
+      {
+       "state": "0x00",
+       "cycle": 34796
+      }
+     ],
+     "a": "0x7fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffed",
+     "b": "0x7fffffffffffffffffffffffffffffff",
+     "want": "0x1",
+     "got": "0x1",
+     "ok": true
+    },
+    {
+     "job": "gcd",
+     "result": "done",
+     "cycles": 23537,
+     "states": [
+      {
+       "state": "0x00",
+       "cycle": 0
+      },
+      {
+       "state": "0x14",
+       "cycle": 1
+      },
+      {
+       "state": "0x15",
+       "cycle": 19
+      },
+      {
+       "state": "0x70",
+       "cycle": 37
+      },
+      {
+       "state": "0x36",
+       "cycle": 23518
+      },
+      {
+       "state": "0xff",
+       "cycle": 23536
+      },
+      {
+       "state": "0x00",
+       "cycle": 23537
+      }
+     ],
+     "a": "0x300000000000000000000000000000000000000000000000000",
+     "b": "0x240000000000000000000000000000000000000",
+     "want": "0xc0000000000000000000000000000000000000",
+     "got": "0xc0000000000000000000000000000000000000",
+     "ok": true
+    }
+   ]
+  },
+  {
+   "name": "fast",
+   "pke_period": 2,
+   "pke_en": 1,
+   "jobs": [
+    {
+     "job": "invinit",
+     "result": "done",
+     "cycles": 56,
+     "states": [
+      {
+       "state": "0x00",
+       "cycle": 0
+      },
+      {
+       "state": "0x57",
+       "cycle": 1
+      },
+      {
+       "state": "0x58",
+       "cycle": 19
+      },
+      {
+       "state": "0x56",
+       "cycle": 37
+      },
+      {
+       "state": "0xff",
+       "cycle": 55
+      },
+      {
+       "state": "0x00",
+       "cycle": 56
+      }
+     ],
+     "flags": "0x09"
+    },
+    {
+     "job": "rsainit",
+     "result": "done",
+     "cycles": 683,
+     "states": [
+      {
+       "state": "0x00",
+       "cycle": 0
+      },
+      {
+       "state": "0x50",
+       "cycle": 1
+      },
+      {
+       "state": "0x71",
+       "cycle": 19
+      },
+      {
+       "state": "0xff",
+       "cycle": 682
+      },
+      {
+       "state": "0x00",
+       "cycle": 683
+      }
+     ],
+     "flags": "0x0b"
+    },
+    {
+     "job": "gcd",
+     "result": "done",
+     "cycles": 151,
+     "states": [
+      {
+       "state": "0x00",
+       "cycle": 0
+      },
+      {
+       "state": "0x14",
+       "cycle": 1
+      },
+      {
+       "state": "0x15",
+       "cycle": 19
+      },
+      {
+       "state": "0x70",
+       "cycle": 37
+      },
+      {
+       "state": "0x36",
+       "cycle": 132
+      },
+      {
+       "state": "0xff",
+       "cycle": 150
+      },
+      {
+       "state": "0x00",
+       "cycle": 151
+      }
+     ],
+     "a": "0xc",
+     "b": "0x12",
+     "want": "0x6",
+     "got": "0x6",
+     "ok": true
+    },
+    {
+     "job": "gcd",
+     "result": "done",
+     "cycles": 667,
+     "states": [
+      {
+       "state": "0x00",
+       "cycle": 0
+      },
+      {
+       "state": "0x14",
+       "cycle": 1
+      },
+      {
+       "state": "0x15",
+       "cycle": 19
+      },
+      {
+       "state": "0x70",
+       "cycle": 37
+      },
+      {
+       "state": "0x36",
+       "cycle": 648
+      },
+      {
+       "state": "0xff",
+       "cycle": 666
+      },
+      {
+       "state": "0x00",
+       "cycle": 667
+      }
+     ],
+     "a": "0x6e5d4c07",
+     "b": "0x342a18ad",
+     "want": "0x61",
+     "got": "0x61",
+     "ok": true
+    },
+    {
+     "job": "gcd",
+     "result": "done",
+     "cycles": 5863,
+     "states": [
+      {
+       "state": "0x00",
+       "cycle": 0
+      },
+      {
+       "state": "0x14",
+       "cycle": 1
+      },
+      {
+       "state": "0x15",
+       "cycle": 19
+      },
+      {
+       "state": "0x70",
+       "cycle": 37
+      },
+      {
+       "state": "0x36",
+       "cycle": 5844
+      },
+      {
+       "state": "0xff",
+       "cycle": 5862
+      },
+      {
+       "state": "0x00",
+       "cycle": 5863
+      }
+     ],
+     "a": "0x7fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffed",
+     "b": "0x7fffffffffffffffffffffffffffffff",
+     "want": "0x1",
+     "got": "0x1",
+     "ok": true
+    },
+    {
+     "job": "gcd",
+     "result": "done",
+     "cycles": 3987,
+     "states": [
+      {
+       "state": "0x00",
+       "cycle": 0
+      },
+      {
+       "state": "0x14",
+       "cycle": 1
+      },
+      {
+       "state": "0x15",
+       "cycle": 19
+      },
+      {
+       "state": "0x70",
+       "cycle": 37
+      },
+      {
+       "state": "0x36",
+       "cycle": 3968
+      },
+      {
+       "state": "0xff",
+       "cycle": 3986
+      },
+      {
+       "state": "0x00",
+       "cycle": 3987
+      }
+     ],
+     "a": "0x300000000000000000000000000000000000000000000000000",
+     "b": "0x240000000000000000000000000000000000000",
+     "want": "0xc0000000000000000000000000000000000000",
+     "got": "0xc0000000000000000000000000000000000000",
+     "ok": true
+    }
+   ]
+  },
+  {
+   "name": "stopped",
+   "pke_period": 0,
+   "pke_en": 1,
+   "jobs": [
+    {
+     "job": "invinit",
+     "result": "done",
+     "cycles": 56,
+     "states": [
+      {
+       "state": "0x00",
+       "cycle": 0
+      },
+      {
+       "state": "0x57",
+       "cycle": 1
+      },
+      {
+       "state": "0x58",
+       "cycle": 19
+      },
+      {
+       "state": "0x56",
+       "cycle": 37
+      },
+      {
+       "state": "0xff",
+       "cycle": 55
+      },
+      {
+       "state": "0x00",
+       "cycle": 56
+      }
+     ],
+     "flags": "0x09"
+    },
+    {
+     "job": "rsainit",
+     "result": "timeout",
+     "cycles": 400000,
+     "states": [
+      {
+       "state": "0x00",
+       "cycle": 0
+      },
+      {
+       "state": "0x50",
+       "cycle": 1
+      },
+      {
+       "state": "0x71",
+       "cycle": 19
+      }
+     ],
+     "flags": "0x09"
+    },
+    {
+     "job": "rsainit-after-restart",
+     "result": "done",
+     "cycles": 1295,
+     "states": [
+      {
+       "state": "0x71",
+       "cycle": 0
+      },
+      {
+       "state": "0xff",
+       "cycle": 1294
+      },
+      {
+       "state": "0x00",
+       "cycle": 1295
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "core_j0": [
+  {
+   "n": "0xffffffff00000001000000000000000000000000ffffffffffffffffffffffff",
+   "result": "done",
+   "cycles": 1281,
+   "want": "0xffffffff00000002000000000000000000000001000000000000000000000001",
+   "got": "0xffffffff00000002000000000000000000000001000000000000000000000001",
+   "ok": true
+  },
+  {
+   "n": "0x64774b84f38512bf6730d2a0f6b0f6241eabfffeb153ffffb9feffffffffaaab",
+   "result": "done",
+   "cycles": 1281,
+   "want": "0x19ecca0e8eb2db4c16ef2ef0c8e30b48286adb92d9d113e889f3fffcfffcfffd",
+   "got": "0x19ecca0e8eb2db4c16ef2ef0c8e30b48286adb92d9d113e889f3fffcfffcfffd",
+   "ok": true
+  },
+  {
+   "n": "0x17",
+   "result": "done",
+   "cycles": 1281,
+   "want": "0x21642c8590b21642c8590b21642c8590b21642c8590b21642c8590b21642c859",
+   "got": "0x21642c8590b21642c8590b21642c8590b21642c8590b21642c8590b21642c859",
+   "ok": true
+  }
+ ],
+ "wrong": []
+}
