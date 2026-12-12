@@ -9,6 +9,12 @@ explains it (`docs/decisions/`).
 
 ### Added
 
+- The board kit talks to a Dabao as its firmware expects (ADR 0043): commands end with CR, which both the boot
+  loader `boot1` and the Xous console run, where the kit used to send LF only. The first probe of each port, with
+  the bytes the board sent, is kept in the `.txt` file and the result; a board in `boot1` is sent `boot`, as the
+  official VS Code extension does, and other USB ports are tried when `--port` does not answer. A port that is not
+  a Xous console stops the run with exit 2 and says what was seen. Both kit zips are built again, and a test
+  runs the unzipped kit against a fake board in `boot1` and a silent one.
 - The modular product (`RSAMM`) of the public-key engine in `make pke-spike` and `docs/PKE-STALL.md`
   (ADR 0042): 4 products at 3 engine clock settings, each equal to Python's `x * y % n`, so the table has 17
   numbered operations. The product needs H = 2⁵¹² mod n; the harness now writes the start value of the H

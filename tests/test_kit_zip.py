@@ -5,6 +5,7 @@ newest results file with a quoted `for /f` command."""
 from __future__ import annotations
 
 import hashlib
+import json
 import os
 import shutil
 import subprocess
@@ -20,9 +21,18 @@ sys.path.insert(0, str(REPO / "tools"))
 import kit_zip  # noqa: E402
 import lint_docs  # noqa: E402
 
+try:
+    import serial  # noqa: F401  (run.sh would install it with pip)
+except ImportError:  # pragma: no cover
+    serial = None
+else:
+    sys.path.insert(0, str(REPO / "tests"))
+    from fake_console import FakeConsole
+
 CFG = tomllib.loads((REPO / "config" / "kit.toml").read_text())
 RULES = lint_docs.text_rules(lint_docs.load_config(REPO, Path("config/lint.toml")))
 # A git hook may export these and point git at the real repository.
+RUN_TIMEOUT_S = 120
 CLEAN_ENV = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
 
 
@@ -126,6 +136,38 @@ class KitZip(unittest.TestCase):
         for bat in (REPO / "silicon" / "run.bat", REPO / "silicon" / "ms" / "JALANKAN.bat"):
             text = bat.read_text()
             self.assertIn("in ('dir /b /o-d results\\*.txt 2^>nul') do", text, bat.name)
+
+
+    @unittest.skipIf(serial is None, "pyserial is not installed")
+    def test_unzipped_kit_boots_a_boot1_board_and_reports_a_silent_one(self):
+        # The kit as the user gets it: unzip, then sh run.sh, against two fake boards.
+        paths, _ = self.build()
+        unzipped = Path(self.tmp.name) / "unzipped"
+        with zipfile.ZipFile(paths["en"]) as z:
+            z.extractall(unzipped)
+        kit = unzipped / CFG["root"]
+        expected = json.loads((kit / "expected.json").read_text())
+        n_runs = len(expected["tests"]) * len(expected["clocks"])
+
+        def run(mode):
+            with FakeConsole(expected, kit, mode) as fake:
+                proc = subprocess.run(["sh", str(kit / "run.sh"), "--port", fake.port], capture_output=True,
+                                      text=True, timeout=RUN_TIMEOUT_S, cwd=unzipped, env=CLEAN_ENV)
+                return proc, list(fake.received)
+
+        proc, received = run("boot1")
+        self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
+        self.assertEqual(received[:2], ["ver xous", "boot"])
+        self.assertIn("boot loader (boot1)", proc.stdout)
+        self.assertIn(f"Score: {n_runs} of {n_runs} readings match the RTL", proc.stdout)
+
+        proc, received = run("silent")
+        self.assertEqual(proc.returncode, 2, proc.stdout + proc.stderr)
+        self.assertEqual(received, [])
+        self.assertIn("0 bytes received", proc.stdout)
+        texts = [t.read_text() for t in (kit / "results").glob("*.txt")]
+        self.assertEqual(len(texts), 2, "one .txt file per run")
+        self.assertTrue(any("status: no-console" in t and "class: silent" in t for t in texts), texts)
 
 
 if __name__ == "__main__":

@@ -46,5 +46,6 @@ Each design decision in this repository is recorded in its own file in `decision
 | [0040](decisions/0040-hash-engine-table.md) | The hash engine table and the larger state run | accepted | 2026-12-12 |
 | [0041](decisions/0041-pages-manual-run-and-preview.md) | A manual Pages run and a link preview for the checker | accepted | 2026-12-12 |
 | [0042](decisions/0042-modular-product-needs-h.md) | The modular product needs H, and the harness supplies its start value | accepted | 2026-12-12 |
+| [0043](decisions/0043-board-console-line-ending.md) | The board kit ends commands with CR and says what a silent board sent | accepted | 2026-12-12 |
 
 A new decision adds a file in `decisions/` and a row here.
