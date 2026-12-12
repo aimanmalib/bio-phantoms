@@ -9,6 +9,8 @@ explains it (`docs/decisions/`).
 
 ### Added
 
+- A `crypto` step in `make live-demo` (`config/live_demo.toml`, `docs/LIVE-DEMO.md`): `make hash-check pke-check`,
+  then the hash and public-key engine tables. A rehearsal ran 7 of 7 steps in 23.6 s of the 180 s budget.
 - A table of the hash engine's Keccak core, `docs/HASH-MAP.md` (ADR 0040): what two other teams observed on their
   boards against the published RTL, and 258 states (256 random ones, up from 16) whose 25 lanes all equal the
   FIPS 202 specification. `make hash-map` writes it; `make hash-check`, part of `make check`, checks every state

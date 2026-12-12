@@ -9,9 +9,10 @@ the budget in `config/live_demo.toml`, or when a step changed a tracked file.
 
 1. `make fetch`, then `make live-demo` once. The first run builds the toolchain image and pulls the
    pinned bio-sim image. After that the steps need no network: every container runs with `--network none`.
-2. Check the last line: `live demo: 6 of 6 steps ok, ... s of a 180 s budget`. A rehearsal on our host
-   took 72.6 s (`docs/MEASURED.md`, section "Live demo").
-3. Open `docs/media/waveform.svg`, `docs/EVENTS-MAP.md` and the narrated video `video/demo.mp4` in tabs.
+2. Check the last line: `live demo: 7 of 7 steps ok, ... s of a 180 s budget`. The latest rehearsal time
+   is in `docs/MEASURED.md`, section "Live demo".
+3. Open `docs/media/waveform.svg`, `docs/EVENTS-MAP.md`, `docs/HASH-MAP.md`, `docs/PKE-STALL.md` and the
+   narrated video `video/demo.mp4` in tabs.
    If a step fails live, the same results are committed in `demo/stuck/RESULTS.md` and `repro/RESULTS.md`.
 4. For a slower pace on screen: `make live-demo PAUSE=1` waits for Enter between steps.
 
@@ -24,7 +25,8 @@ the budget in `config/live_demo.toml`, or when a step changed a tracked file.
 | 3–4 | `wave` | the pin of each build as text, then `docs/media/waveform.svg` |
 | 4–5 | `repro` | `make repro`: every known case replayed in the pinned simulator |
 | 5–6 | `board` | the board kit and its result files |
-| 6–8 | `events` | the second block: `make events-check`, then `docs/EVENTS-MAP.md` |
+| 6–7 | `events` | the second block: `make events-check`, then `docs/EVENTS-MAP.md` |
+| 7–8 | `crypto` | `make hash-check pke-check`, then `docs/HASH-MAP.md` and `docs/PKE-STALL.md` |
 | 8–10 | questions | |
 
 ### The problem · `problem`
@@ -66,6 +68,15 @@ and that it is meant for a test board only.
 `docs/EVENTS-MAP.md`: the same method, a specification and a sweep of the RTL, applied to a second
 block. When several writers set or clear it in the same cycle, only one set and one clear count, in the
 order host, core 0, 1, 2, 3; the rest are lost with no error. A bit set and cleared in one cycle keeps its value.
+
+### The crypto engines · `crypto`
+
+`make hash-check pke-check` rebuilds both tables from the committed simulation results and exits 1 on
+any difference. Then open `docs/HASH-MAP.md`: in the published RTL the hash engine's "SHA3" mode is the
+raw Keccak permutation, and each board observation in its table matches the RTL. Then
+`docs/PKE-STALL.md`: two teams measured the public-key engine stuck on their boards; in the published RTL
+the same jobs finish with the right answers whenever the engine clock runs. Say plainly that the board
+columns are their measurements, not ours, and that the simulation does not tell which part of the chip differs.
 
 ## Questions
 

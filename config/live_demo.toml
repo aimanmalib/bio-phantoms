@@ -59,3 +59,8 @@ results = "silicon/results"
 id = "events"
 title = "Second block: the event register"
 run = ["make", "-s", "events-check"]
+
+[[step]]
+id = "crypto"
+title = "Third and fourth blocks: the hash and public-key engines in the published RTL"
+run = ["make", "hash-check", "pke-check"]

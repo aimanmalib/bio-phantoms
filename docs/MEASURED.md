@@ -345,3 +345,4 @@ comes from the RTL table in `silicon/xous/src/fake.rs`.
 | Date (UTC) | Command | Result |
 |---|---|---|
 | 2026-12-08 | `time make live-demo` (rehearsal; images already present) | 6 of 6 steps ok in 72.6 s of a 180 s budget: `build` (`make demo`) 41.6 s, `repro` (`make repro`, 26 cases, 26 match) 25.7 s, `events` (`make events-check`, 9 of 9 cases) 5.3 s, the three text steps under 0.1 s; no tracked file changed |
+| 2026-12-12 | `make fetch`, `make demo`, `make repro`, then `time make live-demo` three times, on a fresh virtual machine (2 vCPU, Docker 28.0.4) | 7 of 7 steps ok on each run, no tracked file changed: 41.7 s, then 23.7 s and 23.6 s of a 180 s budget (the first run builds the `events` image: that step took 19.7 s, then 1.2 s); `build` (`make demo`) 10.3 to 10.8 s, `repro` (`make repro`, 26 cases, 26 match) 11.5 s, `events` 9 of 9 cases, `crypto` (`make hash-check pke-check`) 0.1 s, the three text steps under 0.1 s |
