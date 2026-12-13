@@ -100,6 +100,9 @@ explains it (`docs/decisions/`).
 
 ### Changed
 
+- The video link in the README header, README.ms.md and the submission text points to the upload of the
+  current `video/demo.mp4` (five recorded scenes); a test checks that the upload row in `docs/MEASURED.md` for
+  the linked URL names the sha256 of that file.
 - The conclusion of `docs/PKE-STALL.md` (ADR 0044): a third team's SDK sets the engine clock before every
   operation and notes that the boot loader leaves it where the engine fails, so the two board stalls point to
   clock setup on the board, not to a difference between the chip and the published RTL. The README, its Malay
