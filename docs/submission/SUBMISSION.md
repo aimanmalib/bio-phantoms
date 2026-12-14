@@ -24,28 +24,29 @@ event lines, not storage. The docs list two errata: a register field that an ins
 FIFO (BUG 1) or halt the core (BUG 2). The toolchain checks for those two. I wanted to know if that list is complete.
 
 It is not, and plain C can hit it. `#define LED_PINS 0x00FF0000u` compiles to `lui x11,0xff0`. Bits 19 to 15 of that
-word are 30, the event register. Once the program sets an event mask, the core stops on that line and waits for an
-event it never asked for. The official post-link check says PASS. In simulation the LED pin never rises in 120,000
-cycles. `li x9, 1000000` has the same field, and two BIO programs in another team's repo contain it. It is latent
-there: they never set an event mask.
+word are 30, the event register. Once the program sets an event mask, the core stops on that line and waits for an event
+it never asked for. The official post-link check says PASS. In simulation the LED pin never rises in 120,000 cycles.
 
 How I checked: I wrote down, as code, which side effects each instruction may have. Then I ran 1,310,224 cases on the
-unmodified RTL in Verilator. Every mismatch matches one written rule; 0 are left over. A bounded SymbiYosys check,
-depth 25 from reset, finds no phantom access outside the map.
+unmodified RTL in Verilator. Every mismatch matches one written rule; 0 are left over. A bounded SymbiYosys check, depth
+25 from reset, finds no phantom access outside the map.
 
-What works today: the official check misses 288,632 of the 303,347 words that hit a phantom register. With my patches
-to bio_errata_check.py and clang2rustasm.py it misses 0, and the same C file lights its pin at cycle 110. `make repro`
-replays 26 known cases in the pinned bio-sim image and all 26 match. Public CI runs it on every push. The patches are
-filed as bio-sim pull requests 9 and 11, xous-core pull request 1035 and baochip-1x issue 28.
+What works today: the official check misses 288,632 of the 303,347 words that hit a phantom register. With my patches to
+bio_errata_check.py and clang2rustasm.py it misses 0, and the same C file lights its pin at cycle 110. `make repro`
+replays 26 known cases in the pinned bio-sim image and all 26 match. The patches are filed upstream: bio-sim pull
+requests 9 and 11, xous-core pull request 1035, baochip-1x issue 28. A browser page runs the same check on pasted
+instruction words.
 
-The same method found lost writes in two more places: the event register (4,440 of 22,100 cases), and FIFO writes that
-are documented to halt when contested (1,184 of 2,272). Two other teams saw the public-key engine hang on their
-boards. The published RTL finishes the same jobs, so the likely cause is clock setup.
+The method also found lost writes in the event register (4,440 of 22,100 cases) and in contested FIFO writes (1,184 of
+2,272).
 
-On a board: a volunteer ran my replay kit on 12 December, but the board sat in its boot loader and no test ran. The
-kit now sends `boot` first. Every number above comes from the RTL, not from silicon.
+I have no board. On 14 December the author of another entry, Bao ECU, ran my nine kit tests on their Dabao at both
+dividers, bare metal from their own C SDK. They reported 16 of 18 readings matching the RTL: BUG 1, BUG 2 and H1, a
+field-20 case the docs do not list, reproduce on silicon (BUG 2 and H1 at the even divider only). The two misses are
+test t3 (H2). Their log is not yet public. Other teams' published board logs agree with the RTL wherever they can be
+judged: 2 BIO records match, 0 differ.
 
-Next: run the kit on a real Dabao, and get the patched check merged upstream.
+Next: the log of that run, and the patched check merged.
 
 ## Which parts of the Baochip silicon does it use?
 
@@ -56,26 +57,28 @@ BIO cores, MMU / Xous, Crypto / Signing
 All of the code in the repo is new. I started on 13 November, ten days into the hackathon.
 
 New: the executable spec of the BIO register table, the sweep driver and classifier, the generated errata map, the
-formal properties, the C demo, the patches to bio-sim's check and rewriter with their tests, the event register and FIFO
-sweeps with their maps, Verilator harnesses for two engines of the crypto block (public-key, and the Keccak core of the hash engine), each with a table of two other teams' board results against the published RTL, the board replay kit, the Xous app, the scan of other entries, the upstream issue, and the pull requests to bio-sim and
-xous-core. The Xous app runs as a Xous process under the kernel in hosted mode (make xous-emu, 608 of 608 readings
-match); its BIO answers come from the RTL table, not the chip.
+formal properties, the C demo, the patches to bio-sim's check and rewriter with their tests, the browser checker, the
+event register and FIFO sweeps with their maps, Verilator harnesses for two engines of the crypto block (public-key, and
+the Keccak core of the hash engine), the tables that set other teams' board logs against the published RTL, the board
+replay kit, the Xous app, the scan of other entries, the upstream issue, and the pull requests to bio-sim and xous-core.
+The Xous app runs as a Xous process under the kernel in hosted mode (make xous-emu, 608 of 608 readings match); its BIO
+answers come from the RTL table, not the chip.
 
 Brought in and used unchanged, at pinned commits: bio-sim and its Docker image, the RTL and the errata page from
-baochip-1x (fetched and checked by hash, not copied), xous-core, Verilator, SymbiYosys, and bio-loader's upload
-format.
+baochip-1x (fetched and checked by hash, not copied), xous-core, Verilator, SymbiYosys, and bio-loader's upload format.
 
 ## Why did you build it and what problem does it solve?
 
-Anyone who writes a BIO program can hit this with a normal constant, and the core stalls with no error message. Teams
-in this hackathon already ship BIO code to real boards, and one team's repo has the latent word in two programs. The
-patched check catches these words right after linking, before they reach a board. The full list also helps whoever
-maintains bio-sim. I picked this because the RTL is published. On a closed chip I could not have checked any of it.
+Anyone who writes a BIO program can hit this with a normal constant, and the core stalls with no error message. Teams in
+this hackathon already ship BIO code to real boards. I scanned 27 distinct BIO programs from 23 other public entries:
+the official check reports 0 words, the patched check reports 8, all latent for now. The patched check catches these
+words right after linking, before they reach a board. The full list also helps whoever maintains bio-sim, and the author
+of the official check already names my pull request 9 in their pull request 10. I picked this because the RTL is
+published. On a closed chip I could not have checked any of it.
 
 ## How did you use AI and for what?
 
-I used Claude Code (Anthropic) to write the code, tests and docs in this repo, and the video script. The narration is
-my voice, cloned with ElevenLabs.
+I used Claude Code (Anthropic) to write the code, tests, docs and video script in this repo.
 
 ## Public source repo
 
@@ -102,6 +105,7 @@ cd bio-phantoms
 make repro
 make demo
 make test lint
+make web-serve   # the browser checker on http://127.0.0.1:8000
 
 make repro checks the RTL hashes, replays 26 known cases in the pinned bio-sim image and ends with "26 cases, 26 match".
 make demo first runs make fetch, which checks out the pinned upstream sources, then builds one C file three ways and

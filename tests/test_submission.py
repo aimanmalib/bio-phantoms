@@ -52,19 +52,18 @@ class Submission(unittest.TestCase):
     def test_board_status_and_brought_in(self):
         fields = {f["label"]: t for f, t in form_page.form_fields(self.cfg, self.text)}
         about = fields["What does it do and how does it work?"]
-        # The board paragraph says where the volunteer run stands; the li example is the second field-30 word.
-        self.assertRegex(about, r"(?m)^On a board: ")
-        self.assertIn("boot loader", about)
-        self.assertIn("1000000", about)
-        # The form asks what comes next; the board paragraph names it.
-        self.assertRegex(about, r"\bNext: ")
-        # "Next" is its own closing paragraph and names the board run.
-        self.assertRegex(about, r"(?m)^Next: run the kit on a real Dabao")
+        # The board paragraph reports another team's run as theirs: sourced, with their log not yet public.
+        self.assertRegex(about, r"(?m)^I have no board\. ")
+        self.assertIn("16 of 18", about)
+        self.assertIn("Their log is not yet public.", about)
+        self.assertNotIn("on my board", about.lower())
+        # The form asks what comes next; "Next" is its own closing paragraph.
+        self.assertRegex(about, r"(?m)^Next: ")
         why = fields["Why did you build it and what problem does it solve?"]
         self.assertIn("On a closed chip I could not have checked any of it.", why)
         built = fields["What did you build during the hackathon?"]
         self.assertRegex(built, r"(?m)^New: ")
-        self.assertRegex(built, r"(?m)^Brought in ")
+        self.assertRegex(built, r"(?m)^Brought in and used unchanged")
         self.assertIn("Why did you build it and what problem does it solve?", fields)
 
     def test_track_ticks_the_four_tracks_the_repo_covers(self):
@@ -101,6 +100,9 @@ class Submission(unittest.TestCase):
         self.assertLessEqual(len(answer.split()), 60)
         pattern = r"AI disclosure|Claude|ChatGPT|LLM|generated with AI|AI[- ]assisted|language model|ElevenLabs"
         self.assertRegex(answer, pattern)
+        # One plain sentence; the narration label is not part of the answer.
+        self.assertEqual(answer.count(". "), 0)
+        self.assertNotIn("ElevenLabs", answer)
         rest = "\n".join(t for h, t in form_page.sections(self.text) if h != label)
         self.assertIsNone(re.search(pattern, rest, re.I))
 
