@@ -70,6 +70,13 @@ class VideoLink(unittest.TestCase):
         md = f"# x\n\n{SECTION}\n\nThe unlisted YouTube link of the demo video.\n\n## Next\n\ny\n"
         self.assertNotRegex(submission_url(md), "^" + URL + "$")
 
+    def test_one_video_link_in_the_readme_head(self):
+        """The first 60 lines link the video once: no second link to the file in the repo."""
+        for page in ("README.md", "README.ms.md"):
+            head = "\n".join((ROOT / page).read_text(encoding="utf-8").splitlines()[:60])
+            self.assertEqual(len(re.findall(r'href="https://youtu', head)), 1, page)
+            self.assertNotIn('href="video/demo.mp4"', head, page)
+
 
 if __name__ == "__main__":
     unittest.main()

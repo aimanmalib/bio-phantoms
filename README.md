@@ -5,7 +5,7 @@
 <p align="center"><a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache--2.0-0b1010" alt="License: Apache-2.0"></a> <a href="https://github.com/aimanmalib/bio-phantoms/actions/workflows/ci.yml"><img src="https://github.com/aimanmalib/bio-phantoms/actions/workflows/ci.yml/badge.svg" alt="CI: tests, lint and replay"></a> <img src="https://img.shields.io/badge/Dabao%20Open%20Hardware%20Hackathon-entry-ff2f00" alt="Entry for the Dabao Open Hardware Hackathon"></p>
 
 <p align="center"><b>Every phantom register access in the Baochip BIO, mapped from the published RTL, with a replay kit for a stock Dabao</b> · <i>Setiap capaian daftar hantu dalam BIO Baochip, dipetakan daripada RTL yang diterbitkan</i><br>
-<a href="https://youtu.be/79bKEI8wahQ">▶ Video, 143.1 s</a> (<a href="video/demo.mp4">file</a>) · <a href="#judges-in-2-minutes">Judges in 2 minutes</a> · <a href="docs/WRITEUP.md">Write-up</a> · <a href="docs/METHOD.md">Method</a> · <a href="README.ms.md">Bahasa Melayu</a><br>
+<a href="https://youtu.be/79bKEI8wahQ">▶ Video, 143.1 s</a> · <a href="#judges-in-2-minutes">Judges in 2 minutes</a> · <a href="docs/WRITEUP.md">Write-up</a> · <a href="docs/METHOD.md">Method</a> · <a href="README.ms.md">Bahasa Melayu</a><br>
 Built in Malaysia by Aiman Malib · <a href="https://aimanmalib.com">aimanmalib.com</a> · <a href="https://sasateguh.com">Sasa Teguh</a></p>
 
 Over 1,310,224 simulated cases, the official post-link check misses 288,632 of the 303,347 instruction words that hit a phantom register; with the patched tools it misses 0.
@@ -36,10 +36,10 @@ What to expect:
 - `make demo` first runs `make fetch` (pinned upstream sources into `build/upstream/`; a second run reuses them), then
   writes `demo/stuck/RESULTS.md`: the `stuck` build passes the official check and its pin never rises in
   120,000 cycles; the `control` build rises at cycle 80; the `patched` build (same source, patched tools) at cycle 110.
-- The same `make test`, `make lint`, `make repro` and `make demo` run on every push in the public CI, which keeps the
-  demo's result table and simulator logs (`.github/workflows/ci.yml`, ADR 0024 and ADR 0033).
+- The same four targets run on every push in the public CI, which keeps the demo's result table and simulator logs (ADR 0024, 0033).
 - Try it in the browser, no Docker: `make web-serve`, open the address it prints, press "Load example" or paste
   `objdump -d` output (`web/`, [screenshot](docs/media/web-checker.png)). It runs the same tables as the Python reference.
+- If you have a Dabao, [`silicon/run.sh`](#run-it-on-a-dabao) checks it over the stock console in about a minute (55.8 s on the fake console, which waits out each read timeout like a board). Nothing is flashed, and a board in its boot loader is handled.
 
 ## What I found
 
@@ -111,7 +111,7 @@ is a finding; please open an issue with the files from `silicon/results/`.
 
 `make check` runs the unit tests, the number check and a fast check of each result: the executable specification, a
 sample of the sweep, the quick replay, the patched tools against the sweep, the board kit against a fake console, the
-contexts and the header mark. `make test lint` gives 677 tests passing (14 skip before `make fetch`) and 0 lint
+contexts and the header mark. `make test lint` gives 678 tests passing (14 skip before `make fetch`) and 0 lint
 problems; M8 in `docs/MEASURED.md` times all three from a fresh copy, `docs/METHOD.md` lists the rebuild targets.
 
 ## Method

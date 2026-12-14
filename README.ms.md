@@ -3,7 +3,7 @@
 <h1 align="center">bio-phantoms</h1>
 
 <p align="center"><i>Setiap capaian daftar hantu dalam BIO Baochip, dipetakan daripada RTL yang diterbitkan</i><br>
-<a href="README.md">English</a> · <a href="https://youtu.be/79bKEI8wahQ">▶ Video, 143.1 s</a> (<a href="video/demo.mp4">fail</a>)</p>
+<a href="README.md">English</a> · <a href="https://youtu.be/79bKEI8wahQ">▶ Video, 143.1 s</a></p>
 
 ## Ringkasnya
 
@@ -53,6 +53,8 @@ make test lint   # ujian unit dan semakan angka dokumen
 ```
 
 `make demo` mengambil sumber hulu yang dipin sendiri (`make fetch`) sebelum membina.
+
+Ada Dabao? [`silicon/run.sh`](silicon/) menyemaknya melalui konsol stok dalam kira-kira seminit (55.8 s pada konsol palsu, yang menunggu setiap had masa bacaan seperti papan). Tiada perisian tegar ditulis, dan papan dalam pemuat but dikendalikan.
 
 Cuba dalam pelayar tanpa Docker: `make web-serve`, buka alamat yang dicetak, tekan "Muat contoh" atau tampal keluaran
 `objdump -d` (`web/`, dengan butang BM). Halaman itu memakai jadual yang sama dengan rujukan Python.
