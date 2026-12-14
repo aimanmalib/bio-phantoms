@@ -48,5 +48,6 @@ Each design decision in this repository is recorded in its own file in `decision
 | [0042](decisions/0042-modular-product-needs-h.md) | The modular product needs H, and the harness supplies its start value | accepted, amended by 0044 | 2026-12-12 |
 | [0043](decisions/0043-board-console-line-ending.md) | The board kit ends commands with CR and says what a silent board sent | accepted | 2026-12-12 |
 | [0044](decisions/0044-pke-stall-clock-setup.md) | PKE stall: clock setup, not a chip–RTL difference | accepted | 2026-12-12 |
+| [0045](decisions/0045-bio-boards.md) | Other teams' BIO board records, set against the RTL maps | accepted | 2026-12-14 |
 
 A new decision adds a file in `decisions/` and a row here.

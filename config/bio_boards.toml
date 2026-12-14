@@ -1,0 +1,92 @@
+# Settings for tools/bio_boards.py (`make bio-boards`, ADR 0045): public board
+# records of other teams that ran a BIO program on a Dabao, set against the BIO
+# maps of this repository. Their board, their log; nothing of theirs is built or
+# run here. Each row links one file at one pinned commit (40 hex) and quotes at
+# most two lines of it.
+#
+# `verdict` is one of the three in [page] verdicts; nothing else is accepted.
+# `rtl` names the source of the right-hand cell:
+#   "fifo"  the FIFO sweep (results/fifo-classes.json, docs/FIFO-MAP.md)
+#   "scan"  the hackathon scan of the same repository (results/hackathon-scan.json)
+#   "none"  no part of the published RTL can be compared; `why` says why
+# A row with "none" must say "cannot be judged from the log".
+
+[page]
+out = "docs/BIO-BOARDS.md"
+verdicts = ["matches the published RTL", "differs from the published RTL", "cannot be judged from the log"]
+# Words the page must not contain: it compares, it does not grade other teams.
+banned = ["our board", "on our Dabao", "bug", "mistake", "wrong"]
+
+[[team]]
+id = "baosieve"
+name = "BaoSieve"
+repo = "AjayCSE29/BaoSieve"
+commit = "2d6c526ea3c9cca00e3e9bd33159bccba97f2512"
+
+[[team]]
+id = "bao-ecu"
+name = "Bao ECU"
+repo = "ArmstrongSubero/bao-ecu"
+commit = "00960fc95c400d6e33732ac057c4002203d4b5aa"
+
+[[team]]
+id = "baoscope"
+name = "BaoScope"
+repo = "v1h44n17/baoscope"
+commit = "4c2eddceff33dc610b2c29f8d2a3f67be2e36b3a"
+
+[[team]]
+id = "tiffin"
+name = "tiffin"
+repo = "0xAkuti/tiffin"
+commit = "5a9f9c55ce4d8dabafe6a2994e16f4cd4053d743"
+
+[[row]]
+team = "baosieve"
+file = "evidence/dabao-live.log"
+lines = [106, 111]
+quote = ["[console] bio rx 2 2", "PASS post-lock SET_WINDOW: DENY_POLICY_LOCKED op=0x00 len=0 seq=0 x31_low8=0xd1 addr=0x000000 audit=0x0b000000,0xd1000000"]
+feature = "FIFO 0 between the host and core 0: the host writes words (`bio tx`), the core answers, the host reads two words back"
+rtl = "fifo"
+verdict = "matches the published RTL"
+why = "their run ends with 9 of 9 audit records; the FIFO hazards in the RTL need two writers in one cycle or a ninth entry, and their log grants FIFO 0 to core 0 alone"
+
+[[row]]
+team = "baosieve"
+file = "README.md"
+lines = [85, 85]
+quote = ["The audit word's timestamp byte is the real hardware `aclk_counter() & 0xff`; it records the low 8 bits only"]
+feature = "x31 (core id and cycle count) read by the program as a time stamp"
+rtl = "none"
+verdict = "cannot be judged from the log"
+why = "a cycle count has no expected value without the cycle the program started in; this repository has no sweep of x31 reads"
+
+[[row]]
+team = "bao-ecu"
+file = "README.md"
+lines = [52, 54]
+quote = ["BIO core 0 transmits with a program of 92 instructions and core 1 receives with one of 161.", "Lost arbitration and repeated frames were seen on the boards as well."]
+feature = "CAN transmit and receive on two BIO cores of two boards: quantum bit timing (x20), FIFOs to the main CPU"
+rtl = "scan"
+verdict = "matches the published RTL"
+why = "the programs on their boards contain no word where the BIO core does more than the instruction says, and their boards run them"
+
+[[row]]
+team = "baoscope"
+file = "captures/demo-scorecard.md"
+lines = [1, 3]
+quote = ["# BaoScope demo scorecard — 7/7 PASS", "Run 2026-11-14 16:05 on a Dabao (Baochip-1x) with the baoscope firmware; no external wiring (BIO self-test sources)."]
+feature = "BIO cores sample, pack and send pins to RAM; a spare core generates the test signal"
+rtl = "none"
+verdict = "cannot be judged from the log"
+why = "the BIO programs live in a branch of a xous-core fork, not at the pinned commit, so the hackathon scan found no program to compare; the log counts samples after the USB link"
+
+[[row]]
+team = "tiffin"
+file = "README.md"
+lines = [21, 22]
+quote = ["Every secret is used only after a touch of the Dabao's touch pad (a BIO core runs the sensor): a"]
+feature = "touch pad read by a BIO core"
+rtl = "none"
+verdict = "cannot be judged from the log"
+why = "the repository at this commit has no board log, and its BIO program is not in the hackathon scan"

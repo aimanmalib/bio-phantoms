@@ -9,6 +9,9 @@ explains it (`docs/decisions/`).
 
 ### Added
 
+- `docs/BIO-BOARDS.md` (`make bio-boards`, checked in `make check`): other teams' public BIO board records,
+  linked at pinned commits and set against the FIFO map and the hackathon scan, one of three verdicts per row
+  (ADR 0045).
 - The English board kit zip, with the Xous board image built at the tag, as a file on the 1.0.0 release.
 
 ## [1.0.0] - 2026-12-14
