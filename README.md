@@ -14,8 +14,8 @@ Other teams' public board logs agree with these RTL maps wherever a log can be j
 
 <p align="center"><img src="docs/media/bitfield.svg" width="720" alt="Bit diagram of the word lui x11,0xff0: the instruction reads no register, but the BIO core decodes bits 19 to 15 as register 30, halt to event, and waits"><br><img src="docs/media/waveform.svg" width="720" alt="LED pin traces from the demo: the control build rises at cycle 80, the patched build at cycle 110, the stuck build never rises in 120,000 cycles"></p>
 
-Silicon status: I have no board. On 14 December the Bao ECU author reported running the nine kit tests in `silicon/` on their Dabao at both dividers:
-16 of 18 readings match the RTL; BUG 1, BUG 2 and H1 reproduce (BUG 2 and H1 at the even divider only), t3 (H2) does not ([message](https://discord.com/channels/1443919088572432526/1562706331184402494/1581936804020621403), "reported by the Bao ECU author on their board; log requested; not my board"). The Xous app runs as a
+Silicon status: I have no board. On 14 December the Bao ECU author reported running the nine kit tests in `silicon/` on their Dabao at both dividers. 16 of 18 readings match the RTL.
+BUG 1, BUG 2 and H1 reproduce (BUG 2 and H1 at the even divider only); t3 (H2) does not. Source: [their message](https://discord.com/channels/1443919088572432526/1562706331184402494/1581936804020621403), "reported by the Bao ECU author on their board; log requested; not my board". The Xous app runs as a
 Xous process in hosted mode (`make xous-emu`); its BIO answers come from the RTL table, not the chip. Every number here has a row in `docs/MEASURED.md` with the command behind it.
 
 ## Judges in 2 minutes

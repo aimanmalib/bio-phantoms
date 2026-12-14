@@ -41,8 +41,8 @@ pemerhatian enjin cincang dua pasukan sepadan dalam 4 daripada 4 baris ([`docs/B
   (`docs/IRIS-CHECK.md`): imej mereka, bukan imej kami.
 - Tampalan untuk alat semakan rasmi dan penulis semula C ke himpunan, dengan ujian (`upstream/patches/`).
 - Kit ulang tayang untuk papan Dabao stok melalui konsol USB, tanpa tukar perisian tegar (`silicon/`).
-  Saya tiada papan. Pada 14 Disember pengarang Bao ECU melaporkan sembilan ujian kit berjalan pada Dabao mereka di kedua-dua pembahagi:
-  16 daripada 18 bacaan sepadan RTL; BUG 1, BUG 2 dan H1 berulang (BUG 2 dan H1 pada pembahagi genap sahaja), t3 (H2) tidak ([mesej](https://discord.com/channels/1443919088572432526/1562706331184402494/1581936804020621403), "reported by the Bao ECU author on their board; log requested; not my board").
+  Saya tiada papan. Pada 14 Disember pengarang Bao ECU melaporkan sembilan ujian kit berjalan pada Dabao mereka di kedua-dua pembahagi.
+  16 daripada 18 bacaan sepadan RTL. BUG 1, BUG 2 dan H1 berulang (BUG 2 dan H1 pada pembahagi genap sahaja); t3 (H2) tidak. Sumber: [mesej mereka](https://discord.com/channels/1443919088572432526/1562706331184402494/1581936804020621403), "reported by the Bao ECU author on their board; log requested; not my board".
   Kit yang sama dalam satu zip, dengan imej Xous papan, ialah `bio-phantoms-KIT-EN.zip` pada keluaran 1.0.0.
 
 Setiap angka dalam README bahasa Inggeris ada baris dalam `docs/MEASURED.md` bersama arahan yang menghasilkannya.
