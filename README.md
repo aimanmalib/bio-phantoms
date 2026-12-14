@@ -39,7 +39,7 @@ What to expect:
 - The same four targets run on every push in the public CI, which keeps the demo's result table and simulator logs (ADR 0024, 0033).
 - Try it in the browser, no Docker: `make web-serve`, open the address it prints, press "Load example" or paste
   `objdump -d` output (`web/`, [screenshot](docs/media/web-checker.png)). It runs the same tables as the Python reference.
-- If you have a Dabao, [`silicon/run.sh`](#run-it-on-a-dabao) checks it over the stock console in about a minute (55.8 s on the fake console, which waits out each read timeout like a board). Nothing is flashed, and a board in its boot loader is handled.
+- If you have a Dabao, [`silicon/run.sh`](#run-it-on-a-dabao) checks it in two to five minutes over the stock console, the time the kit's read-me plans for (55.8 s on the fake console, which waits out each read timeout like a board). Nothing is flashed, and a board in its boot loader is handled.
 
 ## What I found
 
