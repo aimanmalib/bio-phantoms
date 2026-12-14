@@ -19,34 +19,33 @@ Verification, BIO I/O engine, Tooling, Xous (Rust OS)
 
 ## What does it do and how does it work?
 
-The Baochip-1x has four BIO cores for real-time I/O. Their registers x16 to x31 are not storage: FIFOs, a quantum
-timer, GPIO and event lines. The docs list two errata: a register field that an instruction never reads can still pop
-a FIFO (BUG 1) or halt the core for a quantum (BUG 2). The toolchain checks for those two. I wanted to know if that
-list is complete.
+The Baochip-1x has four BIO cores for real-time I/O. Their registers x16 to x31 are FIFOs, a quantum timer, GPIO and
+event lines, not storage. The docs list two errata: a register field that an instruction never reads can still pop a
+FIFO (BUG 1) or halt the core (BUG 2). The toolchain checks for those two. I wanted to know if that list is complete.
 
 It is not, and plain C can hit it. `#define LED_PINS 0x00FF0000u` compiles to `lui x11,0xff0`. Bits 19 to 15 of that
 word are 30, the event register. Once the program sets an event mask, the core stops on that line and waits for an
 event it never asked for. The official post-link check says PASS. In simulation the LED pin never rises in 120,000
-cycles. `li x9, 1000000` has the same field, and two BIO programs of another entry here contain it. It is latent
+cycles. `li x9, 1000000` has the same field, and two BIO programs in another team's repo contain it. It is latent
 there: they never set an event mask.
 
-How I checked it: I wrote down, as code, which side effects each instruction may have. Then I ran 1,310,224 cases on
-the unmodified RTL in Verilator. Every mismatch is explained by one rule; 0 are left over. A bounded SymbiYosys
-check, depth 25 from reset, finds no phantom strobe outside the map.
+How I checked: I wrote down, as code, which side effects each instruction may have. Then I ran 1,310,224 cases on the
+unmodified RTL in Verilator. Every mismatch matches one written rule; 0 are left over. A bounded SymbiYosys check,
+depth 25 from reset, finds no phantom access outside the map.
 
 What works today: the official check misses 288,632 of the 303,347 words that hit a phantom register. With my patches
-to bio_errata_check.py and clang2rustasm.py it misses 0, and the same C program runs: the LED rises at cycle 110. The
-patches pass bio-sim's own tests and are filed as bio-sim pull requests 9 and 11, xous-core pull request 1035 and
-baochip-1x issue 28.
+to bio_errata_check.py and clang2rustasm.py it misses 0, and the same C file lights its pin at cycle 110. `make repro`
+replays 26 known cases in the pinned bio-sim image and all 26 match. Public CI runs it on every push. The patches are
+filed as bio-sim pull requests 9 and 11, xous-core pull request 1035 and baochip-1x issue 28.
 
-Same method, four more blocks. Event register: writes lost with no error in 4,440 of 22,100 cases. FIFOs: a contested
-core write does not halt as documented, its value is lost (1,184 writes in 2,272 cases), and an 8-deep FIFO takes a
-ninth entry. Public-key engine: all 17 operations give Python's answer. Keccak core: 258 states match FIPS 202.
+The same method found lost writes in two more places: the event register (4,440 of 22,100 cases), and FIFO writes that
+are documented to halt when contested (1,184 of 2,272). Two other teams saw the public-key engine hang on their
+boards. The published RTL finishes the same jobs, so the likely cause is clock setup.
 
-On a board: a volunteer ran my replay kit on their Dabao on 12 December. The board was in its boot loader, so no test
-ran. The kit now sends `boot` first. Next: a rerun on the board; until then, no silicon claim.
+On a board: a volunteer ran my replay kit on 12 December, but the board sat in its boot loader and no test ran. The
+kit now sends `boot` first. Every number above comes from the RTL, not from silicon.
 
-I'm not a chip designer. The RTL is open, so I could check this from a laptop in Malaysia.
+Next: run the kit on a real Dabao, and get the patched check merged upstream.
 
 ## Which parts of the Baochip silicon does it use?
 
@@ -68,10 +67,10 @@ format.
 
 ## Why did you build it and what problem does it solve?
 
-Anyone who writes a BIO program can hit this with a normal constant, and the core stalls with no error message. The
-check that should catch it misses most of these words. A complete check helps every BIO author, and a full list helps
-whoever maintains the toolchain. I picked this because the RTL is published. On a closed chip I could not have checked
-any of it.
+Anyone who writes a BIO program can hit this with a normal constant, and the core stalls with no error message. Teams
+in this hackathon already ship BIO code to real boards, and one team's repo has the latent word in two programs. The
+patched check catches these words right after linking, before they reach a board. The full list also helps whoever
+maintains bio-sim. I picked this because the RTL is published. On a closed chip I could not have checked any of it.
 
 ## How did you use AI and for what?
 
