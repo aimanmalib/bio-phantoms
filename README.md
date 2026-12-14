@@ -14,8 +14,8 @@ Other teams' public board logs agree with these RTL maps wherever a log can be j
 
 <p align="center"><img src="docs/media/bitfield.svg" width="720" alt="Bit diagram of the word lui x11,0xff0: the instruction reads no register, but the BIO core decodes bits 19 to 15 as register 30, halt to event, and waits"><br><img src="docs/media/waveform.svg" width="720" alt="LED pin traces from the demo: the control build rises at cycle 80, the patched build at cycle 110, the stuck build never rises in 120,000 cycles"></p>
 
-Silicon status: RTL only so far. A volunteer ran the board replay kit in `silicon/` on a Dabao on 12 December; the board was in its boot loader
-and no test ran. The kit now sends `boot` first. There is no board result yet, so nothing below is a claim about silicon. The Xous app runs as a
+Silicon status: I have no board. On 14 December the Bao ECU author reported running the nine kit tests in `silicon/` on their Dabao at both dividers:
+16 of 18 readings match the RTL; BUG 1, BUG 2 and H1 reproduce (BUG 2 and H1 at the even divider only), t3 (H2) does not ([message](https://discord.com/channels/1443919088572432526/1562706331184402494/1581936804020621403), "reported by the Bao ECU author on their board; log requested; not my board"). The Xous app runs as a
 Xous process in hosted mode (`make xous-emu`); its BIO answers come from the RTL table, not the chip. Every number here has a row in `docs/MEASURED.md` with the command behind it.
 
 ## Judges in 2 minutes
@@ -142,7 +142,7 @@ of 30 on `lui`; 8 of the 9 never write the event mask and the ninth writes 0.
   event register (a Verilator build effect, not the RTL; ADR 0023, `make split-check`). With that fixed, 224 of 258
   sampled illegal words that wait on an event do trap once an event is written. The sweep was not run again.
 - The board kit drives one core and FIFO0 only; classes that need another FIFO or core are RTL only.
-- The RTL is the published RTL at the pinned commits. Whether a given chip matches it is what the board kit checks.
+- The board report above has no public log yet, so "Tested on" stays the BIO simulator until the log arrives. The RTL is the published RTL at the pinned commits.
 
 ## License
 

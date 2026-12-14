@@ -68,7 +68,7 @@ agree with it (`docs/HASH-MAP.md`). Other teams' BIO board logs against our RTL 
 
 ## The board
 
-Nothing here is a claim about silicon yet. There are two ways to run it on a Dabao:
+The Bao ECU author reported 16 of 18 kit readings matching on their board, log requested. Two ways to run it:
 
 - A replay kit for a stock board (`silicon/run.sh`, `silicon/run.bat`). It loads short test programs through the
   console's `bio` commands, with no firmware change, and compares the board's reads with the RTL's.
