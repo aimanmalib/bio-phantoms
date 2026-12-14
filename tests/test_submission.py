@@ -56,6 +56,8 @@ class Submission(unittest.TestCase):
         self.assertRegex(about, r"(?m)^On a board: ")
         self.assertIn("boot loader", about)
         self.assertIn("1000000", about)
+        # The form asks what comes next; the board paragraph names it.
+        self.assertRegex(about, r"\bNext: ")
         built = fields["What did you build during the hackathon?"]
         self.assertRegex(built, r"(?m)^New: ")
         self.assertRegex(built, r"(?m)^Brought in ")

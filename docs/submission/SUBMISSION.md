@@ -44,7 +44,7 @@ core write does not halt as documented, its value is lost (1,184 writes in 2,272
 ninth entry. Public-key engine: all 17 operations give Python's answer. Keccak core: 258 states match FIPS 202.
 
 On a board: a volunteer ran my replay kit on their Dabao on 12 December. The board was in its boot loader, so no test
-ran. The kit now sends `boot` first. No board result yet, so nothing here is a claim about silicon.
+ran. The kit now sends `boot` first. Next: a rerun on the board; until then, no silicon claim.
 
 I'm not a chip designer. The RTL is open, so I could check this from a laptop in Malaysia.
 
