@@ -151,6 +151,56 @@ url = "https://github.com/Dayitva/piggy"
 commit = "4d31edf71920cc29c758af3b94fc3c698cca7def"
 license = "MIT"
 
+# Added in round six of the scan (each HEAD read on 14 Dec 2026).
+# BaoSieve writes its BIO programs in C (`sw/*/main.c`); no assembly built from
+# them is committed, so they are listed as C sources only.
+[[repos]]
+name = "BaoSieve"
+url = "https://github.com/AjayCSE29/BaoSieve"
+commit = "2d6c526ea3c9cca00e3e9bd33159bccba97f2512"
+license = "MIT OR Apache-2.0"
+
+[[repos]]
+name = "aegis-bio-hackathon"
+url = "https://github.com/surfclaw/aegis-bio-hackathon"
+commit = "5aa4a41f24b85de78dde56cbcbca9b7252333a2e"
+license = "Apache-2.0"
+
+[[repos]]
+name = "tiffin"
+url = "https://github.com/0xAkuti/tiffin"
+commit = "bd303adc1e9b989551908a954ed4fd2df7b76276"
+license = "Apache-2.0"
+
+# `firmware/joybus_bio.s` is the BIO program; the other assembly files
+# (`src/runtime/crt0*.S`, `src/mmu/bao_mmu_stubs.S`, `tools/emu/fw/test_asm.S`)
+# are startup and trap code for the main CPU, and `third_party/` is TinyUSB and FatFs.
+[[repos]]
+name = "dabao-n64-keychain"
+url = "https://github.com/marian-m12l/dabao-n64-keychain"
+commit = "882cdf0a463ee013ffa0535052b16bff3443074a"
+license = "Apache-2.0"
+asm = ["firmware/joybus_bio.s"]
+skip = ["third_party/"]
+
+[[repos]]
+name = "dabao-fanguard"
+url = "https://github.com/gballet/dabao-fanguard"
+commit = "853b5ddda555845a96b3e149a7fb49a4acd8dd5d"
+license = "MIT"
+
+[[repos]]
+name = "baohsm"
+url = "https://github.com/bryandph/baohsm"
+commit = "cc59c7833046bce83d31512bf6ef93b4e753d24d"
+license = "Apache-2.0"
+
+[[repos]]
+name = "light-client-signer"
+url = "https://github.com/Fishbiscuit/light-client-signer"
+commit = "15f6321f041916c74762c179daf87a29ebc7f778"
+license = "Apache-2.0"
+
 # Facts read from the sources by hand, printed under the tables.
 [[notes]]
 repo = "CrossBar_Dabao_BIOscope"
@@ -159,3 +209,11 @@ text = "the compiler output `zig-out/pulselink_signal_generator.s` line 37 has `
 [[notes]]
 repo = "bao-ecu"
 text = "the three programs in `bio/` assembled with `.option norvc` give the same words as the arrays the firmware loads in `firmware/*/bio_can.h` (`can_tx.s` 92 words, `can_rx.s` 161, `can_rx_classic.s` 138). Assembled with compressed instructions, the `jal x3, field` at `can_tx.s` line 45 gets a shorter offset and both checks report that word (BUG2, a quantum halt); the word the chip runs, `0x020001ef`, is reported by neither."
+
+[[notes]]
+repo = "BaoSieve"
+text = "the six BIO programs are C sources (`sw/*/main.c`, `#include \"bio.h\"`) built with the bio-sim toolchain; no assembly or word array built from them is committed at this commit, so they are counted as C sources and not checked."
+
+[[notes]]
+repo = "tiffin"
+text = "the README says a BIO core reads the touch pad, but no BIO program source (Rust, assembly or C) is in the repository at this commit; the firmware is built from a branch of a xous-core fork (`docs/BUILD.md`)."

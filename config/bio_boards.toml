@@ -89,4 +89,4 @@ quote = ["Every secret is used only after a touch of the Dabao's touch pad (a BI
 feature = "touch pad read by a BIO core"
 rtl = "none"
 verdict = "cannot be judged from the log"
-why = "the repository at this commit has no board log, and its BIO program is not in the hackathon scan"
+why = "the repository at this commit has no board log, and the hackathon scan finds no BIO program source in it (the firmware is built from another tree)"

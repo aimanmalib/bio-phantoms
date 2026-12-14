@@ -14,6 +14,11 @@ explains it (`docs/decisions/`).
   (ADR 0045).
 - The English board kit zip, with the Xous board image built at the tag, as a file on the 1.0.0 release.
 
+### Changed
+
+- The hackathon scan covers seven more public entries (23 repositories, 27 distinct programs); the patched
+  check reports 6 more words, all latent, and the official check none (`docs/HACKATHON-SCAN.md`, ADR 0025).
+
 ## [1.0.0] - 2026-12-14
 
 The first tagged release: the state of the repository at the hackathon submission. A copy of the tracked
