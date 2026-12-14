@@ -7,6 +7,12 @@ explains it (`docs/decisions/`).
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-14
+
+The first tagged release: the state of the repository at the hackathon submission. A copy of the tracked
+files passes `make check` and `make repro` (26 cases, 26 match) on a machine with nothing fetched beforehand
+(`docs/MEASURED.md`, M8).
+
 ### Added
 
 - The board kit talks to a Dabao as its firmware expects (ADR 0043): commands end with CR, which both the boot
@@ -118,3 +124,6 @@ explains it (`docs/decisions/`).
 - Board test programs, their RTL expectations and the board replay script (ADR 0011, ADR 0012).
 - Wider contexts for the hit words, sweep retention, the demo video and the submission text
   (ADR 0013 to ADR 0016).
+
+[Unreleased]: https://github.com/aimanmalib/bio-phantoms/compare/v1.0.0...HEAD
+[1.0.0]: https://github.com/aimanmalib/bio-phantoms/releases/tag/v1.0.0
