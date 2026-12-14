@@ -80,7 +80,7 @@ Two BIO blocks by the same method, 0 cases unexplained in each (`spec/events_spe
 
 ## Run it on a Dabao
 
-No firmware change and no flashing: the kit talks to the stock console over USB serial with its `bio` commands.
+No firmware change and no flashing: the kit talks to the stock console over USB serial with its `bio` commands. The same kit as one zip, with the Xous board image, is `bio-phantoms-KIT-EN.zip` on the [1.0.0 release](https://github.com/aimanmalib/bio-phantoms/releases/tag/v1.0.0).
 
 1. Plug in a stock Dabao.
 2. Run `silicon/run.sh` (Linux, macOS) or `silicon/run.bat` (Windows). It needs Python `>= 3.9`

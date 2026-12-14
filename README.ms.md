@@ -35,6 +35,7 @@ Baris himpunan biasa `li x9, 1000000` juga menjadi `lui x9,0xf4` (`0x000f44b7`),
 - Kit ulang tayang untuk papan Dabao stok melalui konsol USB, tanpa tukar perisian tegar (`silicon/`).
   Seorang sukarelawan menjalankan kit ini pada Dabao pada 12 Disember; papan itu berada dalam pemuat but dan tiada
   ujian berjalan. Kit kini menghantar `boot` dahulu. Belum ada hasil papan; kit diuji dengan konsol palsu.
+  Kit yang sama dalam satu zip, dengan imej Xous papan, ialah `bio-phantoms-KIT-EN.zip` pada keluaran 1.0.0.
 
 Setiap angka dalam README bahasa Inggeris ada baris dalam `docs/MEASURED.md` bersama arahan yang menghasilkannya.
 

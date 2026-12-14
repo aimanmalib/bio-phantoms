@@ -7,6 +7,10 @@ explains it (`docs/decisions/`).
 
 ## [Unreleased]
 
+### Added
+
+- The English board kit zip, with the Xous board image built at the tag, as a file on the 1.0.0 release.
+
 ## [1.0.0] - 2026-12-14
 
 The first tagged release: the state of the repository at the hackathon submission. A copy of the tracked
