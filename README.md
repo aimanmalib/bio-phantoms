@@ -5,13 +5,14 @@
 <p align="center"><a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache--2.0-0b1010" alt="License: Apache-2.0"></a> <a href="https://github.com/aimanmalib/bio-phantoms/actions/workflows/ci.yml"><img src="https://github.com/aimanmalib/bio-phantoms/actions/workflows/ci.yml/badge.svg" alt="CI: tests, lint and replay"></a> <img src="https://img.shields.io/badge/Dabao%20Open%20Hardware%20Hackathon-entry-ff2f00" alt="Entry for the Dabao Open Hardware Hackathon"></p>
 
 <p align="center"><b>Every phantom register access in the Baochip BIO, mapped from the published RTL, with a replay kit for a stock Dabao</b> · <i>Setiap capaian daftar hantu dalam BIO Baochip, dipetakan daripada RTL yang diterbitkan</i><br>
-<a href="https://youtu.be/79bKEI8wahQ">▶ Video, 143.1 s</a> · <a href="#judges-in-2-minutes">Judges in 2 minutes</a> · <a href="docs/WRITEUP.md">Write-up</a> · <a href="docs/METHOD.md">Method</a> · <a href="README.ms.md">Bahasa Melayu</a><br>
+<a href="https://youtu.be/79bKEI8wahQ">▶ Video, 143.1 s</a> · <a href="#judges-in-2-minutes">Judges in 2 minutes</a> · <a href="docs/WRITEUP.md">Write-up</a> · <a href="docs/METHOD.md">Method</a> · <a href="https://aimanmalib.github.io/bio-phantoms/">Browser checker</a> · <a href="README.ms.md">Bahasa Melayu</a><br>
 Built in Malaysia by Aiman Malib · <a href="https://aimanmalib.com">aimanmalib.com</a> · <a href="https://sasateguh.com">Sasa Teguh</a></p>
 
 Over 1,310,224 simulated cases, the official post-link check misses 288,632 of the 303,347 instruction words that hit a phantom register; with the patched tools it misses 0.
 
-<p align="center"><img src="docs/media/bitfield.svg" width="720" alt="Bit diagram of the word lui x11,0xff0: the instruction reads no register, but the BIO core decodes bits 19 to 15 as register 30, halt to event, and waits"><br>
-<img src="docs/media/waveform.svg" width="720" alt="LED pin traces from the demo: the control build rises at cycle 80, the patched build at cycle 110, the stuck build never rises in 120,000 cycles"></p>
+Other teams' public board logs agree with these RTL maps wherever a log can be judged: 2 BIO records match and 0 differ, and two teams' hash-engine observations match in 4 of 4 rows ([`docs/BIO-BOARDS.md`](docs/BIO-BOARDS.md), [`docs/HASH-MAP.md`](docs/HASH-MAP.md)). No board of mine was used.
+
+<p align="center"><img src="docs/media/bitfield.svg" width="720" alt="Bit diagram of the word lui x11,0xff0: the instruction reads no register, but the BIO core decodes bits 19 to 15 as register 30, halt to event, and waits"><br><img src="docs/media/waveform.svg" width="720" alt="LED pin traces from the demo: the control build rises at cycle 80, the patched build at cycle 110, the stuck build never rises in 120,000 cycles"></p>
 
 Silicon status: RTL only so far. A volunteer ran the board replay kit in `silicon/` on a Dabao on 12 December; the board was in its boot loader
 and no test ran. The kit now sends `boot` first. There is no board result yet, so nothing below is a claim about silicon. The Xous app runs as a
@@ -29,7 +30,6 @@ make test lint   # unit tests and a check that every number in the docs has a so
 ```
 
 What to expect:
-
 - `make repro` checks the RTL in the image against the hashes in `config/upstream.toml`, runs the 26 known cases and
   ends with `repro (full): 26 cases, 26 match, container wall time ... s`. Any difference exits 1. On our host: 24.5 s;
   from a fresh clone with the image pulled: 26.9 s.

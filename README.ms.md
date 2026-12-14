@@ -3,7 +3,7 @@
 <h1 align="center">bio-phantoms</h1>
 
 <p align="center"><i>Setiap capaian daftar hantu dalam BIO Baochip, dipetakan daripada RTL yang diterbitkan</i><br>
-<a href="README.md">English</a> · <a href="https://youtu.be/79bKEI8wahQ">▶ Video, 143.1 s</a></p>
+<a href="README.md">English</a> · <a href="https://youtu.be/79bKEI8wahQ">▶ Video, 143.1 s</a> · <a href="https://aimanmalib.github.io/bio-phantoms/">Pemeriksa pelayar</a></p>
 
 ## Ringkasnya
 
@@ -16,6 +16,10 @@ Contoh paling mudah: dalam C biasa, pemalar `0x00FF0000` menjadi `lui x11,0xff0`
 30, iaitu daftar acara. Selepas topeng acara ditetapkan, teras berhenti di baris itu dan menunggu acara yang tidak
 pernah diminta. Semakan rasmi selepas paut melaporkan PASS, tetapi pin LED tidak pernah naik dalam simulasi.
 Baris himpunan biasa `li x9, 1000000` juga menjadi `lui x9,0xf4` (`0x000f44b7`), dengan medan [19:15] = 30.
+
+Log papan awam pasukan lain bersetuju dengan peta RTL ini di mana sahaja log boleh dinilai: 2 rekod BIO sepadan dan 0 berbeza, dan
+pemerhatian enjin cincang dua pasukan sepadan dalam 4 daripada 4 baris ([`docs/BIO-BOARDS.md`](docs/BIO-BOARDS.md),
+[`docs/HASH-MAP.md`](docs/HASH-MAP.md)). Tiada papan saya digunakan.
 
 ## Apa yang ada dalam repo ini
 
