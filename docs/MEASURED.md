@@ -253,6 +253,7 @@ to depth 25 from reset, for every instruction stream and every FIFO, event and G
 | 2026-12-11 | `make web-check` | `web/tables.js` equals what `tools/web_tables.py` writes; exit status 0 |
 | 2026-12-11 | `python3 tools/web_shot.py` on a copy of `web/` (Playwright: WebKit as iPhone 13, WebKit at 320 px, Chromium at 1440 px; example loaded, then the Malay text) | in all 3 views the example gives 4 rows, the field 30 / x30 row is listed, page `scrollWidth` equals `clientWidth` in both languages and no cell content sticks out of its row; with the narrow-screen badge wrap rule removed the 320 px Malay view fails (1 badge outside its row). `docs/media/web-checker.png` is the Chromium view |
 | 2026-12-11 | `python3 -m unittest tests.test_web_ui` | the module's 7 tests all pass: English and Malay strings have the same keys, every key the page names exists, the page loads nothing from another site and uses no storage, and the built-in example reports 4 words, 3 with a phantom field, 1 reported and 2 missed by the official check |
+| 2026-12-14 | `python3 -m unittest tests.test_web_ui` (node 22.23.1; the page's "Load example" words from `web/strings.json`, English and Malay) | 4 words checked, 3 have a phantom field, the official check reports 1 and misses 2; the row of `0x00ff05b7` (`lui x11,0xff0`, the C demo's word) lists field 30, register x30 and "misses it"; 8 tests in this module pass |
 
 ## History scan (`make history-scan`, ADR 0017)
 
@@ -371,6 +372,13 @@ comes from the RTL table in `silicon/xous/src/fake.rs`.
 |---|---|---|
 | 2026-12-08 | `time make live-demo` (rehearsal; images already present) | 6 of 6 steps ok in 72.6 s of a 180 s budget: `build` (`make demo`) 41.6 s, `repro` (`make repro`, 26 cases, 26 match) 25.7 s, `events` (`make events-check`, 9 of 9 cases) 5.3 s, the three text steps under 0.1 s; no tracked file changed |
 | 2026-12-12 | `make fetch`, `make demo`, `make repro`, then `time make live-demo` three times, on a fresh virtual machine (2 vCPU, Docker 28.0.4) | 7 of 7 steps ok on each run, no tracked file changed: 41.7 s, then 23.7 s and 23.6 s of a 180 s budget (the first run builds the `events` image: that step took 19.7 s, then 1.2 s); `build` (`make demo`) 10.3 to 10.8 s, `repro` (`make repro`, 26 cases, 26 match) 11.5 s, `events` 9 of 9 cases, `crypto` (`make hash-check pke-check`) 0.1 s, the three text steps under 0.1 s |
+| 2026-12-14 | the same sequence on a fresh virtual machine (2 vCPU, Docker 28.0.4), from a `git archive` copy of the commit before the 10-minute script | 7 of 7 steps ok on each run: 42.0 s, then 23.8 s and 24.1 s of a 180 s budget (`events` 19.8 s on the first run, which builds its image, then 1.2 s); `build` 10.5 to 10.9 s, `repro` 11.5 to 11.9 s (26 cases, 26 match), `crypto` 0.1 s, `problem`, `wave` and `board` under 0.1 s; the `board` step printed that `silicon/results/` has no board result files. The copy had no `.git`, so the tracked-file check had nothing to compare |
+
+## Reported board run (not measured here)
+
+| Date (UTC) | Source | Report |
+|---|---|---|
+| 2026-12-14 | [Discord message](https://discord.com/channels/1443919088572432526/1562706331184402494/1581936804020621403) of the Bao ECU author, 07:32 UTC, in the Baochip #crossbar channel | reported, not measured here: the kit's nine tests run on their Dabao at both dividers, bare metal from their own C SDK; 16 of 18 readings match the RTL; BUG 1, BUG 2 and H1 reproduce (BUG 2 and H1 at the even divider only); the two misses are test t3 (H2) at both dividers. Label: "reported by the Bao ECU author on their board; log requested; not my board". The file attached to the next message is a copy of the kit zip, not a log |
 
 ## BIO memory in a published IR image (`docs/IRIS-CHECK.md`)
 
