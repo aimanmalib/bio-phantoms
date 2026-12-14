@@ -12,7 +12,9 @@ explains it (`docs/decisions/`).
 - `docs/BIO-BOARDS.md` (`make bio-boards`, checked in `make check`): other teams' public BIO board records,
   linked at pinned commits and set against the FIFO map and the hackathon scan, one of three verdicts per row
   (ADR 0045).
-- The English board kit zip, with the Xous board image built at the tag, as a file on the 1.0.0 release.
+- Files on the 1.0.0 release: the English and Malay board kit zips, the three Xous board image files built
+  at the tag, the stuck, patched and control demo programs, `results/reproducible.json` and a `SHA256SUMS`
+  file; the release notes list the SHA-256 of each (`docs/MEASURED.md`).
 
 ### Changed
 
