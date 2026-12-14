@@ -105,7 +105,7 @@ is a finding; please open an issue with the files from `silicon/results/`.
   `make` target and a row in `docs/MEASURED.md`. Clean builds on two machines give the same bytes for the three demo
   binaries and the Xous board image (`results/reproducible.json`, ADR 0029).
 - **Uses the silicon.** Three BIO blocks (register file, event register, FIFOs) and two crypto engines, all from the published RTL; the
-  board kit uses one core and FIFO0 through the stock console. Other teams' public BIO board logs, set against our RTL maps: `docs/BIO-BOARDS.md` (their boards, not ours).
+  board kit uses one core and FIFO0 through the stock console. Other teams' public BIO board logs, set against our RTL maps: `docs/BIO-BOARDS.md` (their boards, not ours). A published IR image of the BIO memory macro shows the single port and 32 data bits of the RTL: `docs/IRIS-CHECK.md` (their image, not ours).
 
 ## Tests
 

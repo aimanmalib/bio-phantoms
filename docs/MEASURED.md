@@ -371,3 +371,9 @@ comes from the RTL table in `silicon/xous/src/fake.rs`.
 |---|---|---|
 | 2026-12-08 | `time make live-demo` (rehearsal; images already present) | 6 of 6 steps ok in 72.6 s of a 180 s budget: `build` (`make demo`) 41.6 s, `repro` (`make repro`, 26 cases, 26 match) 25.7 s, `events` (`make events-check`, 9 of 9 cases) 5.3 s, the three text steps under 0.1 s; no tracked file changed |
 | 2026-12-12 | `make fetch`, `make demo`, `make repro`, then `time make live-demo` three times, on a fresh virtual machine (2 vCPU, Docker 28.0.4) | 7 of 7 steps ok on each run, no tracked file changed: 41.7 s, then 23.7 s and 23.6 s of a 180 s budget (the first run builds the `events` image: that step took 19.7 s, then 1.2 s); `build` (`make demo`) 10.3 to 10.8 s, `repro` (`make repro`, 26 cases, 26 match) 11.5 s, `events` 9 of 9 cases, `crypto` (`make hash-check pke-check`) 0.1 s, the three text steps under 0.1 s |
+
+## BIO memory in a published IR image (`docs/IRIS-CHECK.md`)
+
+| Date (UTC) | Command | Result |
+|---|---|---|
+| 2026-12-14 | `gh api` read of `rtl/modules/bio_bdma/rtl/bio_bdma.sv`, `ram_1rw_s.sv` and `verilate/sim_support/bioram1kx32.v` at the pinned baochip-1x commit, set against bunnie's post of 31 May 2026 (IR image of the `bioram1kx32` macro) | the RTL has 4 BIO memory macros (`NUM_MACH = 4`), each `bioram1kx32`: single port, 1024 x 32 bits, 4 KiB, 16 KiB in all; their image, as the post reads it: single port and 32 data bits (2 x 16), both match the RTL; depth and the number of BIO macros cannot be judged from the image or the post. Not an image of ours |
