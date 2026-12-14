@@ -47,8 +47,8 @@ examples: `docs/ERRATA-MAP.md`.
    one written rule. 0 are left unexplained.
 4. **Look past the sweep.** A bounded formal check with SymbiYosys finds no phantom access outside the map up to
    depth 25 from reset. It is bounded, not a full proof.
-5. **Fix the tools and look at real programs.** The patches pass bio-sim's own tests and are filed upstream as
-   bio-sim pull requests 9 and 11, xous-core pull request 1035 and baochip-1x issue 28. A scan of the upstream BIO programs found 11 words in 9 programs
+5. **Fix the tools and look at real programs.** The patches pass bio-sim's own tests and are filed upstream
+   (bio-sim #9 and #11, xous-core #1035, baochip-1x #28). A scan of the upstream BIO programs found 11 words in 9 programs
    with a field of 30 on `lui`, none of them live, and a scan of 22 programs from 16 other public hackathon entries is
    in `docs/HACKATHON-SCAN.md`.
 
@@ -63,7 +63,8 @@ carries on and its value is lost (1,184 writes in 2,272 cases); a FIFO documente
 Two other teams' boards stop the crypto block's public-key engine in state `0x71`; the published RTL gives Python's
 answer to all 17 operations unless its engine clock stops, which points to clock setup on the board
 (`docs/PKE-STALL.md`). The hash engine's Keccak core gives FIPS 202 lanes for 258 states, and their board readings
-agree with it (`docs/HASH-MAP.md`).
+agree with it (`docs/HASH-MAP.md`). Other teams' BIO board logs against our RTL maps:
+`docs/BIO-BOARDS.md` (their boards, not ours).
 
 ## The board
 
@@ -71,8 +72,7 @@ Nothing here is a claim about silicon yet. There are two ways to run it on a Dab
 
 - A replay kit for a stock board (`silicon/run.sh`, `silicon/run.bat`). It loads short test programs through the
   console's `bio` commands, with no firmware change, and compares the board's reads with the RTL's.
-- A Xous app for a test board (`silicon/xous/`) that runs the board cases on all four cores and their FIFOs, with a
-  seed from the chip's random number generator.
+- A Xous app for a test board (`silicon/xous/`) that runs the board cases on all four cores and their FIFOs.
 
 Both are tested against a fake console and a host build only. A board result that differs from the RTL is a
 finding, not an error to fix.

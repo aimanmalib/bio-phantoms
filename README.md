@@ -104,8 +104,8 @@ is a finding; please open an issue with the files from `silicon/results/`.
 - **Open.** Apache-2.0. Upstream sources are fetched at pinned commits and checked by hash; every result has a
   `make` target and a row in `docs/MEASURED.md`. Clean builds on two machines give the same bytes for the three demo
   binaries and the Xous board image (`results/reproducible.json`, ADR 0029).
-- **Uses the silicon.** Three blocks of the BIO (register file, event register, FIFOs) and two engines of the crypto
-  block (public-key, Keccak core of the hash), all from the published RTL. The board kit uses one core and FIFO0 through the stock console.
+- **Uses the silicon.** Three BIO blocks (register file, event register, FIFOs) and two crypto engines, all from the published RTL; the
+  board kit uses one core and FIFO0 through the stock console. Other teams' public BIO board logs, set against our RTL maps: `docs/BIO-BOARDS.md` (their boards, not ours).
 
 ## Tests
 

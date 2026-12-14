@@ -31,6 +31,8 @@ Baris himpunan biasa `li x9, 1000000` juga menjadi `lui x9,0xf4` (`0x000f44b7`),
 - Teras Keccak enjin hash dalam blok kripto, juga daripada RTL yang diterbitkan: 258 keadaan memberi 25 lajur yang
   sama dengan spesifikasi FIPS 202. Pemerhatian dua pasukan lain pada papan mereka (lajur 0 `f1258f7940e1dde7`,
   kata tinggi dahulu, mod «SHA3» tanpa pelapik) sepadan dengan RTL (`docs/HASH-MAP.md`).
+- Log papan awam pasukan lain yang menjalankan program BIO, dibandingkan dengan peta RTL kami (`docs/BIO-BOARDS.md`):
+  papan mereka dan rekod mereka, bukan papan kami.
 - Tampalan untuk alat semakan rasmi dan penulis semula C ke himpunan, dengan ujian (`upstream/patches/`).
 - Kit ulang tayang untuk papan Dabao stok melalui konsol USB, tanpa tukar perisian tegar (`silicon/`).
   Seorang sukarelawan menjalankan kit ini pada Dabao pada 12 Disember; papan itu berada dalam pemuat but dan tiada
