@@ -40,13 +40,13 @@ instruction words.
 The method also found lost writes in the event register (4,440 of 22,100 cases) and in contested FIFO writes (1,184 of
 2,272).
 
-I have no board. On 14 December the author of another entry, Bao ECU, ran my nine kit tests on their Dabao at both
-dividers, bare metal from their own C SDK. They reported 16 of 18 readings matching the RTL: BUG 1, BUG 2 and H1, a
-field-20 case the docs do not list, reproduce on silicon (BUG 2 and H1 at the even divider only). The two misses are
-test t3 (H2). Their log is not yet public. Other teams' published board logs agree with the RTL wherever they can be
-judged: 2 BIO records match, 0 differ.
+I have no board. The Bao ECU author ran my nine kit tests on their Dabao at both dividers; not my board. On 14
+December, bare metal from their C SDK, they reported 16 of 18 readings matching the RTL, t3 (H2) stuck, no log. On 15
+December, under Xous, they shared logs, in silicon/results/: 18 of 18 readings match the RTL across 2 runs, t3
+included. BUG 1, BUG 2, H1 and H2 reproduce on silicon (BUG 2 and H1 at the even divider only). Other teams' board
+logs agree with the RTL wherever they can be judged: 2 BIO records match, 0 differ.
 
-Next: the log of that run, and the patched check merged.
+Next: the patched check merged.
 
 ## Which parts of the Baochip silicon does it use?
 
@@ -116,7 +116,7 @@ silicon/results/.
 
 ## Tested on
 
-BIO simulator only
+Both
 
 ## If shortlisted, 10-minute live demo on video call?
 

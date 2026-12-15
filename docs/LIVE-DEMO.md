@@ -97,14 +97,15 @@ Open `docs/BIO-BOARDS.md`. Other teams ran BIO programs on their Dabao boards an
 row quotes their file at a pinned commit and sets it against the RTL: 2 match the published RTL, 0
 differ, 3 cannot be judged from the log. Say that these are their boards and their logs, read as data.
 
-Then the Bao ECU report. Say it with its label, and nothing more: on 14 December the author of the
-Bao ECU entry wrote that they ran the kit's nine tests on their Dabao at both dividers, bare metal from
-their own C SDK. They reported 16 of 18 readings matching the RTL; BUG 1, BUG 2 and H1 reproduce (BUG 2
-and H1 at the even divider only); the two misses are test t3 (H2) at both dividers. Label: "reported
-by the Bao ECU author on their board; log requested; not my board"
-([message](https://discord.com/channels/1443919088572432526/1562706331184402494/1581936804020621403)).
-Their log is not yet public. A board reading that differs from the RTL, like t3, is a finding to
-report, not an error to hide; `silicon/expected.json` stays the RTL value.
+Then the Bao ECU runs. Say them with their label, and nothing more: the author of the Bao ECU entry
+ran the kit's nine tests on their Dabao at both dividers. On 14 December, bare metal from their own C
+SDK, they reported 16 of 18 readings matching the RTL, the two misses being test t3 (H2); no log was
+shared for that run ([message](https://discord.com/channels/1443919088572432526/1562706331184402494/1581936804020621403),
+log requested). On 15 December they ran it again under Xous, through a dabao-console they built, and
+shared the logs, now in `silicon/results/`: 18 of 18 readings match the RTL across 2 runs, t3 (H2) at
+both dividers ([message](https://discord.com/channels/1443919088572432526/1562706331184402494/1582259177546580011)).
+Label: "reported by the Bao ECU author on their board; not my board". A board reading that differs from
+the RTL, as t3 did on 14 December, is a finding to report, not an error to hide; `silicon/expected.json` stays the RTL value.
 
 ## 8–10 · The kit, then questions
 
@@ -121,10 +122,11 @@ Likely questions, with where the answer is:
 - "Is this a security problem?" The sweep and the formal check look at side effects inside one core's
   register file; they do not test isolation between cores or the host (`docs/METHOD.md`, "What this does not cover").
 - "Does the chip behave like the RTL?" I have no board. Other teams' logs agree wherever they can be
-  judged (`docs/BIO-BOARDS.md`); the Bao ECU report above is a report, with its log requested. The kit
+  judged (`docs/BIO-BOARDS.md`); the Bao ECU author's Xous logs above match in 18 of 18 readings. The kit
   is how anyone with a board checks it; results go to `silicon/results/`.
-- "Why does t3 differ on their board?" Not known without their log. The kit's `.txt` file has the full
-  console transcript, so one file answers it.
+- "Why did t3 differ on 14 December?" Not known: that run shared no log. In the Xous run of 15 December t3
+  matches at both dividers, and its author wrote "the stuck code in the earlier run was something else".
+  The kit's `.txt` file has the full console transcript, so one file answers it for any new run.
 - "How do I know the map is complete?" `docs/METHOD.md`: the specification, the sweep, the bounded
   formal check, and what each of them does not show.
 - "Was it fixed upstream?" `docs/UPSTREAM.md` has the issue, the pull request and their state.

@@ -54,7 +54,7 @@ examples: `docs/ERRATA-MAP.md`.
 
 ## More blocks: events, FIFOs, two crypto engines
 
-The same method on two other BIO blocks, 0 cases left unexplained in each. The event register: when two
+The same method on two other BIO blocks, 0 cases unexplained in each. The event register: when two
 writers hit it in one cycle, one set and one clear count (host, core 0, 1, 2, 3 in order); the rest are lost with
 no error (4,440 of 22,100 cases, `docs/EVENTS-MAP.md`). The FIFOs: a contested core write, documented to halt,
 carries on and its value is lost (1,184 writes in 2,272 cases); a FIFO documented as 8 deep takes a ninth entry
@@ -64,18 +64,19 @@ Two other teams' boards stop the crypto block's public-key engine in state `0x71
 answer to all 17 operations unless its engine clock stops, which points to clock setup on the board
 (`docs/PKE-STALL.md`). The hash engine's Keccak core gives FIPS 202 lanes for 258 states, and their board readings
 agree with it (`docs/HASH-MAP.md`). Other teams' BIO board logs against our RTL maps:
-`docs/BIO-BOARDS.md` (their boards, not ours).
+`docs/BIO-BOARDS.md` (their boards).
 
 ## The board
 
-The Bao ECU author reported 16 of 18 kit readings matching on their board, log requested. Two ways to run it:
+Not my board: the Bao ECU author ran the kit, 16 of 18 readings matching bare metal, then 18 of 18
+under Xous (`silicon/results/`). Two ways:
 
 - A replay kit for a stock board (`silicon/run.sh`, `silicon/run.bat`). It loads short test programs through the
-  console's `bio` commands, with no firmware change, and compares the board's reads with the RTL's.
-- A Xous app for a test board (`silicon/xous/`) that runs the board cases on all four cores and their FIFOs.
+  console's `bio` commands, with no firmware change, and compares the reads with the RTL's.
+- A Xous app for a test board (`silicon/xous/`) that runs the cases on all four cores and their FIFOs.
 
-Both are tested against a fake console and a host build only. A board result that differs from the RTL is a
-finding, not an error to fix.
+I tested both against a fake console and a host build. A board result that differs from the RTL is a
+finding, not an error.
 
 ## Check it yourself
 

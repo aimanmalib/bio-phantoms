@@ -9,6 +9,8 @@ explains it (`docs/decisions/`).
 
 ### Added
 
+- `silicon/results/`: the Bao ECU author's two Xous board runs of 15 December, byte for byte (18 of 18 readings match
+  the RTL; their board, not mine), with the "Board runs" rows in `docs/MEASURED.md`; "Tested on" is now Both.
 - `docs/BIO-BOARDS.md` (`make bio-boards`, checked in `make check`): other teams' public BIO board records,
   linked at pinned commits and set against the FIFO map and the hackathon scan, one of three verdicts per row
   (ADR 0045).

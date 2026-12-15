@@ -52,10 +52,14 @@ class Submission(unittest.TestCase):
     def test_board_status_and_brought_in(self):
         fields = {f["label"]: t for f, t in form_page.form_fields(self.cfg, self.text)}
         about = fields["What does it do and how does it work?"]
-        # The board paragraph reports another team's run as theirs: sourced, with their log not yet public.
+        # The board paragraph reports another team's runs as theirs: the bare-metal run of 14 December
+        # (16 of 18, no log) and the Xous run of 15 December whose logs are in silicon/results/.
         self.assertRegex(about, r"(?m)^I have no board\. ")
         self.assertIn("16 of 18", about)
-        self.assertIn("Their log is not yet public.", about)
+        self.assertIn("18 of 18", about)
+        self.assertIn("Xous", about)
+        self.assertIn("not my board", about)
+        self.assertNotIn("not yet public", about)
         self.assertNotIn("on my board", about.lower())
         # The form asks what comes next; "Next" is its own closing paragraph.
         self.assertRegex(about, r"(?m)^Next: ")

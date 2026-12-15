@@ -378,14 +378,24 @@ comes from the RTL table in `silicon/xous/src/fake.rs`.
 | 2026-12-12 | `make fetch`, `make demo`, `make repro`, then `time make live-demo` three times, on a fresh virtual machine (2 vCPU, Docker 28.0.4) | 7 of 7 steps ok on each run, no tracked file changed: 41.7 s, then 23.7 s and 23.6 s of a 180 s budget (the first run builds the `events` image: that step took 19.7 s, then 1.2 s); `build` (`make demo`) 10.3 to 10.8 s, `repro` (`make repro`, 26 cases, 26 match) 11.5 s, `events` 9 of 9 cases, `crypto` (`make hash-check pke-check`) 0.1 s, the three text steps under 0.1 s |
 | 2026-12-14 | the same sequence on a fresh virtual machine (2 vCPU, Docker 28.0.4), from a `git archive` copy of the commit before the 10-minute script | 7 of 7 steps ok on each run: 42.0 s, then 23.8 s and 24.1 s of a 180 s budget (`events` 19.8 s on the first run, which builds its image, then 1.2 s); `build` 10.5 to 10.9 s, `repro` 11.5 to 11.9 s (26 cases, 26 match), `crypto` 0.1 s, `problem`, `wave` and `board` under 0.1 s; the `board` step printed that `silicon/results/` has no board result files. The copy had no `.git`, so the tracked-file check had nothing to compare |
 
-## Reported board run (not measured here)
+## Reported board runs (not measured here)
 
 | Date (UTC) | Source | Report |
 |---|---|---|
 | 2026-12-14 | [Discord message](https://discord.com/channels/1443919088572432526/1562706331184402494/1581936804020621403) of the Bao ECU author, 07:32 UTC, in the Baochip #crossbar channel | reported, not measured here: the kit's nine tests run on their Dabao at both dividers, bare metal from their own C SDK; 16 of 18 readings match the RTL; BUG 1, BUG 2 and H1 reproduce (BUG 2 and H1 at the even divider only); the two misses are test t3 (H2) at both dividers. Label: "reported by the Bao ECU author on their board; log requested; not my board". The file attached to the next message is a copy of the kit zip, not a log |
+| 2026-12-15 | [Discord message](https://discord.com/channels/1443919088572432526/1562706331184402494/1582259177546580011) of the Bao ECU author, 04:53 UTC, in the Baochip #crossbar channel | reported, not measured here: the kit run again on their Dabao under Xous, through a dabao-console they built from an early December xous-core snapshot; 18 of 18 readings match the RTL across 2 runs (the console stopped replying after 8 readings in the first run, so the other 10 ran in a second); t3 (H2) matches at both dividers, `0x5A5A0001` then `0x00000002` after the tx. Label: "reported by the Bao ECU author on their board; not my board". Their four log files are in `silicon/results/` byte for byte; the two "Board runs" rows below are read from them |
 
 ## BIO memory in a published IR image (`docs/IRIS-CHECK.md`)
 
 | Date (UTC) | Command | Result |
 |---|---|---|
 | 2026-12-14 | `gh api` read of `rtl/modules/bio_bdma/rtl/bio_bdma.sv`, `ram_1rw_s.sv` and `verilate/sim_support/bioram1kx32.v` at the pinned baochip-1x commit, set against bunnie's post of 31 May 2026 (IR image of the `bioram1kx32` macro) | the RTL has 4 BIO memory macros (`NUM_MACH = 4`), each `bioram1kx32`: single port, 1024 x 32 bits, 4 KiB, 16 KiB in all; their image, as the post reads it: single port and 32 data bits (2 x 16), both match the RTL; depth and the number of BIO macros cannot be judged from the image or the post. Not an image of ours |
+
+<!-- board-runs:begin -->
+## Board runs (`silicon/replay.py`, `tools/absorb_board.py`)
+
+| Date (UTC) | Command | Result |
+|---|---|---|
+| 2026-12-15 | `python3 silicon/replay.py` on a volunteer's Dabao (run by armstrongsubero (Bao ECU)), firmware `Xous version: v0.9.38-0-g96ea0219`, Windows AMD64, Python 3.12.3 (`silicon/results/20261215T044034Z-dabao.json`) | 8 of 8 readings match the RTL; status no-reply, exit 1; median 2140 ms per test x clock, 17.1 s in total (host clock); quantum Hz reported: 2734375, 2745098; not matching: none |
+| 2026-12-15 | `python3 silicon/replay.py` on a volunteer's Dabao (run by armstrongsubero (Bao ECU)), firmware `Xous version: v0.9.38-0-g96ea0219`, Windows AMD64, Python 3.12.3 (`silicon/results/20261215T044353Z-dabao.json`) | 10 of 10 readings match the RTL; status finished, exit 0; median 4140 ms per test x clock, 37.4 s in total (host clock); quantum Hz reported: 2734375, 2745098; not matching: none |
+<!-- board-runs:end -->
