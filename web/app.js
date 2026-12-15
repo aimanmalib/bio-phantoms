@@ -31,6 +31,8 @@ function applyLanguage(code) {
     if (lang[key] !== undefined) el.textContent = lang[key];
   }
   for (const el of document.querySelectorAll("[data-i18n-aria]")) el.setAttribute("aria-label", lang[el.dataset.i18nAria]);
+  for (const el of document.querySelectorAll("[data-i18n-alt]")) el.setAttribute("alt", lang[el.dataset.i18nAlt]);
+  $("video-label").textContent = fill(lang.video_label, { seconds: S.settings.video_seconds });
   for (const b of document.querySelectorAll("[data-lang]")) b.setAttribute("aria-pressed", String(b.dataset.lang === code));
   if (last) render();
 }
@@ -110,6 +112,8 @@ async function start() {
   S = await (await fetch("strings.json")).json();
   $("errata-link").href = S.settings.errata_map_url;
   $("source-link").href = S.settings.repo_url;
+  $("kit-link").href = S.settings.kit_url;
+  $("video-link").href = S.settings.video_url;
   applyLanguage(pickLanguage());
   $("check").addEventListener("click", run);
   $("example").addEventListener("click", () => { $("input").value = lang.example_text; run(); });

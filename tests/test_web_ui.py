@@ -13,11 +13,16 @@ import json
 import re
 import shutil
 import subprocess
+import sys
 import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 WEB = ROOT / "web"
+sys.path.insert(0, str(ROOT / "tools"))
+import lint_docs  # noqa: E402
+
+LANDING = ("hero_", "how_", "proof_", "faq_")
 
 VIEW_RUN = """
 const dir = process.argv[1];
@@ -61,7 +66,7 @@ class StringsTest(unittest.TestCase):
 
     def test_every_key_the_page_names_exists(self):
         html = (WEB / "index.html").read_text()
-        keys = set(re.findall(r'data-i18n(?:-aria)?="([a-z_]+)"', html))
+        keys = set(re.findall(r'data-i18n(?:-aria|-alt)?="([a-z0-9_]+)"', html))
         app = (WEB / "app.js").read_text()
         keys |= set(re.findall(r"lang\.([a-z_]+)", app)) - {"mechanisms"}
         keys |= {f"official_{s}" for s in ("reports", "misses", "none")}
@@ -121,6 +126,59 @@ class ViewTest(unittest.TestCase):
         self.assertTrue(names, "the example has no register rows")
         self.assertFalse(names & english, names)
         self.assertTrue(names <= set(ms.values()), names)
+
+
+class LandingTest(unittest.TestCase):
+    """The landing part of the page (finding, steps, evidence, questions) states only measured numbers."""
+
+    def landing(self, code: str) -> dict:
+        return {k: v for k, v in strings()["languages"][code].items() if k.startswith(LANDING)}
+
+    def test_every_number_has_a_measured_row(self):
+        measured = set(lint_docs.numbers((ROOT / "docs" / "MEASURED.md").read_text(encoding="utf-8")))
+        for k, v in self.landing("en").items():
+            self.assertEqual([n for n in lint_docs.numbers(v) if n not in measured], [], k)
+
+    def test_malay_states_the_same_numbers(self):
+        en, ms = self.landing("en"), self.landing("ms")
+        for k in en:
+            self.assertEqual(lint_docs.numbers(ms[k]), lint_docs.numbers(en[k]), k)
+
+    def test_counts_are_the_readme_and_board_page(self):
+        en = self.landing("en")
+        readme = (ROOT / "README.md").read_text(encoding="utf-8")
+        self.assertIn(f"gives {en['proof_tests_n']} tests passing", readme)
+        boards = (ROOT / "docs" / "BIO-BOARDS.md").read_text(encoding="utf-8")
+        match, differ = re.search(r'(\d+) "matches the published RTL", (\d+) "differs from the published RTL"', boards).groups()
+        self.assertEqual(lint_docs.numbers(en["proof_boards_n"]), [match, differ])
+
+    def test_video_is_the_readme_video(self):
+        st = strings()["settings"]
+        head = "\n".join((ROOT / "README.md").read_text(encoding="utf-8").splitlines()[:12])
+        self.assertIn(f'href="{st["video_url"]}">▶ Video, {st["video_seconds"]} s', head)
+        self.assertTrue(st["kit_url"].startswith(st["repo_url"] + "#"))
+        anchor = st["kit_url"].split("#", 1)[1]
+        self.assertIn("## " + anchor.replace("-", " "), (ROOT / "README.md").read_text(encoding="utf-8").lower())
+
+    def test_thumbnail_is_small_and_local(self):
+        self.assertLessEqual((WEB / "video.png").stat().st_size, 150_000)
+        self.assertIn('src="video.png"', (WEB / "index.html").read_text())
+
+
+class StyleTest(unittest.TestCase):
+    def test_hover_only_for_pointers_that_hover(self):
+        css = (WEB / "style.css").read_text()
+        blocks = re.findall(r"@media \(hover: hover\) \{(.*?)\n\}", css, re.S)
+        outside = css
+        for b in blocks:
+            outside = outside.replace(b, "")
+        self.assertTrue(blocks)
+        self.assertNotIn(":hover", outside)
+
+    def test_no_blur_filters(self):
+        css = (WEB / "style.css").read_text()
+        self.assertNotIn("backdrop-filter", css)
+        self.assertNotRegex(css, r"filter:\s*blur")
 
 
 if __name__ == "__main__":
