@@ -61,6 +61,10 @@ class Data(unittest.TestCase):
         measured = (ROOT / "docs" / "MEASURED.md").read_text(encoding="utf-8")
         self.assertIn(f"{t['report_match']} of {t['report_total']} readings match the RTL", measured)
         self.assertIn(t["report_label"].replace(" · ", "; ").lower(), measured.lower())
+        logs = [p.read_text(encoding="utf-8") for p in sorted((ROOT / "silicon" / "results").glob("*.txt"))]
+        for key in ("report_score_a", "report_score_b"):
+            self.assertTrue(any(re.search(rf"^{re.escape(t[key])}$", log, re.M) for log in logs), t[key])
+        self.assertIn(re.search(r"\d+ of \d+", t["report_bare"]).group(0) + " readings match the RTL", measured)
 
     def test_bits_spell_register_30(self):
         b = video_film.bits("00ff05b7")

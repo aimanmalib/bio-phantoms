@@ -114,7 +114,7 @@ Open `silicon/README_BOARD.txt`. On a Dabao, `silicon/run.sh` (or `silicon/run.b
 programs at two `bio clk` values over the stock USB console, with no flashing, and writes a `.txt` and a
 `.json` file to `silicon/results/`; its last line is "N of M readings match the RTL". It takes two to
 five minutes, the time the kit's read-me plans for (55.8 s on the fake console). The kit is also one
-zip, `bio-phantoms-KIT-EN.zip`, on the 1.0.1 release. Then take questions.
+zip, `bio-phantoms-KIT-EN.zip`, on the 1.0.2 release. Then take questions.
 
 ## Questions
 

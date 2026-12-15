@@ -87,7 +87,7 @@ c_keccak = { line = "logs", word = "keccak" }
 c_finishes = { line = "pke", word = "finishes" }
 c_clock = { line = "pke", word = "clock" }
 c_readings = { line = "report", word = "readings" }
-c_log = { line = "report", word = "log" }
+c_under = { line = "report", word = "under" }
 c_stock = { line = "kit", word = "stock" }
 c_finding = { line = "ask", word = "finding" }
 
@@ -161,9 +161,12 @@ log_b_rtl = "hackathon scan of the same commit: words either check reports: 0"
 lane0 = "f1258f7940e1dde7"
 pke_state = "0x71"
 pke_rtl = "finishes at all 3 clock ratios"
-report_match = "16"
+report_match = "18"
 report_total = "18"
-report_label = "Reported by the Bao ECU author on their board · log requested · not my board"
+report_bare = "bare metal, 14 December: 16 of 18, no log"
+report_score_a = "score: 8 of 8 readings match the RTL"
+report_score_b = "score: 10 of 10 readings match the RTL"
+report_label = "Run by the Bao ECU author on their board · not my board"
 checker_tag = "browser checker · real page, screenshots"
 kit_tag = "replay kit · test console, not a board"
 end_ask = "Run the kit on your Dabao"

@@ -155,12 +155,14 @@
       #s8p-board span, #s8p-rtl span { display: block; font: 600 40px/1.2 var(--sans); margin-top: 22px; }
       #s8p-rtl em { display: block; font: 800 220px/1 var(--sans); font-style: normal; letter-spacing: -0.04em; }
       #s8p-cause { position: absolute; left: 160px; top: 800px; font: 600 40px/1.2 var(--sans); }
-      #s8r-num { position: absolute; left: 160px; top: 320px; font: 800 260px/1 var(--sans); letter-spacing: -0.05em; }
+      #s8r-num { position: absolute; left: 160px; top: 290px; font: 800 220px/1 var(--sans); letter-spacing: -0.05em; }
       #s8r-num i { font-style: normal; color: var(--muted); }
-      #s8r-what { position: absolute; left: 170px; top: 610px; font: 600 44px/1.2 var(--sans); }
-      #s8r-label { position: absolute; left: 160px; top: 710px; }
+      #s8r-what { position: absolute; left: 170px; top: 530px; font: 600 44px/1.2 var(--sans); }
+      #s8r-score { position: absolute; left: 170px; top: 610px; font: 500 34px/1.45 var(--mono); }
+      #s8r-score span { display: block; }
+      #s8r-label { position: absolute; left: 160px; top: 830px; }
       #s8r-label .pill { font-size: 28px; }
-      #s8r-log { position: absolute; left: 170px; top: 820px; font: 500 36px/1.2 var(--sans); color: var(--muted); }
+      #s8r-bare { position: absolute; left: 170px; top: 745px; font: 500 36px/1.2 var(--sans); color: var(--muted); }
       #s8c-frame { position: absolute; left: 360px; top: 110px; width: 1200px; height: 804px; }
       #s8c-term { position: absolute; left: 362px; top: 164px; width: 1196px; height: 748px; z-index: 5; }
       #s8k-frame { position: absolute; left: 160px; top: 290px; width: 1240px; height: 553px; }
@@ -294,9 +296,10 @@
       <div id="s8r" class="clip scene" data-start="{{t_s8r}}" data-duration="{{d_s8r}}" data-track-index="1" data-track-kind="graphics">
         <div class="head">A report, not my measurement</div>
         <div id="s8r-num">{{report_match}} <i>of</i> {{report_total}}</div>
-        <div id="s8r-what">readings match the RTL, on the Bao ECU author's Dabao</div>
+        <div id="s8r-what">readings match the RTL under Xous, on the Bao ECU author's Dabao</div>
+        <div id="s8r-score"><span>{{report_score_a}}</span><span>{{report_score_b}}</span></div>
         <div id="s8r-label"><span class="pill hot">{{report_label}}</span></div>
-        <div id="s8r-log">Their log is not yet public.</div>
+        <div id="s8r-bare">{{report_bare}}</div>
       </div>
 
       <div id="s8c" class="clip scene" data-start="{{t_s8c}}" data-duration="{{d_s8c}}" data-track-index="1" data-track-kind="graphics">
@@ -530,9 +533,11 @@
       tl.fromTo("#s8p-rtl", { opacity: 0 }, { opacity: 1, duration: 0.5 }, T("{{c_finishes}}") - 0.2);
       tl.fromTo("#s8p-cause", { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.5, ease }, T("{{c_clock}}") - 0.3);
       // s8r: the Bao ECU report, with its label.
-      tl.fromTo("#s8r-num", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.6, ease }, T("{{c_readings}}") - 0.8);
-      tl.fromTo(["#s8r-what", "#s8r-label"], { opacity: 0 }, { opacity: 1, duration: 0.4, stagger: 0.4 }, T("{{c_readings}}"));
-      tl.fromTo("#s8r-log", { opacity: 0 }, { opacity: 1, duration: 0.4 }, T("{{c_log}}") - 0.6);
+      tl.fromTo("#s8r-label", { opacity: 0 }, { opacity: 1, duration: 0.4 }, T("{{t_s8r}}") + 0.8);
+      tl.fromTo("#s8r-bare", { opacity: 0 }, { opacity: 1, duration: 0.4 }, T("{{c_readings}}") - 0.8);
+      tl.fromTo("#s8r-num", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.6, ease }, T("{{c_under}}") - 0.1);
+      tl.fromTo("#s8r-what", { opacity: 0 }, { opacity: 1, duration: 0.4 }, T("{{c_under}}") + 0.5);
+      tl.fromTo("#s8r-score span", { opacity: 0, x: -20 }, { opacity: 1, x: 0, duration: 0.4, stagger: 0.4, ease }, T("{{c_under}}") + 1.2);
       // s8k: the recorded kit run on the test console.
       tl.fromTo("#s8k-facts .pill", { opacity: 0, x: 16 }, { opacity: 1, x: 0, duration: 0.4, stagger: 0.45, ease }, T("{{c_stock}}") - 0.2);
 

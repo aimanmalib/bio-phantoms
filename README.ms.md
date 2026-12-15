@@ -3,7 +3,7 @@
 <h1 align="center">bio-phantoms</h1>
 
 <p align="center"><i>Setiap capaian daftar hantu dalam BIO Baochip, dipetakan daripada RTL yang diterbitkan</i><br>
-<a href="README.md">English</a> · <a href="https://youtu.be/MqCLC6kjrYk">▶ Video, 170.8 s</a> · <a href="https://aimanmalib.github.io/bio-phantoms/">Pemeriksa pelayar</a></p>
+<a href="README.md">English</a> · <a href="https://youtu.be/3dqI3_gtPzY">▶ Video, 172.1 s</a> · <a href="https://aimanmalib.github.io/bio-phantoms/">Pemeriksa pelayar</a></p>
 
 ## Ringkasnya
 
@@ -43,7 +43,7 @@ pemerhatian enjin cincang dua pasukan sepadan dalam 4 daripada 4 baris ([`docs/B
 - Kit ulang tayang untuk papan Dabao stok melalui konsol USB, tanpa tukar perisian tegar (`silicon/`).
   Saya tiada papan. Pengarang Bao ECU menjalankan sembilan ujian kit pada Dabao mereka di kedua-dua pembahagi. Pada 14 Disember (bare metal) mereka melaporkan 16 daripada 18 bacaan sepadan RTL, t3 (H2) tersekat, tanpa log ([mesej](https://discord.com/channels/1443919088572432526/1562706331184402494/1581936804020621403), log telah diminta).
   Pada 15 Disember (Xous) mereka berkongsi log, kini dalam `silicon/results/`: 18 daripada 18 bacaan sepadan RTL merentas 2 larian, termasuk t3; BUG 1, BUG 2, H1 dan H2 berulang (BUG 2 dan H1 pada pembahagi genap sahaja). Sumber: [mesej mereka](https://discord.com/channels/1443919088572432526/1562706331184402494/1582259177546580011), "reported by the Bao ECU author on their board; not my board".
-  Kit yang sama dalam satu zip, dengan imej Xous papan, ialah `bio-phantoms-KIT-EN.zip` pada keluaran 1.0.1.
+  Kit yang sama dalam satu zip, dengan imej Xous papan, ialah `bio-phantoms-KIT-EN.zip` pada keluaran 1.0.2.
 
 Setiap angka dalam README bahasa Inggeris ada baris dalam `docs/MEASURED.md` bersama arahan yang menghasilkannya.
 

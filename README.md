@@ -5,7 +5,7 @@
 <p align="center"><a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache--2.0-0b1010" alt="License: Apache-2.0"></a> <a href="https://github.com/aimanmalib/bio-phantoms/actions/workflows/ci.yml"><img src="https://github.com/aimanmalib/bio-phantoms/actions/workflows/ci.yml/badge.svg" alt="CI: tests, lint and replay"></a> <img src="https://img.shields.io/badge/Dabao%20Open%20Hardware%20Hackathon-entry-ff2f00" alt="Entry for the Dabao Open Hardware Hackathon"></p>
 
 <p align="center"><b>Every phantom register access in the Baochip BIO, mapped from the published RTL, with a replay kit for a stock Dabao</b> · <i>Setiap capaian daftar hantu dalam BIO Baochip, dipetakan daripada RTL yang diterbitkan</i><br>
-<a href="https://youtu.be/MqCLC6kjrYk">▶ Video, 170.8 s</a> · <a href="#judges-in-2-minutes">Judges in 2 minutes</a> · <a href="docs/WRITEUP.md">Write-up</a> · <a href="docs/METHOD.md">Method</a> · <a href="https://aimanmalib.github.io/bio-phantoms/">Browser checker</a> · <a href="README.ms.md">Bahasa Melayu</a><br>
+<a href="https://youtu.be/3dqI3_gtPzY">▶ Video, 172.1 s</a> · <a href="#judges-in-2-minutes">Judges in 2 minutes</a> · <a href="docs/WRITEUP.md">Write-up</a> · <a href="docs/METHOD.md">Method</a> · <a href="https://aimanmalib.github.io/bio-phantoms/">Browser checker</a> · <a href="README.ms.md">Bahasa Melayu</a><br>
 Built in Malaysia by Aiman Malib · <a href="https://aimanmalib.com">aimanmalib.com</a> · <a href="https://sasateguh.com">Sasa Teguh</a></p>
 
 Over 1,310,224 simulated cases, the official post-link check misses 288,632 of the 303,347 instruction words that hit a phantom register; with the patched tools it misses 0.
@@ -32,7 +32,7 @@ make test lint   # unit tests and a check that every number in the docs has a so
 What to expect:
 - `make repro` checks the RTL in the image against the hashes in `config/upstream.toml`, runs the 26 known cases and
   ends with `repro (full): 26 cases, 26 match, container wall time ... s`. Any difference exits 1. On our host: 24.5 s; from a fresh clone with the image pulled: 26.9 s.
-- To reproduce this exact commit: download the `v1.0.1` release (`sha256sum -c SHA256SUMS`) or `git checkout v1.0.1 && make repro`.
+- To reproduce this exact commit: download the `v1.0.2` release (`sha256sum -c SHA256SUMS`) or `git checkout v1.0.2 && make repro`.
 - `make demo` first runs `make fetch` (pinned upstream sources into `build/upstream/`; a second run reuses them), then
   writes `demo/stuck/RESULTS.md`: the `stuck` build passes the official check and its pin never rises in
   120,000 cycles; the `control` build rises at cycle 80; the `patched` build (same source, patched tools) at cycle 110.
@@ -80,7 +80,7 @@ Two BIO blocks by the same method, 0 cases unexplained in each (`spec/events_spe
 
 ## Run it on a Dabao
 
-No firmware change and no flashing: the kit talks to the stock console over USB serial with its `bio` commands. The same kit as one zip, with the Xous board image, is `bio-phantoms-KIT-EN.zip` on the [1.0.1 release](https://github.com/aimanmalib/bio-phantoms/releases/tag/v1.0.1).
+No firmware change and no flashing: the kit talks to the stock console over USB serial with its `bio` commands. The same kit as one zip, with the Xous board image, is `bio-phantoms-KIT-EN.zip` on the [1.0.2 release](https://github.com/aimanmalib/bio-phantoms/releases/tag/v1.0.2).
 
 1. Plug in a stock Dabao.
 2. Run `silicon/run.sh` (Linux, macOS) or `silicon/run.bat` (Windows). It needs Python `>= 3.9`
