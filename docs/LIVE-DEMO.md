@@ -63,8 +63,9 @@ difference exits 1.
 ### The board kit · `board`
 
 The step prints the kit steps from `silicon/README_BOARD.txt` and lists the board result files in
-`silicon/results/`. There are none: say plainly that I have no board, and that minutes 6 to 8 are
-about other people's boards. The kit compares what a board reads with what the RTL reads, test by test.
+`silicon/results/`. They are the Bao ECU author's, from 15 December: say plainly that I have no
+board, and that minutes 6 to 8 are about other people's boards. The kit compares what a board reads with
+what the RTL reads, test by test.
 
 ### The second block · `events`
 
@@ -113,7 +114,7 @@ Open `silicon/README_BOARD.txt`. On a Dabao, `silicon/run.sh` (or `silicon/run.b
 programs at two `bio clk` values over the stock USB console, with no flashing, and writes a `.txt` and a
 `.json` file to `silicon/results/`; its last line is "N of M readings match the RTL". It takes two to
 five minutes, the time the kit's read-me plans for (55.8 s on the fake console). The kit is also one
-zip, `bio-phantoms-KIT-EN.zip`, on the 1.0.0 release. Then take questions.
+zip, `bio-phantoms-KIT-EN.zip`, on the 1.0.1 release. Then take questions.
 
 ## Questions
 

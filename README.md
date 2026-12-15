@@ -15,7 +15,7 @@ Other teams' public board logs agree with these RTL maps wherever a log can be j
 <p align="center"><img src="docs/media/bitfield.svg" width="720" alt="Bit diagram of the word lui x11,0xff0: the instruction reads no register, but the BIO core decodes bits 19 to 15 as register 30, halt to event, and waits"><br><img src="docs/media/waveform.svg" width="720" alt="LED pin traces from the demo: the control build rises at cycle 80, the patched build at cycle 110, the stuck build never rises in 120,000 cycles"></p>
 
 Silicon status: I have no board. The Bao ECU author ran the nine kit tests in `silicon/` on their Dabao at both dividers. On 14 December, bare metal, 16 of 18 readings matched the RTL and t3 (H2) stuck. No log came for that run ([message](https://discord.com/channels/1443919088572432526/1562706331184402494/1581936804020621403), log requested).
-On 15 December, under Xous, they shared the logs, now in `silicon/results/`: 18 of 18 readings match the RTL across 2 runs, t3 included. BUG 1, BUG 2, H1 and H2 reproduce (BUG 2 and H1 at the even divider only; [message](https://discord.com/channels/1443919088572432526/1562706331184402494/1582259177546580011)). "Reported by the Bao ECU author on their board; not my board." The Xous app runs as a
+On 15 December, under Xous, they shared the logs, now in `silicon/results/`: 18 of 18 readings match the RTL across 2 runs, t3 included. The console stopped after 8 readings, so the other 10 came from a second run. BUG 1, BUG 2, H1 and H2 reproduce (BUG 2 and H1 at the even divider only; [message](https://discord.com/channels/1443919088572432526/1562706331184402494/1582259177546580011)). "Reported by the Bao ECU author on their board; not my board." The Xous app runs as a
 Xous process in hosted mode (`make xous-emu`); its BIO answers come from the RTL table, not the chip. Every number here has a row in `docs/MEASURED.md` with the command behind it.
 
 ## Judges in 2 minutes
@@ -31,8 +31,8 @@ make test lint   # unit tests and a check that every number in the docs has a so
 
 What to expect:
 - `make repro` checks the RTL in the image against the hashes in `config/upstream.toml`, runs the 26 known cases and
-  ends with `repro (full): 26 cases, 26 match, container wall time ... s`. Any difference exits 1. On our host: 24.5 s;
-  from a fresh clone with the image pulled: 26.9 s.
+  ends with `repro (full): 26 cases, 26 match, container wall time ... s`. Any difference exits 1. On our host: 24.5 s; from a fresh clone with the image pulled: 26.9 s.
+- To reproduce this exact commit: download the `v1.0.1` release (`sha256sum -c SHA256SUMS`) or `git checkout v1.0.1 && make repro`.
 - `make demo` first runs `make fetch` (pinned upstream sources into `build/upstream/`; a second run reuses them), then
   writes `demo/stuck/RESULTS.md`: the `stuck` build passes the official check and its pin never rises in
   120,000 cycles; the `control` build rises at cycle 80; the `patched` build (same source, patched tools) at cycle 110.
@@ -80,7 +80,7 @@ Two BIO blocks by the same method, 0 cases unexplained in each (`spec/events_spe
 
 ## Run it on a Dabao
 
-No firmware change and no flashing: the kit talks to the stock console over USB serial with its `bio` commands. The same kit as one zip, with the Xous board image, is `bio-phantoms-KIT-EN.zip` on the [1.0.0 release](https://github.com/aimanmalib/bio-phantoms/releases/tag/v1.0.0).
+No firmware change and no flashing: the kit talks to the stock console over USB serial with its `bio` commands. The same kit as one zip, with the Xous board image, is `bio-phantoms-KIT-EN.zip` on the [1.0.1 release](https://github.com/aimanmalib/bio-phantoms/releases/tag/v1.0.1).
 
 1. Plug in a stock Dabao.
 2. Run `silicon/run.sh` (Linux, macOS) or `silicon/run.bat` (Windows). It needs Python `>= 3.9`
@@ -92,13 +92,13 @@ No firmware change and no flashing: the kit talks to the stock console over USB 
 4. Optional, with one LED: `silicon/pin_demo.py` loads the three builds of the C demo the same way and names the
    header pin to watch: PC0 stays dark with the unchanged tools and lights with the patched tools (control: PC7).
 
-Status: tested against a fake console only (`tests/fake_console.py`). A board result that differs from the RTL
-is a finding; please open an issue with the files from `silicon/results/`.
+Status: tested against a fake console (`tests/fake_console.py`) and run by the Bao ECU author on their Dabao.
+A board result that differs from the RTL is a finding; please open an issue with the files from `silicon/results/`.
 
 ## How it maps to the judging criteria
 
 - **Works.** In simulation of the published RTL: the replay, the sweep, the C demo that stops and then runs
-  with the patched tools. On the board: not run yet; the kit is ready and tested against a fake console.
+  with the patched tools. On the board: the Bao ECU author ran the kit on theirs, not mine. Under Xous, 18 of 18 readings match the RTL (`silicon/results/`).
 - **New.** The BIO is specific to this chip. This is a machine-checked map of what its register file does with
   every instruction word swept, and a patch that makes the official tools catch all of it.
 - **Open.** Apache-2.0. Upstream sources are fetched at pinned commits and checked by hash; every result has a

@@ -41,9 +41,9 @@ pemerhatian enjin cincang dua pasukan sepadan dalam 4 daripada 4 baris ([`docs/B
   (`docs/IRIS-CHECK.md`): imej mereka, bukan imej kami.
 - Tampalan untuk alat semakan rasmi dan penulis semula C ke himpunan, dengan ujian (`upstream/patches/`).
 - Kit ulang tayang untuk papan Dabao stok melalui konsol USB, tanpa tukar perisian tegar (`silicon/`).
-  Saya tiada papan. Pengarang Bao ECU menjalankan sembilan ujian kit pada Dabao mereka di kedua-dua pembahagi. Pada 14 Disember (bare metal) mereka melaporkan 16 daripada 18 bacaan sepadan RTL, t3 (H2) tersekat, tanpa log ([mesej](https://discord.com/channels/1443919088572432526/1562706331184402494/1581936804020621403), log requested).
+  Saya tiada papan. Pengarang Bao ECU menjalankan sembilan ujian kit pada Dabao mereka di kedua-dua pembahagi. Pada 14 Disember (bare metal) mereka melaporkan 16 daripada 18 bacaan sepadan RTL, t3 (H2) tersekat, tanpa log ([mesej](https://discord.com/channels/1443919088572432526/1562706331184402494/1581936804020621403), log telah diminta).
   Pada 15 Disember (Xous) mereka berkongsi log, kini dalam `silicon/results/`: 18 daripada 18 bacaan sepadan RTL merentas 2 larian, termasuk t3; BUG 1, BUG 2, H1 dan H2 berulang (BUG 2 dan H1 pada pembahagi genap sahaja). Sumber: [mesej mereka](https://discord.com/channels/1443919088572432526/1562706331184402494/1582259177546580011), "reported by the Bao ECU author on their board; not my board".
-  Kit yang sama dalam satu zip, dengan imej Xous papan, ialah `bio-phantoms-KIT-EN.zip` pada keluaran 1.0.0.
+  Kit yang sama dalam satu zip, dengan imej Xous papan, ialah `bio-phantoms-KIT-EN.zip` pada keluaran 1.0.1.
 
 Setiap angka dalam README bahasa Inggeris ada baris dalam `docs/MEASURED.md` bersama arahan yang menghasilkannya.
 

@@ -68,8 +68,8 @@ agree with it (`docs/HASH-MAP.md`). Other teams' BIO board logs against our RTL 
 
 ## The board
 
-Not my board: the Bao ECU author ran the kit, 16 of 18 readings matching bare metal, then 18 of 18
-under Xous (`silicon/results/`). Two ways:
+Not my board: the Bao ECU author ran the kit. Bare metal, 16 of 18 readings matched the RTL; under
+Xous, 18 of 18 (`silicon/results/`). Two ways:
 
 - A replay kit for a stock board (`silicon/run.sh`, `silicon/run.bat`). It loads short test programs through the
   console's `bio` commands, with no firmware change, and compares the reads with the RTL's.

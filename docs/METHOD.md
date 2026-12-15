@@ -10,9 +10,9 @@ every mismatch explained, generated map) on two more blocks: the event register 
 `config/upstream.toml` (checked by SHA-256 at fetch time). The RTL is never copied into this repository and never
 changed.
 
-**Silicon status: RTL only so far.** The board replay kit is written and tested against a fake console, but it
-has not been run on a Dabao board. There is no board transcript in `silicon/results/`, so nothing in this
-repository is a claim about silicon.
+**Silicon status: one board, not mine.** The Bao ECU author ran the board replay kit on their Dabao under Xous on
+15 December: 18 of 18 readings match the RTL, and the logs are in `silicon/results/`. Everything else measured
+here was measured on the published RTL.
 
 ## 1. Specification (`spec/`, `formal/bio_spec.sv`)
 
@@ -237,7 +237,7 @@ Nothing here was run on a board of ours.
 
 ## What this does not cover
 
-- Silicon: no board run yet (see the top of this file).
+- Silicon: one kit run, on the Bao ECU author's board (see the top of this file).
 - 32-bit words outside space b (other funct7 values, other rd values) are not swept; the formal `clean` task
   covers every word, but only to depth 25 and only for the three properties above.
 - Timing beyond the contexts listed: other dividers, longer instruction sequences, several cores at once.

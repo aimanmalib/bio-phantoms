@@ -7,6 +7,11 @@ explains it (`docs/decisions/`).
 
 ## [Unreleased]
 
+## [1.0.1] - 2026-12-15
+
+The state of the repository at the hackathon submission. The demo, the board kit and the Xous image sources are
+the same as in 1.0.0, so the release carries the same files; `SHA256SUMS` now lists the English kit too.
+
 ### Added
 
 - `silicon/results/`: the Bao ECU author's two Xous board runs of 15 December, byte for byte (18 of 18 readings match
@@ -25,6 +30,12 @@ explains it (`docs/decisions/`).
 - The narrated video, `video/demo.mp4`, is now 170.8 s. After the post-link check it shows the other teams'
   board records against the RTL, the Bao ECU author's labelled report, the browser checker and the replay
   kit; the README, the submission text and the browser checker link its new upload (`docs/MEASURED.md`).
+- The browser checker opens with the finding, the method, the evidence and three questions.
+
+### Fixed
+
+- The README, `docs/METHOD.md`, `docs/LIVE-DEMO.md` and the browser checker still said that no board run
+  exists. They now name the Bao ECU author's runs, on their board, not mine.
 
 ## [1.0.0] - 2026-12-14
 
@@ -144,5 +155,6 @@ files passes `make check` and `make repro` (26 cases, 26 match) on a machine wit
 - Wider contexts for the hit words, sweep retention, the demo video and the submission text
   (ADR 0013 to ADR 0016).
 
-[Unreleased]: https://github.com/aimanmalib/bio-phantoms/compare/v1.0.0...HEAD
+[Unreleased]: https://github.com/aimanmalib/bio-phantoms/compare/v1.0.1...HEAD
+[1.0.1]: https://github.com/aimanmalib/bio-phantoms/compare/v1.0.0...v1.0.1
 [1.0.0]: https://github.com/aimanmalib/bio-phantoms/releases/tag/v1.0.0
