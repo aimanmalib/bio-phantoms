@@ -5,8 +5,8 @@
     "errata_map_url": "https://github.com/aimanmalib/bio-phantoms/blob/main/docs/ERRATA-MAP.md",
     "repo_url": "https://github.com/aimanmalib/bio-phantoms",
     "kit_url": "https://github.com/aimanmalib/bio-phantoms#run-it-on-a-dabao",
-    "video_url": "https://youtu.be/79bKEI8wahQ",
-    "video_seconds": "143.1"
+    "video_url": "https://youtu.be/MqCLC6kjrYk",
+    "video_seconds": "170.8"
   },
   "languages": {
     "en": {
@@ -59,7 +59,7 @@
       "proof_title": "Evidence",
       "proof_repro_n": "26 of 26",
       "proof_repro": "known cases replay with the same result from a pinned simulator image (make repro), in public CI on every push.",
-      "proof_tests_n": "685",
+      "proof_tests_n": "688",
       "proof_tests": "tests pass in the repository, with 0 lint problems.",
       "proof_boards_n": "2 match, 0 differ",
       "proof_boards": "other teams' published board records, set against the published RTL. Their boards, their logs; I have no board.",
@@ -151,7 +151,7 @@
       "proof_title": "Bukti",
       "proof_repro_n": "26 daripada 26",
       "proof_repro": "kes diketahui dimainkan semula dengan hasil yang sama daripada imej simulator yang dipin (make repro), dalam CI awam pada setiap tolakan.",
-      "proof_tests_n": "685",
+      "proof_tests_n": "688",
       "proof_tests": "ujian lulus dalam repositori, dengan 0 masalah lint.",
       "proof_boards_n": "2 sepadan, 0 berbeza",
       "proof_boards": "rekod papan yang diterbitkan pasukan lain, dibandingkan dengan RTL terbitan. Papan mereka, log mereka; saya tiada papan.",

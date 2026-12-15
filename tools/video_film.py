@@ -87,7 +87,10 @@ def timing(cfg: dict, voice: dict[str, dict]) -> dict:
         keys[name] = round(starts[c["line"]] + cue(words(voice[c["line"]]), c["word"]), 2)
     lead = cfg["scenes"]["lead"]
     order = cfg["scenes"]["order"]
-    scene_starts = [0.0 if i == 0 else max(0.0, round(starts[s["line"]] - lead, 2)) for i, s in enumerate(order)]
+    # A scene may set its own lead, e.g. a silent scene that runs in the pause before its line.
+    scene_starts = [0.0 if i == 0 else max(0.0, round(starts[s["line"]] - s.get("lead", lead), 2)) for i, s in enumerate(order)]
+    if any(b <= a for a, b in zip(scene_starts, scene_starts[1:])):
+        raise ValueError(f"scene starts are not increasing: {scene_starts}")
     for i, s in enumerate(order):
         end = scene_starts[i + 1] if i + 1 < len(order) else length
         keys["t_" + s["name"]] = scene_starts[i]

@@ -45,6 +45,23 @@ class Data(unittest.TestCase):
         self.assertIn(cfg["code_line"], (ROOT / "demo" / "stuck" / "main.c").read_text(encoding="utf-8"))
         self.assertIn(cfg["patched_asm"], (ROOT / "docs" / "MEASURED.md").read_text(encoding="utf-8"))
 
+    def test_other_boards_are_the_docs(self):
+        t = video_film.load_config()["text"]
+        boards = (ROOT / "docs" / "BIO-BOARDS.md").read_text(encoding="utf-8")
+        self.assertIn(f"{t['boards_records']} rows from {t['boards_repos']} repositories: {t['boards_match']} \"matches the published RTL\", "
+                      f"{t['boards_differ']} \"differs from the published RTL\", {t['boards_unjudged']} \"cannot be judged from the log\"", boards)
+        verdicts = [r.split("|")[1] for r in t["boards_rows"].split(";")]
+        self.assertEqual(verdicts.count("matches"), int(t["boards_match"]))
+        self.assertEqual(verdicts.count("cannot be judged"), int(t["boards_unjudged"]))
+        self.assertEqual(len(verdicts), int(t["boards_records"]))
+        self.assertIn(t["log_a"], boards)
+        self.assertIn(t["log_b"], boards)
+        self.assertIn(f"`{t['lane0']}`", (ROOT / "docs" / "HASH-MAP.md").read_text(encoding="utf-8"))
+        self.assertIn(f"`{t['pke_state']}`", (ROOT / "docs" / "PKE-STALL.md").read_text(encoding="utf-8"))
+        measured = (ROOT / "docs" / "MEASURED.md").read_text(encoding="utf-8")
+        self.assertIn(f"{t['report_match']} of {t['report_total']} readings match the RTL", measured)
+        self.assertIn(t["report_label"].replace(" · ", "; ").lower(), measured.lower())
+
     def test_bits_spell_register_30(self):
         b = video_film.bits("00ff05b7")
         self.assertEqual(len(b), 32)
@@ -119,6 +136,20 @@ class Timing(unittest.TestCase):
         self.assertEqual(tm["keys"]["t_s1"], 0.0)
         self.assertEqual(tm["keys"]["t_s2"], 1.95)
         self.assertAlmostEqual(tm["keys"]["t_s2"] + tm["keys"]["d_s2"], tm["tempoh"], places=2)
+
+    def test_scene_with_its_own_lead(self):
+        cfg = self.cfg()
+        cfg["scenes"]["order"].insert(1, {"name": "quiet", "line": "b", "lead": 0.75})
+        tm = video_film.timing(cfg, {"a": timing_of("one two"), "b": timing_of("the cycle")})
+        self.assertEqual(tm["keys"]["t_quiet"], 1.45)
+        self.assertEqual(tm["keys"]["d_quiet"], 0.5)
+        self.assertEqual(tm["keys"]["t_s2"], 1.95)
+
+    def test_scenes_out_of_order_are_an_error(self):
+        cfg = self.cfg()
+        cfg["scenes"]["order"][1]["lead"] = 5.0
+        with self.assertRaises(ValueError):
+            video_film.timing(cfg, {"a": timing_of("one two"), "b": timing_of("the cycle")})
 
     def test_unspoken_cue_word_is_an_error(self):
         voice = {"a": timing_of("one two"), "b": timing_of("at nothing")}

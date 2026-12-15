@@ -4,7 +4,7 @@
 [film]
 # Seconds of silence before the first line and after the last one.
 lead_in = 0.6
-tail = 5.4
+tail = 3.5
 # Caption groups: at most this many words; lines listed in no_captions show no caption.
 caption_words = 10
 no_captions = ["close"]
@@ -35,11 +35,27 @@ gap = 1.7
 id = "block2"
 gap = 4.6
 [[line]]
-id = "board"
-gap = 1.9
+id = "noboard"
+gap = 1.6
+[[line]]
+id = "logs"
+gap = 1.0
+[[line]]
+id = "pke"
+gap = 1.0
+[[line]]
+id = "report"
+gap = 1.0
+# The pause before "kit" holds the silent browser-checker scene (3 s).
+[[line]]
+id = "kit"
+gap = 3.5
+[[line]]
+id = "ask"
+gap = 1.4
 [[line]]
 id = "close"
-gap = 2.6
+gap = 1.4
 
 # Cue times the template reads as {{name}}: the moment the voice starts the given word
 # (counted in the spoken text, case-insensitive, punctuation ignored; the first match at or after `after`).
@@ -66,11 +82,17 @@ c_replays = { line = "repro", word = "replays" }
 c_ci = { line = "repro", word = "c" }
 c_writers = { line = "block2", word = "writers" }
 c_lost = { line = "block2", word = "lost" }
-c_xous = { line = "board", word = "zeus" }
-c_neither = { line = "board", word = "neither" }
+c_judged = { line = "logs", word = "judged" }
+c_keccak = { line = "logs", word = "keccak" }
+c_finishes = { line = "pke", word = "finishes" }
+c_clock = { line = "pke", word = "clock" }
+c_readings = { line = "report", word = "readings" }
+c_log = { line = "report", word = "log" }
+c_stock = { line = "kit", word = "stock" }
+c_finding = { line = "ask", word = "finding" }
 
 # Scenes: name = first line shown; a scene runs until the next scene starts.
-# Each scene starts this many seconds before their line.
+# Each scene starts this many seconds before their line (a scene may set its own `lead`).
 [scenes]
 lead = 0.5
 order = [
@@ -82,8 +104,13 @@ order = [
   { name = "s5", line = "fix" },
   { name = "s6", line = "repro" },
   { name = "s7", line = "block2" },
-  { name = "s8", line = "board" },
-  { name = "s9", line = "close" },
+  { name = "s8", line = "noboard" },
+  { name = "s8l", line = "logs" },
+  { name = "s8p", line = "pke" },
+  { name = "s8r", line = "report" },
+  { name = "s8c", line = "kit", lead = 3.5 },
+  { name = "s8k", line = "kit" },
+  { name = "s9", line = "ask" },
 ]
 
 # Data the scenes show. Each value is read from the file named next to it, or checked against it by tests/test_video_film.py.
@@ -119,7 +146,26 @@ loss_c0 = "796"
 loss_c1 = "1,416"
 loss_c2 = "1,860"
 loss_c3 = "2,128"
-kit_cores = "4"
-kit_fifos = "4"
+# Other teams' boards (docs/BIO-BOARDS.md, docs/HASH-MAP.md, docs/PKE-STALL.md) and the Bao ECU report
+# (docs/MEASURED.md, "Reported board run"); tests/test_video_film.py checks each against its file.
+boards_records = "5"
+boards_repos = "4"
+boards_match = "2"
+boards_differ = "0"
+boards_unjudged = "3"
+boards_rows = "FIFO 0 between the host and core 0|matches;x31 read as a time stamp|cannot be judged;CAN on two BIO cores, quantum bit timing|matches;BIO cores sample pins to RAM|cannot be judged;touch pad read by a BIO core|cannot be judged"
+log_a = "[console] bio rx 2 2"
+log_a_rtl = "one writer at a time is stored in order; their log grants FIFO 0 to core 0 alone"
+log_b = "Lost arbitration and repeated frames were seen on the boards as well."
+log_b_rtl = "hackathon scan of the same commit: words either check reports: 0"
+lane0 = "f1258f7940e1dde7"
+pke_state = "0x71"
+pke_rtl = "finishes at all 3 clock ratios"
+report_match = "16"
+report_total = "18"
+report_label = "Reported by the Bao ECU author on their board · log requested · not my board"
+checker_tag = "browser checker · real page, screenshots"
+kit_tag = "replay kit · test console, not a board"
+end_ask = "Run the kit on your Dabao"
 licence = "Apache-2.0"
 credit = "Built in Malaysia by Aiman Malib"

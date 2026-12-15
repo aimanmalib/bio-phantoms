@@ -86,7 +86,7 @@ https://github.com/aimanmalib/bio-phantoms
 
 ## Demo video, 2-3min
 
-https://youtu.be/79bKEI8wahQ
+https://youtu.be/MqCLC6kjrYk
 
 ## Write-up or blog post
 

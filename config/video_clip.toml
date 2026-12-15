@@ -69,7 +69,7 @@ max_run_s = 9.0
 
 [[clip]]
 scene = "fake-board"
-film_scene = "s8"
+film_scene = "s8k"
 video = "video/assets/fake-board.mp4"
 seconds = 14.6
 max_run_s = 6.0

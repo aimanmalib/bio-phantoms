@@ -131,15 +131,42 @@
       #s7-total { position: absolute; left: 1000px; top: 760px; font: 700 44px/1.15 var(--sans); }
       #s7-total em { font-style: normal; color: var(--accent); }
 
-      /* s8: the board */
-      #s8-frame { position: absolute; left: 160px; top: 300px; width: 904px; height: 420px; }
-      #s8-term { position: absolute; left: 162px; top: 354px; width: 900px; height: 364px; z-index: 5; }
-      #s8-grid { position: absolute; left: 1120px; top: 300px; }
-      #s8-grid h3 { font: 700 36px/1.2 var(--sans); margin-bottom: 24px; }
-      #s8-cells { display: grid; grid-template-columns: repeat(4, 96px); gap: 12px; }
-      #s8-cells div { height: 72px; border: 2px solid var(--line); border-radius: 8px; display: flex; align-items: center; justify-content: center; font: 500 20px/1 var(--mono); color: var(--muted); }
-      #s8-axis { font: 500 22px/1 var(--mono); color: var(--muted); margin-top: 14px; }
-      #s8-status { position: absolute; left: 160px; top: 790px; }
+      /* s8: other teams' boards against the RTL */
+      #s8-rows { position: absolute; left: 160px; top: 330px; width: 1060px; }
+      .brow { display: grid; grid-template-columns: 1fr 300px; align-items: center; gap: 24px; height: 96px; border-bottom: 2px solid var(--line); }
+      .brow span { font: 500 32px/1.2 var(--sans); }
+      .brow b { justify-self: start; font: 600 26px/1 var(--mono); padding: 10px 18px 11px; border-radius: 999px; border: 2px solid var(--line); color: var(--muted); }
+      .brow b.ok { border-color: var(--ink); color: var(--ink); }
+      #s8-tally { position: absolute; left: 1320px; top: 330px; }
+      .tal { display: flex; align-items: baseline; gap: 22px; height: 150px; }
+      .tal em { font: 800 120px/1 var(--sans); font-style: normal; letter-spacing: -0.04em; min-width: 90px; }
+      .tal span { font: 600 32px/1.15 var(--sans); color: var(--muted); max-width: 300px; }
+      #s8-src { position: absolute; left: 160px; top: 850px; font: 500 26px/1 var(--mono); color: var(--muted); }
+      .pair { position: absolute; left: 160px; width: 1600px; display: grid; grid-template-columns: 1fr 1fr 220px; gap: 24px; align-items: stretch; }
+      .pair > div { border: 2px solid var(--line); border-radius: 16px; padding: 22px 26px; min-width: 0; }
+      .pair h4 { font: 600 22px/1 var(--mono); color: var(--muted); margin-bottom: 14px; text-transform: uppercase; letter-spacing: 0.06em; }
+      .pair p { font: 500 30px/1.3 var(--sans); }
+      .pair p.mono { font: 500 28px/1.3 var(--mono); }
+      .pair .verdict { display: flex; align-items: center; justify-content: center; border-color: var(--ink); font: 700 30px/1 var(--mono); }
+      #s8l-a { top: 300px; } #s8l-b { top: 520px; } #s8l-k { top: 740px; }
+      #s8p-cols { position: absolute; left: 160px; top: 320px; display: grid; grid-template-columns: 760px 760px; gap: 80px; }
+      #s8p-cols h4 { font: 600 26px/1 var(--mono); color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 28px; }
+      #s8p-board em { display: block; font: 800 220px/1 var(--mono); font-style: normal; color: var(--accent); letter-spacing: -0.04em; }
+      #s8p-board span, #s8p-rtl span { display: block; font: 600 40px/1.2 var(--sans); margin-top: 22px; }
+      #s8p-rtl em { display: block; font: 800 220px/1 var(--sans); font-style: normal; letter-spacing: -0.04em; }
+      #s8p-cause { position: absolute; left: 160px; top: 800px; font: 600 40px/1.2 var(--sans); }
+      #s8r-num { position: absolute; left: 160px; top: 320px; font: 800 260px/1 var(--sans); letter-spacing: -0.05em; }
+      #s8r-num i { font-style: normal; color: var(--muted); }
+      #s8r-what { position: absolute; left: 170px; top: 610px; font: 600 44px/1.2 var(--sans); }
+      #s8r-label { position: absolute; left: 160px; top: 710px; }
+      #s8r-label .pill { font-size: 28px; }
+      #s8r-log { position: absolute; left: 170px; top: 820px; font: 500 36px/1.2 var(--sans); color: var(--muted); }
+      #s8c-frame { position: absolute; left: 360px; top: 110px; width: 1200px; height: 804px; }
+      #s8c-term { position: absolute; left: 362px; top: 164px; width: 1196px; height: 748px; z-index: 5; }
+      #s8k-frame { position: absolute; left: 160px; top: 290px; width: 1240px; height: 553px; }
+      #s8k-term { position: absolute; left: 162px; top: 344px; width: 1236px; height: 497px; z-index: 5; }
+      #s8k-facts { position: absolute; left: 1440px; top: 290px; display: flex; flex-direction: column; gap: 22px; align-items: flex-start; }
+      #s8k-facts .pill { font-size: 26px; }
 
       /* s9: close */
       #s9-ghost { position: absolute; left: 160px; top: 170px; width: 256px; height: 256px; }
@@ -147,6 +174,8 @@
       #s9-url { position: absolute; left: 166px; top: 680px; font: 600 48px/1 var(--mono); color: var(--accent); }
       #s9-lic { position: absolute; left: 166px; top: 770px; font: 500 34px/1 var(--sans); color: var(--muted); }
       #s9-credit { position: absolute; left: 166px; top: 830px; font: 600 34px/1 var(--sans); }
+      #s9-ask { position: absolute; left: 1060px; top: 230px; max-width: 700px; font: 800 72px/1.05 var(--sans); letter-spacing: -0.03em; color: var(--accent); }
+      #s9-cmd { position: absolute; left: 1064px; top: 420px; font: 600 36px/1 var(--mono); color: var(--muted); }
 
       .cap { position: absolute; left: 0; right: 0; bottom: 44px; text-align: center; z-index: 50; }
       .cap span { display: inline-block; font: 600 38px/1.25 var(--sans); color: var(--ink); background: rgba(11,16,16,.9); padding: 8px 22px 10px; border-radius: 10px; max-width: 1600px; }
@@ -236,13 +265,51 @@
       </div>
 
       <div id="s8" class="clip scene" data-start="{{t_s8}}" data-duration="{{d_s8}}" data-track-index="1" data-track-kind="graphics">
-        <div class="head">Ready for the board</div>
-        <div id="s8-frame" class="tframe"><div class="tbar"><i></i><i></i><i></i><span>replay kit · fake console, not a board</span></div></div>
-        <div id="s8-grid"><h3>Xous app, test board</h3><div id="s8-cells"></div><div id="s8-axis">{{kit_cores}} cores across, {{kit_fifos}} FIFOs down</div></div>
-        <div id="s8-status"><span class="pill hot">Not yet run on silicon</span></div>
+        <div class="head">No board of mine</div>
+        <div id="s8-rows"></div>
+        <div id="s8-tally">
+          <div class="tal"><em>{{boards_match}}</em><span>match the published RTL</span></div>
+          <div class="tal"><em>{{boards_differ}}</em><span>differ from it</span></div>
+          <div class="tal"><em>{{boards_unjudged}}</em><span>cannot be judged from the log</span></div>
+        </div>
+        <div id="s8-src">docs/BIO-BOARDS.md · {{boards_records}} records from {{boards_repos}} other teams' repositories · their boards, their logs</div>
       </div>
 
-      <video id="s8-term" class="clip" src="assets/fake-board.mp4" data-start="{{t_s8}}" data-duration="{{d_s8}}" data-track-index="3" muted playsinline></video>
+      <div id="s8l" class="clip scene" data-start="{{t_s8l}}" data-duration="{{d_s8l}}" data-track-index="1" data-track-kind="graphics">
+        <div class="head">Their record, beside the RTL</div>
+        <div class="pair" id="s8l-a"><div><h4>their board log</h4><p class="mono">{{log_a}}</p></div><div><h4>published RTL</h4><p>{{log_a_rtl}}</p></div><div class="verdict">matches</div></div>
+        <div class="pair" id="s8l-b"><div><h4>their read-me</h4><p>{{log_b}}</p></div><div><h4>published RTL</h4><p>{{log_b_rtl}}</p></div><div class="verdict">matches</div></div>
+        <div class="pair" id="s8l-k"><div><h4>their board · Keccak lane 0</h4><p class="mono">{{lane0}}</p></div><div><h4>published RTL · lane 0</h4><p class="mono">{{lane0}}</p></div><div class="verdict">same</div></div>
+      </div>
+
+      <div id="s8p" class="clip scene" data-start="{{t_s8p}}" data-duration="{{d_s8p}}" data-track-index="1" data-track-kind="graphics">
+        <div class="head">Public-key engine</div>
+        <div id="s8p-cols">
+          <div id="s8p-board"><h4>their boards, two teams</h4><em>{{pke_state}}</em><span>control state, job never finishes</span></div>
+          <div id="s8p-rtl"><h4>published RTL</h4><em>done</em><span>{{pke_rtl}}</span></div>
+        </div>
+        <div id="s8p-cause">Likely cause: a clock setting · docs/PKE-STALL.md</div>
+      </div>
+
+      <div id="s8r" class="clip scene" data-start="{{t_s8r}}" data-duration="{{d_s8r}}" data-track-index="1" data-track-kind="graphics">
+        <div class="head">A report, not my measurement</div>
+        <div id="s8r-num">{{report_match}} <i>of</i> {{report_total}}</div>
+        <div id="s8r-what">readings match the RTL, on the Bao ECU author's Dabao</div>
+        <div id="s8r-label"><span class="pill hot">{{report_label}}</span></div>
+        <div id="s8r-log">Their log is not yet public.</div>
+      </div>
+
+      <div id="s8c" class="clip scene" data-start="{{t_s8c}}" data-duration="{{d_s8c}}" data-track-index="1" data-track-kind="graphics">
+        <div id="s8c-frame" class="tframe"><div class="tbar"><i></i><i></i><i></i><span>{{checker_tag}}</span></div></div>
+      </div>
+      <video id="s8c-term" class="clip" src="assets/checker.mp4" data-start="{{t_s8c}}" data-duration="{{d_s8c}}" data-track-index="3" muted playsinline></video>
+
+      <div id="s8k" class="clip scene" data-start="{{t_s8k}}" data-duration="{{d_s8k}}" data-track-index="1" data-track-kind="graphics">
+        <div class="head">A replay kit for your board</div>
+        <div id="s8k-frame" class="tframe"><div class="tbar"><i></i><i></i><i></i><span>{{kit_tag}}</span></div></div>
+        <div id="s8k-facts"><span class="pill">stock console</span><span class="pill">no flashing</span><span class="pill">two to five minutes</span></div>
+      </div>
+      <video id="s8k-term" class="clip" src="assets/fake-board.mp4" data-start="{{t_s8k}}" data-duration="{{d_s8k}}" data-track-index="3" muted playsinline></video>
 
       <div id="s9" class="clip scene" data-start="{{t_s9}}" data-duration="{{d_s9}}" data-track-index="1" data-track-kind="graphics">
         <svg id="s9-ghost" viewBox="0 0 64 64" class="ghost" shape-rendering="crispEdges"></svg>
@@ -250,6 +317,8 @@
         <div id="s9-url">{{repo_url}}</div>
         <div id="s9-lic">{{licence}}</div>
         <div id="s9-credit">{{credit}}</div>
+        <div id="s9-ask">{{end_ask}}</div>
+        <div id="s9-cmd">sh silicon/run.sh</div>
       </div>
 
       <div id="captions" data-track-kind="captions">
@@ -440,20 +509,39 @@
       tl.fromTo("#s7-rows i", { scaleX: 0 }, { scaleX: 1, duration: 0.8, stagger: 0.15, ease }, T("{{c_lost}}"));
       tl.fromTo("#s7-total", { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.5, ease }, T("{{c_lost}}") + 1.4);
 
-      // s8: the recorded kit run on the fake console, the cores-by-FIFOs grid of the Xous app, and the plain status.
-      const cells = document.getElementById("s8-cells");
-      for (let f = 0; f < N("{{kit_fifos}}"); f++) for (let c = 0; c < N("{{kit_cores}}"); c++) {
-        const d = document.createElement("div"); d.textContent = "c" + c + " f" + f; cells.appendChild(d);
-      }
-      tl.fromTo("#s8-grid", { opacity: 0 }, { opacity: 1, duration: 0.4 }, T("{{c_xous}}") - 0.3);
-      tl.to("#s8-cells div", { borderColor: "#fafafa", color: "#fafafa", duration: 0.2, stagger: 0.12 }, T("{{c_xous}}") + 0.4);
-      tl.fromTo("#s8-status", { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.5, ease }, T("{{c_neither}}"));
+      // s8: other teams' records against the RTL (docs/BIO-BOARDS.md), then the tally.
+      const brows = document.getElementById("s8-rows");
+      "{{boards_rows}}".split(";").forEach((r) => {
+        const [what, verdict] = r.split("|");
+        const d = document.createElement("div"); d.className = "brow";
+        d.innerHTML = `<span></span><b class="${verdict === "matches" ? "ok" : ""}"></b>`;
+        d.querySelector("span").textContent = what; d.querySelector("b").textContent = verdict; brows.appendChild(d);
+      });
+      const s8 = T("{{t_s8}}");
+      tl.fromTo("#s8-rows .brow", { opacity: 0, x: -20 }, { opacity: 1, x: 0, duration: 0.4, stagger: 0.25, ease }, s8 + 1.4);
+      tl.fromTo("#s8-tally .tal", { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.5, stagger: 0.3, ease }, s8 + 2.8);
+      tl.fromTo("#s8-src", { opacity: 0 }, { opacity: 1, duration: 0.4 }, s8 + 3.6);
+      // s8l: two records beside the RTL, then the Keccak lane.
+      tl.fromTo(["#s8l-a", "#s8l-b"], { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.5, stagger: 0.5, ease }, T("{{c_judged}}") - 0.2);
+      tl.fromTo("#s8l .pair .verdict", { backgroundColor: "rgba(250,250,250,0)", color: "#fafafa" }, { backgroundColor: "#fafafa", color: "#0b1010", duration: 0.3, stagger: 0.4 }, T("{{c_judged}}") + 1.2);
+      tl.fromTo("#s8l-k", { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.5, ease }, T("{{c_keccak}}") - 0.2);
+      // s8p: their stop state against the RTL.
+      tl.fromTo("#s8p-board", { opacity: 0 }, { opacity: 1, duration: 0.5 }, T("{{t_s8p}}") + 0.6);
+      tl.fromTo("#s8p-rtl", { opacity: 0 }, { opacity: 1, duration: 0.5 }, T("{{c_finishes}}") - 0.2);
+      tl.fromTo("#s8p-cause", { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.5, ease }, T("{{c_clock}}") - 0.3);
+      // s8r: the Bao ECU report, with its label.
+      tl.fromTo("#s8r-num", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.6, ease }, T("{{c_readings}}") - 0.8);
+      tl.fromTo(["#s8r-what", "#s8r-label"], { opacity: 0 }, { opacity: 1, duration: 0.4, stagger: 0.4 }, T("{{c_readings}}"));
+      tl.fromTo("#s8r-log", { opacity: 0 }, { opacity: 1, duration: 0.4 }, T("{{c_log}}") - 0.6);
+      // s8k: the recorded kit run on the test console.
+      tl.fromTo("#s8k-facts .pill", { opacity: 0, x: 16 }, { opacity: 1, x: 0, duration: 0.4, stagger: 0.45, ease }, T("{{c_stock}}") - 0.2);
 
       // s9: the ghost assembles pixel by pixel, then the name.
       const s9 = T("{{t_s9}}");
       tl.fromTo("#s9-ghost rect", { opacity: 0, scale: 0.4, transformOrigin: "center" }, { opacity: 1, scale: 1, duration: 0.3, stagger: { each: 0.018, from: "center" }, ease }, s9 + 0.2);
       tl.fromTo("#s9-name", { clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0% 0 0)", duration: 0.7, ease: "power3.out" }, s9 + 1.0);
       tl.fromTo(["#s9-url", "#s9-lic", "#s9-credit"], { opacity: 0 }, { opacity: 1, duration: 0.4, stagger: 0.3 }, s9 + 1.6);
+      tl.fromTo(["#s9-ask", "#s9-cmd"], { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.5, stagger: 0.3, ease }, T("{{c_finding}}") - 0.3);
 
       document.querySelectorAll(".cap span").forEach((s) => {
         const c = s.parentElement, st = +c.dataset.start, du = +c.dataset.duration;

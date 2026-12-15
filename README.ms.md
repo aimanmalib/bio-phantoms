@@ -3,7 +3,7 @@
 <h1 align="center">bio-phantoms</h1>
 
 <p align="center"><i>Setiap capaian daftar hantu dalam BIO Baochip, dipetakan daripada RTL yang diterbitkan</i><br>
-<a href="README.md">English</a> · <a href="https://youtu.be/79bKEI8wahQ">▶ Video, 143.1 s</a> · <a href="https://aimanmalib.github.io/bio-phantoms/">Pemeriksa pelayar</a></p>
+<a href="README.md">English</a> · <a href="https://youtu.be/MqCLC6kjrYk">▶ Video, 170.8 s</a> · <a href="https://aimanmalib.github.io/bio-phantoms/">Pemeriksa pelayar</a></p>
 
 ## Ringkasnya
 

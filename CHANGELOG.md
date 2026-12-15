@@ -20,6 +20,9 @@ explains it (`docs/decisions/`).
 
 - The hackathon scan covers seven more public entries (23 repositories, 27 distinct programs); the patched
   check reports 6 more words, all latent, and the official check none (`docs/HACKATHON-SCAN.md`, ADR 0025).
+- The narrated video, `video/demo.mp4`, is now 170.8 s. After the post-link check it shows the other teams'
+  board records against the RTL, the Bao ECU author's labelled report, the browser checker and the replay
+  kit; the README, the submission text and the browser checker link its new upload (`docs/MEASURED.md`).
 
 ## [1.0.0] - 2026-12-14
 
