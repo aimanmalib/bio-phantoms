@@ -194,6 +194,11 @@ class Tracked(unittest.TestCase):
         clips = tomllib.loads((ROOT / "config" / "video_clip.toml").read_text())
         for c in clips["clip"]:
             allowed |= {c["video"], f"{clips['cast_dir']}/{c['scene']}.cast"}
+        # Browser recordings of web/, each placed by the template (config/video_clip.toml browser_clips).
+        tmpl = (ROOT / "video" / "index.tmpl").read_text(encoding="utf-8")
+        for b in clips.get("browser_clips", []):
+            self.assertIn(f'src="assets/{Path(b).name}"', tmpl, b)
+            allowed.add(b)
         extra = [f for f in files if f not in allowed and not f.startswith("video/assets/fonts/")]
         self.assertEqual(extra, [])
 

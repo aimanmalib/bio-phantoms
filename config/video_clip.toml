@@ -35,6 +35,9 @@ caption_font_file = "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"
 caption_max_lines = 2
 caption_max_chars = 88
 
+# Browser recordings of web/ (no cast file): tracked as they are and placed by video/index.tmpl.
+browser_clips = ["video/assets/checker.mp4"]
+
 # One [[clip]] per recorded scene. scene: the [[scene]] id; film_scene: the scene of video/filem.json
 # the clip fills (tests/test_video_clip.py checks that seconds covers it); video: the output file.
 # The last screen is held until seconds; the run, waits already cut, is sped up only if it is
