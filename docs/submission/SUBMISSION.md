@@ -78,7 +78,7 @@ published. On a closed chip I could not have checked any of it.
 
 ## How did you use AI and for what?
 
-I used Claude Code (Anthropic) to write the code, tests, docs and video script in this repo.
+I used Claude Code (Anthropic) to write the code, tests, docs and video script in this repo, and ElevenLabs for the video's voice.
 
 ## Public source repo
 

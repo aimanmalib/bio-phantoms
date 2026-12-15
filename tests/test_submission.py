@@ -104,9 +104,10 @@ class Submission(unittest.TestCase):
         self.assertLessEqual(len(answer.split()), 60)
         pattern = r"AI disclosure|Claude|ChatGPT|LLM|generated with AI|AI[- ]assisted|language model|ElevenLabs"
         self.assertRegex(answer, pattern)
-        # One plain sentence; the narration label is not part of the answer.
+        # One plain sentence that names both tools the form asks about: the code and the video's voice.
         self.assertEqual(answer.count(". "), 0)
-        self.assertNotIn("ElevenLabs", answer)
+        self.assertIn("Claude Code", answer)
+        self.assertIn("ElevenLabs", answer)
         rest = "\n".join(t for h, t in form_page.sections(self.text) if h != label)
         self.assertIsNone(re.search(pattern, rest, re.I))
 
