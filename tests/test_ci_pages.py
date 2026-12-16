@@ -86,7 +86,15 @@ class PagesJobTest(unittest.TestCase):
 
     def test_artifact_is_the_web_folder_alone(self) -> None:
         self.assertEqual(len(re.findall(r"uses: actions/upload-pages-artifact@", self.job)), 1)
-        self.assertEqual(len(re.findall(r"uses: actions/deploy-pages@", self.job)), 1)
+        # The first deploy may fail while GitHub does not list the artifact yet;
+        # the second runs only then, and its result decides the job.
+        deploys = re.findall(r"uses: (actions/deploy-pages@\S+)", self.job)
+        self.assertEqual(len(deploys), 2)
+        self.assertEqual(len(set(deploys)), 1, "both tries use the same pinned action")
+        first, again = self.job.split("id: deploy\n", 1)[1].split("id: deploy_again\n", 1)
+        self.assertIn("continue-on-error: true", first)
+        self.assertNotIn("continue-on-error", again)
+        self.assertIn("if: steps.deploy.outcome == 'failure'\n", again)
         upload = self.job.split("actions/upload-pages-artifact@", 1)[1].split("\n      - ", 1)[0]
         self.assertEqual(value(upload, "path", 10), "web")
         self.assertTrue((ROOT / "web" / "index.html").is_file())
