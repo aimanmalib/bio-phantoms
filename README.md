@@ -61,12 +61,9 @@ documentation names two cases (BUG 1, BUG 2). The published RTL has more:
 | Both register fields name the same FIFO, the instruction reads only rs1 | no | no rule | the value is read but not popped |
 | `fence` with rd not 0 | no | no rule | rd 16-19 pushes that FIFO, rd 20 halts for a quantum |
 
-Over the sweep, the official post-link check misses 288,632 of the 303,347 words with a hit. With the patches in
-`upstream/patches/` it misses 0 (a jump whose effect shows only at its target is counted at the target). Full table, one row per class with examples: `docs/ERRATA-MAP.md`.
+Over the sweep, the official post-link check misses 288,632 of the 303,347 words with a hit. With the patches in `upstream/patches/` it misses 0 (a jump whose effect shows only at its target is counted at the target). Full table, one row per class with examples: `docs/ERRATA-MAP.md`.
 
-A plain C program that the official toolchain accepts stops the core (`demo/stuck/`): `LED_PINS = 0x00FF0000`
-becomes `lui x11,0xff0`, the post-link check reports PASS, and the output pin never rises in 120,000 cycles. Built
-with the patched tools, the same source runs.
+A plain C program that the official toolchain accepts stops the core (`demo/stuck/`): `LED_PINS = 0x00FF0000` becomes `lui x11,0xff0`, the post-link check reports PASS, and the output pin never rises in 120,000 cycles. Built with the patched tools, the same source runs.
 
 <p align="center"><img src="docs/media/demo.gif" width="720" alt="Terminal recording: the official post-link check passes the C demo, and the core never raises its pin"></p>
 
@@ -149,5 +146,4 @@ of 30 on `lui`; 8 of the 9 never write the event mask and the ninth writes 0.
 
 ## License
 
-Built for the Dabao Open Hardware Hackathon (CrossBar × Baochip, Devcon 8). Apache-2.0 (`LICENSE`); upstream
-credits in `NOTICE`.
+Built for the Dabao Open Hardware Hackathon (CrossBar × Baochip, Devcon 8). Apache-2.0 (`LICENSE`); upstream credits in `NOTICE`.
