@@ -8,16 +8,18 @@
 <a href="https://youtu.be/3dqI3_gtPzY">▶ Video, 172.1 s</a> · <a href="#judges-in-2-minutes">Judges in 2 minutes</a> · <a href="docs/WRITEUP.md">Write-up</a> · <a href="docs/METHOD.md">Method</a> · <a href="https://aimanmalib.github.io/bio-phantoms/">Browser checker</a> · <a href="README.ms.md">Bahasa Melayu</a><br>
 Built in Malaysia by Aiman Malib · <a href="https://aimanmalib.com">aimanmalib.com</a> · <a href="https://sasateguh.com">Sasa Teguh</a></p>
 
-Over 1,310,224 simulated cases, the official post-link check misses 288,632 of the 303,347 instruction words that hit a phantom register; with the patched tools it misses 0. Most of those misses are illegal encodings a compiler does not emit; among legal instructions the official check still misses 7,196 of 18,551, led by `lui` and `auipc` (1,984 each), `fence` (1,269) and the `mul` family (960).
+Over 1,310,224 simulated cases, the official post-link check misses 288,632 of the 303,347 instruction words that hit a phantom register; with the patched tools it misses 0.
 
-On silicon, H2 (with an event mask set, a `lui` whose immediate puts 30 in bits 19:15 stops the core until an event) reproduces on a real Dabao. [ArmstrongSubero](https://github.com/ArmstrongSubero), author of the [Bao ECU](https://github.com/ArmstrongSubero/bao-ecu) entry, ran the kit on their board under Xous: 18 of 18 readings match the RTL, and BUG 1, BUG 2, H1 and H2 all show on the chip (BUG 2 and H1 at the even divider; [`silicon/results/`](silicon/results/)). Thank you, Armstrong.
+Most of those misses are illegal encodings a compiler does not emit. Among legal instructions the official check still misses 7,196 of 18,551. `lui` and `auipc` lead (1,984 each), then `fence` (1,269) and the `mul` family (960).
+
+On silicon, H2 reproduces on a real Dabao: with an event mask set, a `lui` whose immediate puts 30 in bits 19:15 stops the core until an event. [ArmstrongSubero](https://github.com/ArmstrongSubero), author of the [Bao ECU](https://github.com/ArmstrongSubero/bao-ecu) entry, ran the kit on their board under Xous. 18 of 18 readings match the RTL ([`silicon/results/`](silicon/results/)). BUG 1, BUG 2, H1 and H2 all show on the chip, BUG 2 and H1 at the even divider only. Thank you, Armstrong.
 
 Other teams' public board logs agree with these RTL maps wherever a log can be judged: 2 BIO records match and 0 differ, and two teams' hash-engine observations match in 4 of 4 rows ([`docs/BIO-BOARDS.md`](docs/BIO-BOARDS.md), [`docs/HASH-MAP.md`](docs/HASH-MAP.md)). No board of mine was used.
 
 <p align="center"><img src="docs/media/bitfield.svg" width="720" alt="Bit diagram of the word lui x11,0xff0: the instruction reads no register, but the BIO core decodes bits 19 to 15 as register 30, halt to event, and waits"><br><img src="docs/media/waveform.svg" width="720" alt="LED pin traces from the demo: the control build rises at cycle 80, the patched build at cycle 110, the stuck build never rises in 120,000 cycles"></p>
 
 Silicon status: I have no board. [ArmstrongSubero](https://github.com/ArmstrongSubero), author of the [Bao ECU](https://github.com/ArmstrongSubero/bao-ecu) entry, ran the nine kit tests in `silicon/` on their Dabao at both dividers. On 14 December, bare metal, 16 of 18 readings matched the RTL and t3 (H2) stuck. No log came for that run ([message](https://discord.com/channels/1443919088572432526/1562706331184402494/1581936804020621403), log requested).
-On 15 December, under Xous, they shared the logs, now in `silicon/results/`: 18 of 18 readings match the RTL across 2 runs, t3 included. The console stopped after 8 readings, so the other 10 came from a second run. BUG 1, BUG 2, H1 and H2 reproduce (BUG 2 and H1 at the even divider only; [message](https://discord.com/channels/1443919088572432526/1562706331184402494/1582259177546580011)). "Reported by the Bao ECU author on their board; not my board." Their image is self-built from xous-core and reports `v0.9.38`, below the kit's `v0.10.2` floor, so their copy of `silicon/replay.py` skipped the version gate and checked the console with the `bio rx 0` probe instead (the `firmware_note` line of each log); the logs are kept byte for byte as they shared them. The Xous app runs as a
+On 15 December, under Xous, they shared the logs, now in `silicon/results/`: 18 of 18 readings match the RTL across 2 runs, t3 included. The console stopped after 8 readings, so the other 10 came from a second run. BUG 1, BUG 2, H1 and H2 reproduce (BUG 2 and H1 at the even divider only; [message](https://discord.com/channels/1443919088572432526/1562706331184402494/1582259177546580011)). "Reported by the Bao ECU author on their board; not my board." Their image is self-built from xous-core and reports `v0.9.38`, below the kit's `v0.10.2` floor. So their copy of `silicon/replay.py` skipped the version gate and checked the console with the `bio rx 0` probe instead (the `firmware_note` line of each log). The logs are kept byte for byte as they shared them. The Xous app runs as a
 Xous process in hosted mode (`make xous-emu`); its BIO answers come from the RTL table, not the chip. Every number here has a row in `docs/MEASURED.md` with the command behind it.
 
 ## Judges in 2 minutes
@@ -46,9 +48,7 @@ What to expect:
 
 ## What I found
 
-The BIO cores of the Baochip-1x map x16-x31 to FIFOs, a quantum timer, GPIO and event lines. Bit fields of an
-instruction that are not register reads still reach the register file, and the core acts on them. The upstream
-documentation names two cases (BUG 1, BUG 2). The published RTL has more:
+The BIO cores of the Baochip-1x map x16-x31 to FIFOs, a quantum timer, GPIO and event lines. Bit fields of an instruction that are not register reads still reach the register file, and the core acts on them. The upstream documentation names two cases (BUG 1, BUG 2). The published RTL has more:
 
 | Pattern | Documented? | Official check | Effect |
 |---|---|---|---|
