@@ -33,7 +33,8 @@ constant it rises at cycle 80. The build above passes the official check and nev
 The documented cases cover two register numbers in some instructions. The published RTL has more: other
 instructions and 16-bit words that hit the same registers, register 30 (the case above), FIFO reads during a pause
 that drain the FIFO, and multi-cycle or illegal instructions that pop a FIFO until it is empty and then stall. Over
-the sweep the official check misses 288,632 of the 303,347 instruction words that hit a phantom register. With my
+the sweep the official check misses 288,632 of the 303,347 instruction words that hit a phantom register; most are
+illegal encodings, and among legal instructions it misses 7,196 of 18,551 (`lui`, `auipc`, `fence`, `mul`). With my
 patches to the official checker and to the C-to-assembly rewriter it misses 0. One row per class, with
 examples: `docs/ERRATA-MAP.md`.
 
@@ -63,20 +64,20 @@ carries on and its value is lost (1,184 writes in 2,272 cases); a FIFO documente
 Two other teams' boards stop the crypto block's public-key engine in state `0x71`; the published RTL gives Python's
 answer to all 17 operations unless its engine clock stops, which points to clock setup on the board
 (`docs/PKE-STALL.md`). The hash engine's Keccak core gives FIPS 202 lanes for 258 states, and their board readings
-agree with it (`docs/HASH-MAP.md`). Other teams' BIO board logs against our RTL maps:
-`docs/BIO-BOARDS.md` (their boards).
+agree with it (`docs/HASH-MAP.md`). Other teams' BIO board logs:
+`docs/BIO-BOARDS.md`.
 
 ## The board
 
-Not my board: the Bao ECU author ran the kit. Bare metal, 16 of 18 readings matched the RTL; under
-Xous, 18 of 18 (`silicon/results/`). Two ways:
+Not my board: [Armstrong Subero](https://github.com/ArmstrongSubero) (Bao ECU) ran the kit. Bare metal: 16 of 18,
+no log; under Xous, 18 of 18 with logs (`silicon/results/`), the version gate skipped for a
+self-built image (`firmware_note`). Two ways:
 
 - A replay kit for a stock board (`silicon/run.sh`, `silicon/run.bat`). It loads short test programs through the
   console's `bio` commands, with no firmware change, and compares the reads with the RTL's.
 - A Xous app for a test board (`silicon/xous/`) that runs the cases on all four cores and their FIFOs.
 
-I tested both against a fake console and a host build. A board result that differs from the RTL is a
-finding, not an error.
+Both are tested against a fake console and a host build.
 
 ## Check it yourself
 
@@ -89,12 +90,11 @@ make demo        # the three builds in the second figure
 make test lint   # unit tests, and a check that every number has a source
 ```
 
-Public CI runs them on every push.
+Public CI runs them.
 
 The files a board owner would load can be rebuilt byte for byte: two fresh machines built the three demo
 binaries and the Xous board image from one commit and got the same SHA-256 for all six files. `make reproducible` records the hashes on your machine to compare with
-`results/reproducible.json`. The Xous image keeps the Cargo folder path in its panic messages, so that path has to
-match too.
+`results/reproducible.json`. The Cargo folder path must match too.
 
 ## Limits
 

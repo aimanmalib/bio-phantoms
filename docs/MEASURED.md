@@ -183,6 +183,7 @@ to depth 25 from reset, for every instruction stream and every FIFO, event and G
 | 2026-11-15 | `make upstream-test` | the 4 patches in `upstream/patches/` (0004: the check reports `fence` with rd 16-20 as `fence-writes-rd`) apply to a copy of bio-sim at the pinned commit; 32 bio-sim tests pass there (the 18 existing ones and 14 added by the patches) |
 | 2026-11-15 | `make check-against-sweep` (`results/checker.json`, after the map changes of 2026-11-15) | 1,097,853 distinct words; 303,347 hits (class parts now include `phantom_push`); the patched check reports 397,865 words: **0 false negatives**. 2,438 more words have a hit only at a jump target and are not counted (among them the `jal`/`jalr` words of `phantom_quantum+wander`, which the check reports). The official check misses 288,632 of the 303,347 hits |
 | 2026-11-15 | same (false positives) | 94,518 words reported without a hit: 86,528 refused as 48-bit or longer encodings (unchanged behaviour; all trap), 2,056 jumps whose halt case is counted at the jump target, 4,277 words reported by the unchanged BUG 1/BUG 2 rules (`wander`, `ok`, `phantom_event`, `phantom_quantum`), 1,608 illegal words reported for a field that trap in every swept context, 49 others (groups in `results/checker.json`) |
+| 2026-12-16 | `make legal-split` (`tools/legal_split.py`, the hit rule of `check-against-sweep`) | of the 303,347 words with a hit, 18,551 decode as legal instructions and 284,796 as illegal words; the official check misses 7,196 of the legal ones and 281,436 of the illegal ones (288,632 in all). Legal misses by name: `lui` 1,984, `auipc` 1,984, `fence` 1,269, `mul`, `mulh`, `mulhsu`, `mulhu` 240 each (960), the rest 999 |
 
 ## Demo video (`make video-record`, `make video`, `make gif`, ADR 0015)
 
@@ -405,3 +406,9 @@ comes from the RTL table in `silicon/xous/src/fake.rs`.
 | 2026-12-15 | `python3 silicon/replay.py` on a volunteer's Dabao (run by armstrongsubero (Bao ECU)), firmware `Xous version: v0.9.38-0-g96ea0219`, Windows AMD64, Python 3.12.3 (`silicon/results/20261215T044034Z-dabao.json`) | 8 of 8 readings match the RTL; status no-reply, exit 1; median 2140 ms per test x clock, 17.1 s in total (host clock); quantum Hz reported: 2734375, 2745098; not matching: none |
 | 2026-12-15 | `python3 silicon/replay.py` on a volunteer's Dabao (run by armstrongsubero (Bao ECU)), firmware `Xous version: v0.9.38-0-g96ea0219`, Windows AMD64, Python 3.12.3 (`silicon/results/20261215T044353Z-dabao.json`) | 10 of 10 readings match the RTL; status finished, exit 0; median 4140 ms per test x clock, 37.4 s in total (host clock); quantum Hz reported: 2734375, 2745098; not matching: none |
 <!-- board-runs:end -->
+
+## Board log provenance
+
+| Date (UTC) | Command | Result |
+|---|---|---|
+| 2026-12-16 | `head -12 silicon/results/*-dabao.txt` | both Xous logs: `firmware: Xous version: v0.9.38-0-g96ea0219`, `min_firmware: v0.10.2`, and a `firmware_note` line (self-built dabao-console from xous-core; only the `bio rx 0` probe was used to check it). The unchanged `silicon/replay.py` stops such an image with exit 3, so the volunteer's copy skipped the version gate; the files are byte for byte as shared |
