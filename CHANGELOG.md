@@ -10,6 +10,12 @@ explains it (`docs/decisions/`).
 ### Added
 
 - The repository link and the board readings are now in a comment on baochip-1x issue 28 (`docs/UPSTREAM.md`).
+- `make legal-split` (`tools/legal_split.py`): the official check's misses split into legal and illegal words.
+
+### Changed
+
+- README, write-up and live demo: the legal-word figures, H2 on silicon first, the volunteer named, and the board
+  logs' firmware version gate stated. Code and results are as in 1.0.2.
 
 ## [1.0.2] - 2026-12-15
 

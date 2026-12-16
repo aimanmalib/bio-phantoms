@@ -128,6 +128,13 @@ Likely questions, with where the answer is:
 - "Why did t3 differ on 14 December?" Not known: that run shared no log. In the Xous run of 15 December t3
   matches at both dividers, and its author wrote "the stuck code in the earlier run was something else".
   The kit's `.txt` file has the full console transcript, so one file answers it for any new run.
+- "Most of the missed words are illegal encodings, aren't they?" Yes: 281,436 of the 288,632. Among legal
+  instructions the official check misses 7,196 of 18,551, led by `lui`, `auipc`, `fence` and `mul`
+  (`make legal-split`, `docs/MEASURED.md`). The case in the demo is one of those `lui` words, from a plain C constant.
+- "The board logs show firmware v0.9.38 under the kit's v0.10.2 floor?" The volunteer's image is self-built from
+  xous-core and its version string is not the real tag, so their copy of `silicon/replay.py` skipped the gate and
+  checked the console with the `bio rx 0` probe (`firmware_note` in each log; `docs/MEASURED.md`, "Board log
+  provenance"). The logs are as they shared them.
 - "How do I know the map is complete?" `docs/METHOD.md`: the specification, the sweep, the bounded
   formal check, and what each of them does not show.
 - "Was it fixed upstream?" `docs/UPSTREAM.md` has the issue, the pull request and their state.

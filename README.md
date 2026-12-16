@@ -34,7 +34,8 @@ make test lint   # unit tests and a check that every number in the docs has a so
 What to expect:
 - `make repro` checks the RTL in the image against the hashes in `config/upstream.toml`, runs the 26 known cases and
   ends with `repro (full): 26 cases, 26 match, container wall time ... s`. Any difference exits 1. On our host: 24.5 s; from a fresh clone with the image pulled: 26.9 s.
-- To reproduce this exact commit: download the `v1.0.2` release (`sha256sum -c SHA256SUMS`) or `git checkout v1.0.2 && make repro`.
+- `make test` also prints a few error lines (a stale map, a patch that does not apply): they come from tests of the failure paths, and the run ends with `OK`.
+- To reproduce the submitted release: download the `v1.0.2` release (`sha256sum -c SHA256SUMS`) or `git checkout v1.0.2 && make repro`.
 - `make demo` first runs `make fetch` (pinned upstream sources into `build/upstream/`; a second run reuses them), then
   writes `demo/stuck/RESULTS.md`: the `stuck` build passes the official check and its pin never rises in
   120,000 cycles; the `control` build rises at cycle 80; the `patched` build (same source, patched tools) at cycle 110.
