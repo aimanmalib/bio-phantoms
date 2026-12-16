@@ -10,12 +10,12 @@ explains it (`docs/decisions/`).
 ### Added
 
 - The repository link and the board readings are now in a comment on baochip-1x issue 28 (`docs/UPSTREAM.md`).
+- `make legal-split` (`tools/legal_split.py`): the official check's misses split into legal and illegal words.
 
 ### Fixed
 
 - The Pages job in CI tries the deploy a second time after 60 s: GitHub twice listed no artifact right after the
   upload and the run went red with every check green.
-- `make legal-split` (`tools/legal_split.py`): the official check's misses split into legal and illegal words.
 
 ### Changed
 
