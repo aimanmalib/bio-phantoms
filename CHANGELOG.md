@@ -7,6 +7,10 @@ explains it (`docs/decisions/`).
 
 ## [Unreleased]
 
+### Added
+
+- The repository link and the board readings are now in a comment on baochip-1x issue 28 (`docs/UPSTREAM.md`).
+
 ## [1.0.2] - 2026-12-15
 
 The state of the repository at the hackathon submission: a new video cut and its links. The demo, the board kit and the Xous image sources are the same as in 1.0.0, so
